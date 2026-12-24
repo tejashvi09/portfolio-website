@@ -2,3 +2,6 @@
 LinkedInProfile.pdf
 *.docx
 _*.html
+
+# Unpublished blog drafts (review before publishing)
+_drafts/

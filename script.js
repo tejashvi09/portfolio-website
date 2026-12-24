@@ -18,9 +18,708 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     links.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
 })();
 
-// ---------- GitHub activity heatmap ----------
+const school = [];   // the koi (see the pond below); the background brightens a wake around them
+
+// ---------- Live halftone background ----------
+// A grid of dots whose size comes from a per-theme "shape" field, a soft moving texture and the
+// cursor. Each theme has its own centerpiece: a flower, the old scarlet sigil, aurora ribbons,
+// sun rings or a spiral galaxy. Throttled to ~30 fps and paused when the tab is hidden.
+const bg = (function () {
+    const canvas = $("#bg");
+    if (!canvas) return { setTheme() {} };
+    const ctx = canvas.getContext("2d");
+    let w = 0, h = 0, S = 13, colors = {}, preset = null, mouse = { x: -1e4, y: -1e4 }, raf = 0, last = 0;
+    const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+    // Shapes take coordinates relative to the centerpiece (u, v in units of its radius) and return 0..1
+    const bloom = (u, v, r, a) => {
+        if (r > 1.3) return 0;
+        let I = 0;
+        for (const [k, scale, rot] of [[2.5, 1, 0], [2.5, .58, Math.PI / 5]]) {
+            const rr = r / scale, edge = .92 * Math.abs(Math.cos(k * (a + rot)));
+            I = Math.max(I, rr < edge ? .1 + .9 * Math.pow(rr / edge, 9) : Math.max(0, 1 - (rr - edge) * 9));
+        }
+        if (r < .11) I = 1 - r * 3;
+        return I * (r > 1 ? 1 - (r - 1) / .3 : 1);
+    };
+    const sigil = (u, v, r) => {
+        if (r > 1.25) return 0;
+        let I = 0;
+        for (const k of [1, .9, .62]) I = Math.max(I, 1 - Math.abs(r - k) / .035);
+        if (r < .9) for (let k = 0; k < 6; k++) {
+            const f = Math.PI / 2 + k * Math.PI / 3;
+            I = Math.max(I, 1 - Math.abs(u * Math.cos(f) + v * Math.sin(f) - .44) / .03);
+        }
+        if (Math.abs(r - 1.18) < .03 && Math.cos(Math.atan2(v, u) * 48) > .4) I = Math.max(I, .8);
+        if (r < .08) I = 1;
+        return I;
+    };
+    const rings = (u, v, r, a, t) => {
+        if (r > 1.4) return 0;
+        const ring = Math.pow(Math.max(0, Math.cos((r * 5 - t * .6) * Math.PI)), 6) * (1 - r / 1.4);
+        return Math.max(ring, r < .28 ? 1 - (r / .28) * .5 : 0);
+    };
+    const spiral = (u, v, r, a, t) => {
+        if (r > 1.5) return 0;
+        const arm = .5 + .5 * Math.cos(2 * (a - 2.4 * Math.log(r + .05)) - t * .3);
+        return clamp(Math.pow(arm, 3) * Math.exp(-r * 1.5) * 1.5 + Math.exp(-r * 10));
+    };
+    const ribbons = (x, y, t) => {    // full-screen, in 0..1 screen coordinates
+        let I = 0;
+        for (let i = 0; i < 3; i++) {
+            const c = .28 + .2 * i + .07 * Math.sin(x * 3 + t * .4 + i * 2) + .035 * Math.sin(x * 7 - t * .3);
+            I += Math.exp(-((y - c) ** 2) / .0022) * (.55 + .45 * Math.sin(x * 2.3 + i + t * .2));
+        }
+        return clamp(I);
+    };
+    const PRESETS = {
+        blossom:  { shape: bloom,  cx: .2,  cy: .86, r: .36, spin: .05, alpha: .5,  base: .13 },
+        midnight: { shape: sigil,  cx: .2,  cy: .84, r: .32,  spin: .03, alpha: .55, base: .1 },
+        aurora:   { screen: ribbons,                                     alpha: .3,  base: .1 },
+        ember:    { shape: rings,  cx: .2,  cy: .9,  r: .42, spin: 0,   alpha: .65,  base: .1 },
+        cosmos:   { screen: () => 0, alpha: .45, base: .07 },   // just a faint star-dust of dots; the solar system lives on #life
+    };
+
+    // Performance: the canvas holds one pixel per dot (about 110 x 70 for a laptop screen). The browser
+    // scales it up without smoothing and a CSS dot mask (#bg in style.css) turns each pixel into a dot,
+    // so a frame costs one small putImageData instead of thousands of circles.
+    let cols = 0, rows = 0, img = null;
+    const hasSidebar = !!document.querySelector(".side");
+    const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+
+    function resize() {
+        S = innerWidth < 700 ? 15 : 13;
+        cols = Math.ceil(innerWidth / S); rows = Math.ceil(innerHeight / S);
+        canvas.width = cols; canvas.height = rows;
+        canvas.style.width = cols * S + "px"; canvas.style.height = rows * S + "px";
+        document.documentElement.style.setProperty("--dot", S + "px");
+        img = ctx.createImageData(cols, rows);
+        w = innerWidth; h = innerHeight;
+    }
+
+    function draw(time) {
+        if (!preset || !img) return;
+        const t = reduceMotion ? 0 : time / 1000;
+        const p = preset, wide = innerWidth >= 1024;
+        // On pages without the sidebar (case study, posts) keep the centerpiece at the edge, clear of the text
+        const cx = (wide ? (hasSidebar ? p.cx : .02) : .8) * w, cy = (wide ? p.cy : .22) * h, R = Math.min(w, h) * (wide ? p.r : .3);
+        const rot = t * (p.spin || 0) + scrollY * .0006;
+        const cr = Math.cos(rot), sr = Math.sin(rot), reach = 150;
+        const [r1, g1, b1] = colors.a, [r2, g2, b2] = colors.b, data = img.data, A = p.alpha * 255;
+        for (let j = 0, i = 0; j < rows; j++) {
+            const y = (j + .5) * S;
+            for (let k = 0; k < cols; k++, i += 4) {
+                const x = (k + .5) * S;
+                const n = .5 + .5 * Math.sin(x * .006 + t * .5) * Math.sin(y * .008 - t * .35);
+                let I = p.base * (.35 + .65 * n);
+                if (p.screen) I = Math.max(I, p.screen(x / w, y / h, t));
+                else {
+                    const dx = (x - cx) / R, dy = (y - cy) / R;
+                    if (dx * dx + dy * dy < 2.4) {
+                        const u = dx * cr + dy * sr, v = -dx * sr + dy * cr;
+                        const sh = p.shape(u, v, Math.hypot(u, v), Math.atan2(v, u), t);
+                        if (sh > I) I = sh;
+                    }
+                }
+                const dm = Math.hypot(x - mouse.x, y - mouse.y);
+                if (dm < reach) I = Math.min(1, I + (1 - dm / reach) ** 2 * .65);
+                for (let f = 0; school.active && f < school.length; f++) {
+                    const sp = school[f].spine, hx = sp[2].x, hy = sp[2].y;
+                    const dx2 = x - hx, dy2 = y - hy;
+                    if (dx2 > -60 && dx2 < 60 && dy2 > -60 && dy2 < 60) {
+                        const d2 = Math.sqrt(dx2 * dx2 + dy2 * dy2);
+                        if (d2 < 60) I = Math.min(1, I + (1 - d2 / 60) ** 2 * .45);
+                    }
+                }
+                const hot = I > .62;
+                data[i] = hot ? r2 : r1; data[i + 1] = hot ? g2 : g1; data[i + 2] = hot ? b2 : b1;
+                data[i + 3] = I * A;
+            }
+        }
+        ctx.putImageData(img, 0, 0);
+    }
+
+    function loop(time) {
+        raf = requestAnimationFrame(loop);
+        if (document.hidden || document.body.classList.contains("magic") || time - last < 33) return;
+        last = time;
+        draw(time);
+    }
+    const redraw = () => requestAnimationFrame((t) => draw(t));
+
+    addEventListener("resize", () => { resize(); redraw(); });
+    addEventListener("pointermove", (e) => { mouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
+    document.addEventListener("pointerleave", () => { mouse = { x: -1e4, y: -1e4 }; });
+    if (reduceMotion) addEventListener("scroll", redraw, { passive: true });
+    resize();
+
+    return {
+        setTheme(name) {
+            const s = getComputedStyle(document.documentElement);
+            colors = { a: hex(s.getPropertyValue("--accent").trim()), b: hex(s.getPropertyValue("--accent-2").trim()) };
+            preset = PRESETS[name] || PRESETS.blossom;
+            if (reduceMotion) redraw();
+            else if (!raf) raf = requestAnimationFrame(loop);
+        },
+    };
+})();
+
+// ---------- Koi pond: a few fish swim behind the page ----------
+// Each fish is a chain of points: the head steers, the body follows, and the tail swishes. They wander,
+// scatter from a fast cursor, and race to food dropped with a click or tap on empty space.
+// The halftone background reads `school` to brighten a wake around each fish.
+const pond = (function () {
+    const canvas = $("#life");
+    if (!canvas || reduceMotion) return { setTheme() {} };
+    const ctx = canvas.getContext("2d");
+    const SEG = 5.2, PROFILE = [6.2, 8.4, 9.4, 9.6, 9.2, 8.3, 7, 5.6, 4.2, 3, 2.1, 1.5];
+    let w = 0, h = 0, dpr = 1, colors = {}, glow = false, last = 0, bodyAlpha = .6, scene = "koi";
+    const food = [], ripples = [];
+    const pointer = { x: -1e4, y: -1e4, speed: 0, t: 0 };
+    const rand = (a, b) => a + Math.random() * (b - a);
+
+    function resize() {
+        dpr = Math.min(devicePixelRatio || 1, 2);
+        w = innerWidth; h = innerHeight;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function spawn() {
+        const size = rand(.85, 1.25), x = rand(.1, .9) * w, y = rand(.1, .9) * h, a = rand(0, Math.PI * 2);
+        return { size, a, speed: rand(.6, 1), phase: rand(0, 6), target: null, retarget: 0,
+                 spine: Array.from({ length: PROFILE.length }, (_, i) => ({ x: x - Math.cos(a) * i * SEG * size, y: y - Math.sin(a) * i * SEG * size })) };
+    }
+    function pickTarget(f) {
+        f.target = { x: rand(.08, .92) * w, y: rand(.1, .9) * h };
+        f.retarget = performance.now() + rand(6000, 12000);
+    }
+
+    function steer(f, now) {
+        const head = f.spine[0];
+        let tx, ty, boost = 1;
+        // Food first: the nearest pellet within reach
+        let best = null, bd = 420;
+        for (const p of food) { const d = Math.hypot(p.x - head.x, p.y - head.y); if (d < bd) { bd = d; best = p; } }
+        if (best) {
+            tx = best.x; ty = best.y; boost = 2.2;
+            if (bd < 10 * f.size) { food.splice(food.indexOf(best), 1); ripples.push({ x: best.x, y: best.y, r: 4, a: .6 }); }
+        } else {
+            if (!f.target || now > f.retarget || Math.hypot(f.target.x - head.x, f.target.y - head.y) < 40) pickTarget(f);
+            tx = f.target.x; ty = f.target.y;
+        }
+        // Scatter from a cursor that moves fast and close
+        const pd = Math.hypot(pointer.x - head.x, pointer.y - head.y);
+        if (pd < 120 && pointer.speed > 6 && now - pointer.t < 200) {
+            tx = head.x + (head.x - pointer.x) * 3; ty = head.y + (head.y - pointer.y) * 3; boost = 3;
+        }
+        // Keep a little distance from the other fish
+        for (const o of school) {
+            if (o === f) continue;
+            const d = Math.hypot(o.spine[0].x - head.x, o.spine[0].y - head.y);
+            if (d < 50) { tx += (head.x - o.spine[0].x) * 2; ty += (head.y - o.spine[0].y) * 2; }
+        }
+        let want = Math.atan2(ty - head.y, tx - head.x) - f.a;
+        want = Math.atan2(Math.sin(want), Math.cos(want));       // shortest turn
+        f.a += Math.max(-.06, Math.min(.06, want * .08)) * (boost > 1 ? 1.6 : 1);
+        f.speed += ((boost * (.75 + .25 * Math.sin(now / 900 + f.phase))) - f.speed) * .05;
+    }
+
+    function move(f, dt) {
+        const head = f.spine[0];
+        f.phase += .09 * f.speed * dt;
+        const v = f.speed * dt * 1.1;
+        // A gentle side-to-side sway on the head: the body chain turns it into a swimming motion
+        const sway = Math.sin(f.phase) * .6;
+        head.x += Math.cos(f.a) * v + Math.cos(f.a + Math.PI / 2) * sway * .4;
+        head.y += Math.sin(f.a) * v + Math.sin(f.a + Math.PI / 2) * sway * .4;
+        // Wrap softly at the edges
+        const m = 80;
+        if (head.x < -m) shift(f, w + 2 * m, 0); else if (head.x > w + m) shift(f, -w - 2 * m, 0);
+        if (head.y < -m) shift(f, 0, h + 2 * m); else if (head.y > h + m) shift(f, 0, -h - 2 * m);
+        const seg = SEG * f.size;
+        for (let i = 1; i < f.spine.length; i++) {
+            const p = f.spine[i], q = f.spine[i - 1];
+            const ang = Math.atan2(p.y - q.y, p.x - q.x);
+            p.x = q.x + Math.cos(ang) * seg; p.y = q.y + Math.sin(ang) * seg;
+        }
+    }
+    function shift(f, dx, dy) { f.spine.forEach((p) => { p.x += dx; p.y += dy; }); f.target = null; }
+
+    function drawFish(f) {
+        const s = f.spine, k = f.size;
+        // Tail fin: two lobes that swish with the swimming phase
+        const tail = s[s.length - 1], prev = s[s.length - 2];
+        const ta = Math.atan2(tail.y - prev.y, tail.x - prev.x) + Math.sin(f.phase - 1.5) * .35;
+        const fin = (side) => {
+            const a = ta + side * .72;
+            ctx.moveTo(tail.x, tail.y);
+            ctx.quadraticCurveTo(tail.x + Math.cos(ta) * 12 * k, tail.y + Math.sin(ta) * 12 * k, tail.x + Math.cos(a) * 22 * k, tail.y + Math.sin(a) * 22 * k);
+            ctx.quadraticCurveTo(tail.x + Math.cos(ta) * 6 * k, tail.y + Math.sin(ta) * 6 * k, tail.x, tail.y);
+        };
+        ctx.globalAlpha = .55;
+        ctx.fillStyle = colors.accent2;
+        ctx.beginPath(); fin(1); fin(-1); ctx.fill();
+        // Side fins, flapping
+        const p2 = s[2], a2 = Math.atan2(s[1].y - s[3].y, s[1].x - s[3].x), flap = Math.sin(f.phase * 1.3) * .3;
+        ctx.beginPath();
+        for (const side of [1, -1]) {
+            const fa = a2 + side * (2.2 + flap);
+            ctx.ellipse(p2.x + Math.cos(fa) * 10 * k, p2.y + Math.sin(fa) * 10 * k, 8 * k, 3.4 * k, fa, 0, Math.PI * 2);
+        }
+        ctx.fill();
+        // Body: one union of circles, so the alpha stays even
+        ctx.globalAlpha = bodyAlpha;
+        ctx.fillStyle = colors.accent;
+        ctx.beginPath();
+        s.forEach((p, i) => { ctx.moveTo(p.x + PROFILE[i] * k, p.y); ctx.arc(p.x, p.y, PROFILE[i] * k, 0, Math.PI * 2); });
+        ctx.fill();
+        // Koi markings
+        ctx.globalAlpha = .55;
+        ctx.fillStyle = colors.accent2;
+        ctx.beginPath();
+        for (const i of [1, 4, 5]) { const p = s[i]; ctx.moveTo(p.x + PROFILE[i] * .5 * k, p.y); ctx.arc(p.x, p.y, PROFILE[i] * .5 * k, 0, Math.PI * 2); }
+        ctx.fill();
+        // Eyes
+        const a0 = Math.atan2(s[0].y - s[1].y, s[0].x - s[1].x);
+        ctx.globalAlpha = .8;
+        ctx.fillStyle = colors.eye;
+        ctx.beginPath();
+        for (const side of [1, -1]) {
+            const ex = s[0].x + Math.cos(a0 + side * 1.0) * 4.4 * k, ey = s[0].y + Math.sin(a0 + side * 1.0) * 4.4 * k;
+            ctx.moveTo(ex + 1.4 * k, ey); ctx.arc(ex, ey, 1.4 * k, 0, Math.PI * 2);
+        }
+        ctx.fill();
+    }
+
+    // ----- Solar system scene (Cosmos theme) -----
+    // Tilted orbits around a glowing sun. Planets behind the sun are drawn first, smaller and dimmer,
+    // so they pass behind and in front of it. Scrolling speeds time up; hovering a planet names it.
+    const PLANETS = [
+        { name: "Mercury", fact: "a year lasts 88 days",              r: 1,    size: 2.6, color: "#b9b2aa", period: .24 },
+        { name: "Venus",   fact: "hotter than Mercury",               r: 1.45, size: 4.2, color: "#e9c88f", period: .62 },
+        { name: "Earth",   fact: "you are here",                      r: 1.95, size: 4.6, color: "#4f8fe8", period: 1, moon: true },
+        { name: "Mars",    fact: "home of Olympus Mons",              r: 2.5,  size: 3.4, color: "#dd6a43", period: 1.88 },
+        { name: "Jupiter", fact: "a storm bigger than Earth",         r: 3.75, size: 10,  color: "#d9a46a", period: 11.86, bands: true },
+        { name: "Saturn",  fact: "light enough to float",             r: 4.85, size: 8.4, color: "#e6cf8e", period: 29.4, ring: true },
+        { name: "Uranus",  fact: "rolls around the sun on its side",  r: 5.85, size: 6,   color: "#93e2e6", period: 84 },
+        { name: "Neptune", fact: "winds of 2,000 km/h",               r: 6.75, size: 5.8, color: "#5a78f2", period: 164.8 },
+    ].map((p) => ({ ...p, a: rand(0, Math.PI * 2) }));
+    const stars = Array.from({ length: 170 }, () => ({ x: Math.random(), y: Math.random(), s: rand(.4, 1.4), ph: rand(0, 6), sp: rand(.6, 1.8) }));
+    const belt = Array.from({ length: 150 }, () => ({ a: rand(0, Math.PI * 2), r: rand(3.02, 3.32), s: rand(.5, 1.3) }));
+    const comets = [];
+    let warp = 1, lastScroll = scrollY, nextComet = 0;
+    const TILT = .36;
+
+    function geometry() {
+        const wide = w >= 1024;
+        return wide ? { cx: w * .16, cy: h * .76, R0: Math.min(w, h) * .105 }
+                    : { cx: w * .86, cy: h * .16, R0: Math.min(w, h) * .085 };
+    }
+    function shade(x, y, rad, color, sx, sy) {
+        // Lit from the sun: bright on the near side, dark on the far side
+        const dx = sx - x, dy = sy - y, d = Math.hypot(dx, dy) || 1;
+        const g = ctx.createRadialGradient(x + dx / d * rad * .5, y + dy / d * rad * .5, rad * .1, x, y, rad * 1.15);
+        g.addColorStop(0, "#ffffff"); g.addColorStop(.18, color); g.addColorStop(1, "#05060c");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+    }
+    function solar(dt, now) {
+        const { cx, cy, R0 } = geometry();
+        // Time warp from scrolling
+        const sv = Math.abs(scrollY - lastScroll); lastScroll = scrollY;
+        warp += (1 + Math.min(sv, 80) * .35 - warp) * .08;
+        const t = now / 1000;
+
+        // Stars
+        ctx.fillStyle = "#ffffff";
+        for (const s of stars) {
+            ctx.globalAlpha = .25 + .55 * (.5 + .5 * Math.sin(t * s.sp + s.ph));
+            ctx.fillRect(s.x * w, s.y * h, s.s, s.s);
+        }
+        // Orbits
+        ctx.globalAlpha = .22; ctx.strokeStyle = colors.accent2; ctx.lineWidth = 1;
+        for (const p of PLANETS) { ctx.beginPath(); ctx.ellipse(cx, cy, p.r * R0, p.r * R0 * TILT, 0, 0, Math.PI * 2); ctx.stroke(); }
+        // Asteroid belt
+        ctx.fillStyle = colors.accent2;
+        for (const b of belt) {
+            b.a += .0016 * warp * dt / Math.pow(b.r, 1.1);
+            const x = cx + Math.cos(b.a) * b.r * R0, y = cy + Math.sin(b.a) * b.r * R0 * TILT;
+            ctx.globalAlpha = .25 + .25 * Math.sin(b.a);
+            ctx.fillRect(x, y, b.s, b.s);
+        }
+        // Planet positions (Earth goes round in about 40 s; outer planets are compressed so they still move)
+        const base = (Math.PI * 2 / 40) / 60;
+        const pos = PLANETS.map((p) => {
+            p.a += base * warp * dt / Math.pow(p.period, .55);
+            const depth = Math.sin(p.a);
+            return { p, x: cx + Math.cos(p.a) * p.r * R0, y: cy + depth * p.r * R0 * TILT, depth, k: .78 + .22 * (depth + 1) / 2 };
+        });
+        const drawPlanet = (q) => {
+            const { p, x, y, k } = q, rad = p.size * k * (R0 / 95);
+            ctx.globalAlpha = .55 + .45 * (q.depth + 1) / 2;
+            if (p.ring) {   // back half of the ring
+                ctx.strokeStyle = "#e9d9a8"; ctx.lineWidth = rad * .35;
+                ctx.beginPath(); ctx.ellipse(x, y, rad * 2.1, rad * .7, -.35, Math.PI, Math.PI * 2); ctx.stroke();
+            }
+            shade(x, y, rad, p.color, cx, cy);
+            if (p.bands) {
+                ctx.save(); ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.clip();
+                ctx.fillStyle = "#8a5a35"; ctx.globalAlpha *= .45;
+                for (const o of [-.45, -.1, .3]) ctx.fillRect(x - rad, y + o * rad, rad * 2, rad * .16);
+                ctx.restore();
+            }
+            if (p.ring) {   // front half
+                ctx.strokeStyle = "#f3e6bd"; ctx.lineWidth = rad * .35;
+                ctx.beginPath(); ctx.ellipse(x, y, rad * 2.1, rad * .7, -.35, 0, Math.PI); ctx.stroke();
+            }
+            if (p.moon) {
+                const ma = t * 1.6 * warp, mx = x + Math.cos(ma) * rad * 2.6, my = y + Math.sin(ma) * rad * 2.6 * .5;
+                ctx.fillStyle = "#cfcfd6"; ctx.beginPath(); ctx.arc(mx, my, Math.max(1, rad * .3), 0, Math.PI * 2); ctx.fill();
+            }
+            q.rad = rad;
+        };
+        pos.filter((q) => q.depth < 0).sort((a, b) => a.depth - b.depth).forEach(drawPlanet);
+        // The sun
+        const pulse = 1 + .04 * Math.sin(t * 1.3), sr = R0 * .34;
+        let g = ctx.createRadialGradient(cx, cy, sr * .5, cx, cy, sr * 4.2 * pulse);
+        g.addColorStop(0, "rgba(255, 196, 110, .55)"); g.addColorStop(.35, "rgba(255, 150, 70, .16)"); g.addColorStop(1, "rgba(255, 120, 60, 0)");
+        ctx.globalAlpha = 1; ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(cx, cy, sr * 4.2 * pulse, 0, Math.PI * 2); ctx.fill();
+        g = ctx.createRadialGradient(cx - sr * .25, cy - sr * .25, sr * .1, cx, cy, sr);
+        g.addColorStop(0, "#fff6dc"); g.addColorStop(.45, "#ffc35e"); g.addColorStop(1, "#ff7a2f");
+        ctx.fillStyle = g; ctx.shadowColor = "#ffb347"; ctx.shadowBlur = 30;
+        ctx.beginPath(); ctx.arc(cx, cy, sr, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+        pos.filter((q) => q.depth >= 0).sort((a, b) => a.depth - b.depth).forEach(drawPlanet);
+
+        // Shooting stars: one every so often, plus one per click
+        if (now > nextComet) { launch(rand(.3, 1) * w, rand(0, .4) * h); nextComet = now + rand(5000, 11000); }
+        ctx.lineCap = "round";
+        for (let i = comets.length - 1; i >= 0; i--) {
+            const c = comets[i];
+            c.x += c.vx * dt; c.y += c.vy * dt; c.life -= dt;
+            if (c.life <= 0) { comets.splice(i, 1); continue; }
+            const a = Math.min(1, c.life / 30);
+            const tg = ctx.createLinearGradient(c.x, c.y, c.x - c.vx * 14, c.y - c.vy * 14);
+            tg.addColorStop(0, "rgba(255,255,255," + a + ")"); tg.addColorStop(1, "rgba(255,255,255,0)");
+            ctx.globalAlpha = 1; ctx.strokeStyle = tg; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(c.x - c.vx * 14, c.y - c.vy * 14); ctx.stroke();
+        }
+        // Hover a planet: name + a short fact
+        const hit = pos.find((q) => Math.hypot(pointer.x - q.x, pointer.y - q.y) < (q.rad || 4) + 10);
+        if (hit) {
+            const label = `${hit.p.name} · ${hit.p.fact}`;
+            ctx.font = "600 11px 'JetBrains Mono', monospace";
+            const tw = ctx.measureText(label).width, lx = hit.x + hit.rad + 10, ly = hit.y - hit.rad - 8;
+            ctx.globalAlpha = .9; ctx.fillStyle = colors.bg2;
+            ctx.fillRect(lx - 6, ly - 13, tw + 12, 20);
+            ctx.globalAlpha = 1; ctx.fillStyle = colors.accent2; ctx.fillText(label, lx, ly + 1);
+            ctx.strokeStyle = colors.accent2; ctx.globalAlpha = .6; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.arc(hit.x, hit.y, hit.rad + 5, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+    }
+    function launch(x, y) {
+        const a = rand(2.3, 2.8), sp = rand(7, 11);     // heading down and to the left
+        comets.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(40, 70) });
+    }
+
+    function frame(now) {
+        requestAnimationFrame(frame);
+        if (document.hidden || document.body.classList.contains("magic")) { last = now; return; }
+        const dt = Math.min(3, (now - (last || now)) / 16.7); last = now;
+        ctx.clearRect(0, 0, w, h);
+        if (scene === "solar") return solar(dt, now);
+        if (scene !== "koi") return;
+        if (glow) { ctx.shadowColor = colors.accent; ctx.shadowBlur = 12; } else ctx.shadowBlur = 0;
+        for (const f of school) { steer(f, now); move(f, dt); drawFish(f); }
+        ctx.shadowBlur = 0;
+        // Food pellets bob and slowly fade
+        for (let i = food.length - 1; i >= 0; i--) {
+            const p = food[i];
+            p.age += dt;
+            if (p.age > 600) { food.splice(i, 1); continue; }
+            ctx.globalAlpha = .9 * (1 - p.age / 600);
+            ctx.fillStyle = colors.accent2;
+            ctx.beginPath(); ctx.arc(p.x, p.y + Math.sin(p.age / 12) * 1.5, 2.6, 0, Math.PI * 2); ctx.fill();
+        }
+        // Ripples
+        ctx.lineWidth = 1.2;
+        for (let i = ripples.length - 1; i >= 0; i--) {
+            const r = ripples[i];
+            r.r += 1.1 * dt; r.a -= .012 * dt;
+            if (r.a <= 0) { ripples.splice(i, 1); continue; }
+            ctx.globalAlpha = r.a;
+            ctx.strokeStyle = colors.accent;
+            ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2); ctx.stroke();
+            if (r.r > 14) { ctx.globalAlpha = r.a * .5; ctx.beginPath(); ctx.arc(r.x, r.y, r.r * .6, 0, Math.PI * 2); ctx.stroke(); }
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    addEventListener("resize", resize);
+    addEventListener("pointermove", (e) => {
+        const now = performance.now();
+        pointer.speed = Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y);
+        pointer.x = e.clientX; pointer.y = e.clientY; pointer.t = now;
+    }, { passive: true });
+    // Click or tap on empty space (not a link, button, card text you may be selecting) to feed the fish
+    addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || e.target.closest("a, button, input, .terminal, .quest, .theme-menu, p, li, h1, h2, h3, h4, dd, dt, pre")) return;
+        if (scene === "solar") return launch(e.clientX, e.clientY);
+        if (scene !== "koi") return;
+        for (let i = 0; i < 3; i++) food.push({ x: e.clientX + rand(-14, 14), y: e.clientY + rand(-10, 10), age: 0 });
+        ripples.push({ x: e.clientX, y: e.clientY, r: 2, a: .7 });
+        if (food.length > 18) food.splice(0, food.length - 18);
+    });
+    resize();
+    for (let i = 0; i < (innerWidth < 700 ? 4 : 7); i++) school.push(spawn());
+    requestAnimationFrame(frame);
+
+    return {
+        setTheme(name) {
+            const s = getComputedStyle(document.documentElement);
+            colors = { accent: s.getPropertyValue("--accent").trim(), accent2: s.getPropertyValue("--accent-2").trim(),
+                       eye: name === "blossom" ? "#ffffff" : s.getPropertyValue("--bg").trim() };
+            glow = name !== "blossom";
+            bodyAlpha = glow ? .62 : .55;
+            colors.bg2 = s.getPropertyValue("--bg-2").trim();
+            // Each theme's living scene: koi in Blossom, the solar system in Cosmos, none elsewhere
+            scene = name === "blossom" ? "koi" : name === "cosmos" ? "solar" : "none";
+            school.active = scene === "koi";
+        },
+    };
+})();
+
+// ---------- Themes: a picker with previews; the new theme grows as a circle from the click ----------
+const THEMES = ["blossom", "midnight", "aurora", "ember", "cosmos"];
+const root = document.documentElement;
+function currentTheme() { return THEMES.includes(root.dataset.theme) ? root.dataset.theme : "blossom"; }
+function applyTheme(name) {
+    root.dataset.theme = name;
+    try { localStorage.setItem("theme", name); } catch { /* private mode */ }
+    $$(".theme-opt").forEach((o) => o.setAttribute("aria-checked", String(o.dataset.setTheme === name)));
+    $$(".theme-name").forEach((el) => { el.textContent = name[0].toUpperCase() + name.slice(1); });
+    const meta = $('meta[name="theme-color"]');
+    if (meta) meta.content = getComputedStyle(root).getPropertyValue("--bg").trim();
+    bg.setTheme(name);
+    pond.setTheme(name);
+}
+function setTheme(name, from) {
+    if (!THEMES.includes(name) || name === currentTheme()) return;
+    if (!document.startViewTransition || reduceMotion) return applyTheme(name);
+    const x = from ? from.x : innerWidth / 2, y = from ? from.y : innerHeight / 2;
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(() => applyTheme(name)).ready.then(() => {
+        root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+                     { duration: 700, easing: "cubic-bezier(.2,.7,.2,1)", pseudoElement: "::view-transition-new(root)" });
+    });
+}
+applyTheme(currentTheme());
+
+const themeMenu = (function () {
+    const pickers = $$(".theme-picker");
+    const close = () => pickers.forEach((p) => { p.querySelector(".theme-menu").hidden = true; p.querySelector(".theme-btn").setAttribute("aria-expanded", "false"); });
+    pickers.forEach((p) => {
+        const btn = p.querySelector(".theme-btn"), menu = p.querySelector(".theme-menu");
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const open = menu.hidden;
+            close();
+            menu.hidden = !open;
+            btn.setAttribute("aria-expanded", String(open));
+        });
+        menu.querySelectorAll(".theme-opt").forEach((o) => o.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const r = o.getBoundingClientRect();
+            close();
+            setTheme(o.dataset.setTheme, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+        }));
+    });
+    document.addEventListener("click", close);
+    return { close, get isOpen() { return pickers.some((p) => !p.querySelector(".theme-menu").hidden); } };
+})();
+
+// ---------- Scroll quest: a comet rides the track and collects each section ----------
+(function quest() {
+    const nav = $(".quest");
+    if (!nav) return;
+    const track = nav.querySelector(".quest-track"), fill = nav.querySelector(".quest-fill"), sprite = nav.querySelector(".quest-sprite");
+    const countEl = nav.querySelector(".quest-count b"), toast = $(".quest-toast");
+    const stops = $$("main section[id]").map((sec) => {
+        const label = (sec.querySelector(".section-label")?.textContent || sec.id).trim();
+        const b = document.createElement("button");
+        b.className = "quest-stop";
+        b.dataset.label = label;
+        b.setAttribute("aria-label", `Go to ${label}`);
+        b.addEventListener("click", () => sec.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" }));
+        track.appendChild(b);
+        return { sec, b, label, p: 0, got: false };
+    });
+    nav.querySelector(".quest-count span").textContent = stops.length;
+    let got = 0, lastY = scrollY, done = false;
+    const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
+
+    function layout() {
+        const max = maxScroll();
+        stops.forEach((s) => {
+            const top = s.sec.getBoundingClientRect().top + scrollY - innerHeight * .35;
+            s.p = Math.min(1, Math.max(0, top / max));
+            s.b.style.setProperty("--p", s.p * 100 + "%");
+        });
+        update();
+    }
+    function popLabel(s) {
+        const r = s.b.getBoundingClientRect();
+        const el = document.createElement("span");
+        el.className = "quest-pop";
+        el.textContent = `+1 ${s.label}`;
+        if (innerWidth < 1024) {     // bottom bar: pop up above the checkpoint
+            el.classList.add("h");
+            el.style.left = r.left + r.width / 2 + "px";
+            el.style.top = r.top - 6 + "px";
+        } else {
+            el.style.left = r.left - 10 + "px";
+            el.style.top = r.top + r.height / 2 + "px";
+        }
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1500);
+    }
+    function celebrate() {
+        toast.hidden = false;
+        const r = toast.getBoundingClientRect(), s = getComputedStyle(root);
+        const palette = ["--accent", "--accent-2", "--glow-2"].map((v) => s.getPropertyValue(v).trim());
+        if (!reduceMotion) for (let i = 0; i < 36; i++) {
+            const c = document.createElement("i");
+            c.className = "confetti";
+            const a = Math.random() * Math.PI * 2, d = 80 + Math.random() * 160;
+            c.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top}px;background:${palette[i % 3]};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 120}px;--rot:${Math.random() * 720}deg`;
+            document.body.appendChild(c);
+            setTimeout(() => c.remove(), 1400);
+        }
+        setTimeout(() => { toast.hidden = true; }, 8000);
+    }
+    function update() {
+        const p = Math.min(1, scrollY / maxScroll());
+        nav.style.setProperty("--qp", p * 100 + "%");
+        const v = scrollY - lastY;
+        if (Math.abs(v) > 2) nav.dataset.dir = v > 0 ? "down" : "up";
+        lastY = scrollY;
+        // On phones, tuck the bar away while the on-screen keyboard or the terminal is up
+        nav.classList.toggle("tucked", !!document.querySelector(".term-backdrop:not([hidden])"));
+        stops.forEach((s) => {
+            if (s.got || p < s.p - .002) return;
+            s.got = true;
+            s.b.classList.add("got");
+            countEl.textContent = ++got;
+            if (got > 1) popLabel(s);     // the first section is collected on arrival, quietly
+        });
+        if (got === stops.length && !done) { done = true; setTimeout(celebrate, 400); }
+    }
+    addEventListener("scroll", update, { passive: true });   // scroll events already arrive once per frame
+    addEventListener("resize", layout);
+    addEventListener("load", layout);
+    setTimeout(layout, 1500);     // the GitHub calendar changes the page height once it loads
+    toast.querySelector("button").addEventListener("click", () => { toast.hidden = true; });
+    layout();
+})();
+
+// ---------- Reveal on scroll (staggered within each group) ----------
+(function reveal() {
+    const items = $$(".reveal");
+    if (!("IntersectionObserver" in window) || reduceMotion) return items.forEach((el) => el.classList.add("in"));
+    const io = new IntersectionObserver((entries) => {
+        entries.filter((e) => e.isIntersecting).forEach((e, i) => {
+            e.target.style.setProperty("--rd", `${Math.min(i, 6) * 70}ms`);
+            e.target.classList.add("in");
+            io.unobserve(e.target);
+        });
+    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    items.forEach((el) => io.observe(el));
+})();
+
+// ---------- Cursor spotlight + card glow that follows the pointer ----------
+(function pointerLight() {
+    if (!matchMedia("(hover: hover)").matches) return;
+    const spot = $(".spotlight");
+    let raf = 0, px = 0, py = 0;
+    addEventListener("pointermove", (e) => {
+        px = e.clientX; py = e.clientY;
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+            raf = 0;
+            if (spot) { spot.style.setProperty("--sx", px + "px"); spot.style.setProperty("--sy", py + "px"); spot.classList.add("on"); }
+        });
+    }, { passive: true });
+    document.addEventListener("pointerleave", () => spot?.classList.remove("on"));
+    $$(".card").forEach((card) => card.addEventListener("pointermove", (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", e.clientX - r.left + "px");
+        card.style.setProperty("--my", e.clientY - r.top + "px");
+    }, { passive: true }));
+})();
+
+// ---------- Count-up numbers in the bento ----------
+function countUp(el, to, decimals = 0) {
+    if (reduceMotion) { el.textContent = to.toFixed(decimals); return; }
+    const start = performance.now(), dur = 1400;
+    (function tick(now) {
+        const t = Math.min(1, (now - start) / dur), eased = 1 - Math.pow(1 - t, 4);
+        el.textContent = (to * eased).toFixed(decimals);
+        if (t < 1) requestAnimationFrame(tick);
+    })(start);
+}
+(function counters() {
+    const els = $$("[data-count]");
+    if (!els.length) return;
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        countUp(e.target, parseFloat(e.target.dataset.count), +(e.target.dataset.decimals || 0));
+        io.unobserve(e.target);
+    }), { threshold: 0.6 });
+    els.forEach((el) => io.observe(el));
+})();
+
+// ---------- CLI Calculator demo: types real commands and prints the calculator's real output ----------
+(function calcDemo() {
+    const pre = $("#calc-demo");
+    if (!pre || reduceMotion) return;
+    const SCRIPT = [
+        ["solve x^2 - 5x + 6 = 0", "x = 2\nx = 3"],
+        ["exact 1.618033988749895", '1.61803398875 = <span class="x">(1 + sqrt(5))/2</span>'],
+        ["integrate exp(-x^2) from -inf to inf", '1.772453851  <span class="x">(= sqrt(pi))</span>'],
+        ["derive x^3 at 2", "d/dx [x^3] at x = 2  is  12"],
+    ];
+    const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    let visible = false, running = false;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !running) loop(); }).observe(pre);
+
+    async function loop() {
+        running = true;
+        let html = "";
+        for (let i = 0; visible; i = (i + 1) % SCRIPT.length) {
+            const [cmd, out] = SCRIPT[i];
+            const lines = html.split("\n");
+            if (lines.length > 4) html = lines.slice(-3).join("\n") + "\n";   // keep the last result on screen
+            const prompt = html + '<span class="p">calc&gt;</span> ';
+            for (let c = 1; c <= cmd.length; c++) {
+                pre.innerHTML = prompt + esc(cmd.slice(0, c)) + '<span class="caret"></span>';
+                await wait(38 + Math.random() * 40);
+            }
+            await wait(350);
+            html = prompt + esc(cmd) + "\n" + out + "\n";
+            pre.innerHTML = html + '<span class="p">calc&gt;</span> <span class="caret"></span>';
+            await wait(2200);
+        }
+        running = false;
+    }
+})();
+
+// ---------- GitHub activity: heatmap, totals and the bento sparkline ----------
 (async function githubActivity() {
     const heatmap = $("#heatmap");
+    if (!heatmap) return;
     const total = $("#contrib-total");
     const CACHE_KEY = "gh-activity-v2", TTL = 6 * 3600 * 1000;
 
@@ -41,6 +740,23 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
         return data;
     }
 
+    function sparkline(days) {
+        const svg = $("#spark");
+        if (!svg) return;
+        const weeks = [];
+        for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7).reduce((s, d) => s + d[1], 0));
+        const max = Math.max(1, ...weeks), W = 300, H = 48;
+        const pts = weeks.map((v, i) => [(i / (weeks.length - 1)) * W, H - 4 - (v / max) * (H - 10)]);
+        // Smooth the line with simple midpoint curves
+        let d = `M${pts[0][0]},${pts[0][1]}`;
+        for (let i = 1; i < pts.length; i++) {
+            const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], mx = (x0 + x1) / 2;
+            d += ` C${mx},${y0} ${mx},${y1} ${x1},${y1}`;
+        }
+        svg.querySelector(".spark-line").setAttribute("d", d);
+        svg.querySelector(".spark-fill").setAttribute("d", `${d} L${W},${H} L0,${H} Z`);
+    }
+
     try {
         const { total: count, days } = await load();
         const frag = document.createDocumentFragment();
@@ -51,15 +767,23 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
             pad.style.visibility = "hidden";
             frag.appendChild(pad);
         }
-        for (const [date, n, level] of days) {
+        days.forEach(([date, n, level], i) => {
             const cell = document.createElement("i");
             cell.className = "l" + level;
+            cell.style.setProperty("--c", Math.floor(i / 7) * 7 + (i % 7));
             const nice = new Date(date + "T00:00:00Z").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
             cell.title = `${n || "No"} contribution${n === 1 ? "" : "s"} on ${nice}`;
             frag.appendChild(cell);
-        }
+        });
         heatmap.replaceChildren(frag);
+        // Cells pop in, sweeping left to right, the first time the calendar scrolls into view
+        if (!reduceMotion) new IntersectionObserver(([e], io) => {
+            if (e.isIntersecting) { heatmap.classList.add("pop"); io.disconnect(); }
+        }, { threshold: 0.3 }).observe(heatmap);
         total.textContent = count.toLocaleString();
+        const bento = $("#bento-contrib");
+        if (bento) countUp(bento, count);
+        sparkline(days);
     } catch {
         heatmap.innerHTML = `<p class="loading">Activity couldn't load right now. <a href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">View it on GitHub ↗</a></p>`;
         total.textContent = "–";
@@ -76,6 +800,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // the animation loop only runs while magic mode is on.
 const magic = (function () {
     const canvas = $("#space");
+    if (!canvas) return { on: false, start() {}, stop() {}, burstAtCentre() {} };
     const ctx = canvas.getContext("2d");
     let w, h, dpr, cx, cy, R, SR = 0;
     let wisps = [], embers = [], bursts = [];
@@ -332,6 +1057,7 @@ const magic = (function () {
         start() {
             if (running) return;
             if (!ready) { ready = true; resize(); }   // first use: build everything lazily
+            else { readColors(); buildLayers(); }      // pick up the current theme's colours
             running = true;
             document.body.classList.add("magic");
             kick();
@@ -348,6 +1074,7 @@ const magic = (function () {
 // ---------- Terminal ----------
 const term = (function () {
     const backdrop = $(".term-backdrop");
+    if (!backdrop) return { open() {}, close() {}, isOpen: false };
     const out = $("#term-out");
     const input = $("#term-in");
     const history = [];
@@ -374,7 +1101,7 @@ const term = (function () {
         const frag = document.createDocumentFragment();
         $$(sel).forEach((li) => {
             const a = li.querySelector("h4 a");
-            frag.append(`  ${text(li.querySelector(".when")).padEnd(20)}${text(li.querySelector("h4"))}`);
+            frag.append(`  ${text(li.querySelector(".when, .kicker")).replace(" · Case study", "").padEnd(20)}${text(li.querySelector("h4"))}`);
             if (a) frag.append("\n  ".padEnd(23), link(a.href, a.href));
             frag.append("\n");
         });
@@ -389,12 +1116,18 @@ const term = (function () {
         }],
         about: ["who I am", () => $$("#about p").map(text).join("\n\n")],
         experience: ["where I've worked", () => entries("#experience .entry")],
-        projects: ["things I've built", () => entries("#projects .entry")],
+        projects: ["things I've built", () => entries("#projects .project")],
         skills: ["tech stack", () => $$("#skills .skills div").map((d) => `  ${text(d.querySelector("dt")).padEnd(20)}${text(d.querySelector("dd"))}`).join("\n")],
         contact: ["how to reach me", () => {
             const frag = document.createDocumentFragment();
             $$(".socials a").forEach((a) => frag.append(`  ${a.getAttribute("aria-label").padEnd(10)}`, link(a.href.replace("mailto:", ""), a.href), "\n"));
             return frag;
+        }],
+        theme: ["theme [name]: switch colours", (arg) => {
+            if (!arg) return `current: ${currentTheme()}\navailable: ${THEMES.join(", ")}`;
+            if (!THEMES.includes(arg)) return [`unknown theme "${arg}". try: ${THEMES.join(", ")}`, "err"];
+            setTheme(arg);
+            return `theme set to ${arg}`;
         }],
         resume: ["open my résumé", () => { open("resume.pdf", "_blank", "noopener"); return "opening resume.pdf…"; }],
         ls: ["list sections", () => SECTIONS.map((s) => s + "/").join("  ")],
@@ -472,7 +1205,7 @@ const term = (function () {
         } else if (e.key === "Tab") {
             e.preventDefault();
             const [first, arg] = input.value.split(/\s+/, 2);
-            const pool = arg !== undefined ? (first === "cd" ? SECTIONS : []) : Object.keys(COMMANDS);
+            const pool = arg !== undefined ? (first === "cd" ? SECTIONS : first === "theme" ? THEMES : []) : Object.keys(COMMANDS);
             const partial = arg !== undefined ? arg : first;
             const hits = pool.filter((c) => c.startsWith(partial));
             if (hits.length === 1) input.value = arg !== undefined ? `${first} ${hits[0]}` : hits[0] + " ";
@@ -488,7 +1221,8 @@ const term = (function () {
 // ---------- Keyboard shortcuts ----------
 addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-        if (term.isOpen) term.close();
+        if (themeMenu.isOpen) themeMenu.close();
+        else if (term.isOpen) term.close();
         else if (magic.on) magic.stop();
         return;
     }

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="blossom">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case study: Digital Lending Platform · Tejashvi Tiwari</title>
+    <meta name="description" content="How I worked across the stack on a multi-role lending platform for an NBFC: architecture, integrations, security and the decisions behind them.">
+    <meta name="theme-color" content="#fdf7f5">
+    <link rel="canonical" href="https://tejashvi09.github.io/portfolio-website/work/lending-platform.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Case study: Digital Lending Platform · Tejashvi Tiwari">
+    <meta property="og:description" content="Architecture, integrations, security and the decisions behind a multi-role lending platform.">
+    <meta property="og:url" content="https://tejashvi09.github.io/portfolio-website/work/lending-platform.html">
+    <meta property="og:image" content="https://tejashvi09.github.io/portfolio-website/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script>document.documentElement.classList.add("js"); try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <canvas id="bg" aria-hidden="true"></canvas>
+    <canvas id="life" aria-hidden="true"></canvas>
+    <div class="spotlight" aria-hidden="true"></div>
+
+    <main class="page">
+        <div class="page-top">
+            <a class="back" href="../#projects">← Tejashvi Tiwari</a>
+            <div class="theme-picker down">
+                    <button class="theme-btn" aria-expanded="false" aria-haspopup="true">Theme · <b class="theme-name">Blossom</b><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+                    <div class="theme-menu" role="menu" aria-label="Colour theme" hidden>
+                        <button class="theme-opt" role="menuitemradio" data-set-theme="blossom"><span class="prev prev-blossom"></span>Blossom</button>
+                        <button class="theme-opt" role="menuitemradio" data-set-theme="midnight"><span class="prev prev-midnight"></span>Midnight</button>
+                        <button class="theme-opt" role="menuitemradio" data-set-theme="aurora"><span class="prev prev-aurora"></span>Aurora</button>
+                        <button class="theme-opt" role="menuitemradio" data-set-theme="ember"><span class="prev prev-ember"></span>Ember</button>
+                        <button class="theme-opt" role="menuitemradio" data-set-theme="cosmos"><span class="prev prev-cosmos"></span>Cosmos</button>
+                    </div>
+                </div>
+        </div>
+
+        <header class="cs-hero">
+            <p class="kicker">Case study · Work · 2026</p>
+            <h1><span class="name-grad">A lending platform, from first lead to loan closure</span></h1>
+            <p class="lede">I work across the stack on a multi-role digital lending platform for an NBFC (a non-banking finance company): backend services, integrations with outside providers, access control, and the security review that tested all of it.</p>
+            <dl class="cs-meta">
+                <div class="card reveal"><dt>Role</dt><dd>Software Development Engineer Intern</dd></div>
+                <div class="card reveal"><dt>Timeline</dt><dd>Jul 2026 — present</dd></div>
+                <div class="card reveal"><dt>Scope</dt><dd>Backend, integrations, security, deployment</dd></div>
+                <div class="card reveal"><dt>Stack</dt><dd>TypeScript, Fastify, PostgreSQL, React, Android, Docker</dd></div>
+            </dl>
+        </header>
+
+        <article class="prose">
+            <p class="reveal">The codebase is private, so this page describes the work in general terms: no client names, providers or internal details. The architecture and decisions are real.</p>
+
+            <h2 class="reveal">The problem</h2>
+            <p class="reveal">Lending involves many people who each see a different slice of the same loan. Partners and field agents bring in applicants and verify them. Risk teams decide who qualifies. Operations disburse the money. Borrowers repay from an app, and support and collections step in when something goes wrong.</p>
+            <p class="reveal">Each of those people needs their own tools, and each must see <em>only</em> what their role allows. Because this is regulated lending in India, every step also needs consent, records and an audit trail.</p>
+
+            <figure class="reveal">
+                <div class="card figure-card">
+                    <ol class="lifecycle" aria-label="Loan lifecycle">
+                        <li>Lead</li><li>KYC</li><li>Underwriting</li><li>eSign</li><li>Disbursal</li><li>Repayment</li><li>Closure</li>
+                    </ol>
+                </div>
+                <figcaption>The loan lifecycle the platform covers. Each step is owned by a different role.</figcaption>
+            </figure>
+
+            <h2 class="reveal">Architecture</h2>
+            <p class="reveal">Three clients share one API: a React admin console for internal teams, an Android app for partners and field agents, and an Android app for borrowers. The API is written in TypeScript on Fastify, stores everything in PostgreSQL, and talks to outside providers for identity checks, credit bureau reports, eSign, payments, SMS and push notifications. Providers report back through webhooks. The whole stack runs in Docker behind a TLS reverse proxy.</p>
+
+            <figure class="reveal">
+                <div class="card figure-card">
+                    <svg viewBox="0 0 720 330" class="arch" role="img" aria-label="Architecture: three clients connect through a TLS proxy to the API, which uses PostgreSQL and outside providers; providers send webhooks back">
+                        <g class="edges">
+                            <path d="M150 60 C 185 60, 185 165, 215 165"/><path d="M150 165 L 215 165"/><path d="M150 270 C 185 270, 185 165, 215 165"/>
+                            <path d="M295 165 L 330 165"/>
+                            <path d="M470 140 C 510 140, 510 75, 550 75"/><path d="M470 190 C 510 190, 510 255, 550 255"/>
+                            <path d="M550 285 C 500 310, 440 300, 420 225"/>
+                        </g>
+                        <g class="flows">
+                            <path d="M150 60 C 185 60, 185 165, 215 165" style="--d:0s"/><path d="M150 165 L 215 165" style="--d:-.8s"/><path d="M150 270 C 185 270, 185 165, 215 165" style="--d:-1.6s"/>
+                            <path d="M295 165 L 330 165" style="--d:-.4s"/>
+                            <path d="M470 140 C 510 140, 510 75, 550 75" style="--d:-1.2s"/><path d="M470 190 C 510 190, 510 255, 550 255" style="--d:-.2s"/>
+                            <path d="M550 285 C 500 310, 440 300, 420 225" style="--d:-1s"/>
+                        </g>
+                        <g class="nodes">
+                            <rect x="10" y="38" width="140" height="44" rx="9"/><text x="80" y="58">Admin console</text><text class="small" x="80" y="73">React</text>
+                            <rect x="10" y="143" width="140" height="44" rx="9"/><text x="80" y="163">Partner app</text><text class="small" x="80" y="178">Android</text>
+                            <rect x="10" y="248" width="140" height="44" rx="9"/><text x="80" y="268">Borrower app</text><text class="small" x="80" y="283">Android</text>
+                            <rect x="215" y="140" width="80" height="50" rx="9"/><text x="255" y="162">Proxy</text><text class="small" x="255" y="178">TLS</text>
+                            <rect class="core" x="330" y="105" width="140" height="120" rx="14"/>
+                            <text class="core-t" x="400" y="140">API</text>
+                            <text class="small" x="400" y="162">Fastify · TypeScript</text>
+                            <text class="small" x="400" y="180">auth · RBAC · MFA</text>
+                            <text class="small" x="400" y="198">schema validation</text>
+                            <rect x="550" y="45" width="160" height="60" rx="9"/><text x="630" y="70">PostgreSQL</text><text class="small" x="630" y="88">loans · ledger · audit</text>
+                            <rect x="550" y="215" width="160" height="80" rx="9"/><text x="630" y="240">Outside providers</text><text class="small" x="630" y="258">identity · bureau · eSign</text><text class="small" x="630" y="274">payments · SMS · push</text>
+                            <text class="small" x="470" y="318">webhooks</text>
+                        </g>
+                    </svg>
+                </div>
+                <figcaption>Requests from three clients flow through one API. Providers report back through webhooks.</figcaption>
+            </figure>
+
+            <h2 class="reveal">What I worked on</h2>
+            <ul class="reveal">
+                <li><strong>Integrations.</strong> Connecting the platform to providers for identity verification, credit bureau checks, eSign, payments, DLT-compliant SMS and push notifications, including the callbacks and webhooks they send back.</li>
+                <li><strong>Onboarding and underwriting flows.</strong> Backend work on partner and field-agent onboarding, and on automating underwriting and disbursal steps.</li>
+                <li><strong>Access and security.</strong> Role-based permissions, TOTP multi-factor login and request validation, plus a white-box code review and a dynamic OWASP ZAP scan of the application.</li>
+                <li><strong>Quality.</strong> Fixing defects raised by QA, each with tests, and expanding test coverage with Vitest.</li>
+                <li><strong>Deployment.</strong> Docker-based deployment, environment configuration and production operations support.</li>
+            </ul>
+
+            <h2 class="reveal">Decisions that shaped it</h2>
+            <div class="decisions">
+                <div class="card reveal"><h3>Every integration has a mock mode</h3><p>Local development and tests never call real providers. Configuration switches each provider to live only in production, so nobody sends a real SMS or pulls a real credit report by accident.</p></div>
+                <div class="card reveal"><h3>Permissions live on the server</h3><p>Hiding a button is not security. Every route checks the caller's role on the server, so a borrower can never reach an operations endpoint, even with a hand-crafted request.</p></div>
+                <div class="card reveal"><h3>Webhooks are verified and safe to repeat</h3><p>Providers retry callbacks and sometimes send them out of order. Handlers check that each callback is genuine and are built so that processing the same event twice does no harm.</p></div>
+                <div class="card reveal"><h3>Regulated content stays in configuration</h3><p>SMS templates registered with regulators keep their IDs in configuration rather than code, so a newly approved template is a config change, not a deployment.</p></div>
+            </div>
+
+            <h2 class="reveal">The security review</h2>
+            <p class="reveal">I ran a white-box review of the codebase. I listed every role against every action and read the authentication, authorisation and input-validation paths. I paired that with a dynamic scan using OWASP ZAP against a local copy of the application. Each finding was written up with where it was, why it mattered and how to fix it, then tracked until the fix was verified.</p>
+            <blockquote class="reveal">The most useful habit I took from it: read code as an attacker would, by asking “what happens if this request comes from someone who shouldn't be allowed to make it?”</blockquote>
+
+            <h2 class="reveal">What I'd do differently</h2>
+            <ul class="reveal">
+                <li><strong>Contract tests for each provider early on</strong>, so changes in a provider's response format show up in CI rather than in production.</li>
+                <li><strong>A staging environment wired to provider sandboxes</strong>, between local mocks and live production.</li>
+                <li><strong>Structured logging and tracing from day one</strong>, to make "why did this loan get stuck?" a query instead of an investigation.</li>
+            </ul>
+        </article>
+
+        <footer class="page-foot">
+            <a class="back" href="../#projects">← Back to all projects</a>
+            <a class="cta" href="mailto:tejashviwork@gmail.com" style="margin-top:0">Talk to me about this work<svg class="ic" aria-hidden="true"><use href="#i-right-cs"/></svg></a>
+        </footer>
+    </main>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-right-cs" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+    </svg>
+    <script src="../script.js"></script>
+</body>
+</html>
