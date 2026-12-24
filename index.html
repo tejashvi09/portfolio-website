@@ -4,46 +4,56 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tejashvi Tiwari</title>
-    <!-- TODO: one sentence about you; shows in Google results and link previews -->
-    <meta name="description" content="Tejashvi Tiwari: developer and security enthusiast. Projects, GitHub activity and contact.">
-    <meta name="theme-color" content="#05060a">
+    <meta name="description" content="Tejashvi Tiwari: software engineer and final-year B.Tech (Data Science) student in Pune, building full-stack products with TypeScript, Node.js, React and PostgreSQL.">
+    <meta name="theme-color" content="#0a0306">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <!-- Link previews (WhatsApp, LinkedIn, X) -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Tejashvi Tiwari">
-    <meta property="og:description" content="Developer and security enthusiast. Projects, GitHub activity and contact.">
+    <meta property="og:title" content="Tejashvi Tiwari · Software Engineer">
+    <meta property="og:description" content="Software engineer in Pune. Full-stack TypeScript, Node.js, React and PostgreSQL. Projects, experience and contact.">
     <meta property="og:url" content="https://tejashvi09.github.io/portfolio-website/">
     <meta name="twitter:card" content="summary">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <script>
-        // Apply the saved theme before first paint
-        document.documentElement.dataset.theme = localStorage.getItem("theme") || "singularity";
+        // Apply the saved theme before first paint (ignore themes from the old design)
+        (function () {
+            var t = localStorage.getItem("theme");
+            document.documentElement.dataset.theme = ["scarlet", "hex", "ember"].indexOf(t) >= 0 ? t : "scarlet";
+        })();
     </script>
 </head>
 <body>
     <a class="skip" href="#about">Skip to content</a>
 
-    <!-- Animated space background (drawn by script.js) -->
+    <!-- Background: drifting scarlet mist (CSS), chaos-magic canvas (script.js), vignette (CSS) -->
+    <div class="mist" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <canvas id="space" aria-hidden="true"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
 
     <header class="nav ui">
         <div class="container nav-inner">
-            <a href="#top" class="logo mono">TT<span class="accent">://</span>orbit</a>
+            <a href="#top" class="logo" aria-label="Back to top">
+                <svg class="logo-sigil" viewBox="0 0 40 40" aria-hidden="true">
+                    <circle cx="20" cy="20" r="17" />
+                    <path d="M20 4 L34 28 L6 28 Z M20 36 L6 12 L34 12 Z" />
+                </svg>
+                <span class="logo-text">Tejashvi</span>
+            </a>
             <nav>
                 <button class="menu-btn mono" aria-label="Open menu" aria-expanded="false">[ menu ]</button>
                 <ul class="nav-links mono">
-                    <li><a href="#about">about</a></li>
-                    <li><a href="#stack">stack</a></li>
-                    <li><a href="#projects">projects</a></li>
-                    <li><a href="#activity">activity</a></li>
-                    <li><a href="#journey">journey</a></li>
-                    <li><a href="#contact">contact</a></li>
-                    <li><button class="nav-btn mono" data-action="terminal" aria-label="Open terminal">[ &gt;_ ]</button></li>
-                    <li><button class="nav-btn mono" data-action="zen" aria-label="Hide the page and play with the black hole">[ zen ]</button></li>
-                    <li><button class="nav-btn theme-btn mono" aria-label="Change theme">[ theme: <span id="theme-name">singularity</span> ]</button></li>
+                    <li><a href="#about">origins</a></li>
+                    <li><a href="#stack">spells</a></li>
+                    <li><a href="#projects">artifacts</a></li>
+                    <li><a href="#activity">the weave</a></li>
+                    <li><a href="#journey">path</a></li>
+                    <li><a href="#contact">summon</a></li>
+                    <li><button class="nav-btn mono" data-action="terminal" aria-label="Open the grimoire terminal">[ grimoire ]</button></li>
+                    <li><button class="nav-btn mono" data-action="zen" aria-label="Hide the page and cast spells">[ trance ]</button></li>
+                    <li><button class="nav-btn theme-btn mono" aria-label="Change theme">[ <span id="theme-name">scarlet</span> ]</button></li>
                 </ul>
             </nav>
         </div>
@@ -52,99 +62,162 @@
     <main id="top" class="ui">
         <!-- ============ HERO ============ -->
         <section class="hero container">
-            <p class="eyebrow mono">&gt; namaste, world. signal acquired_</p>
-            <h1>Tejashvi<br>Tiwari</h1>
-            <!-- TODO: edit the roles cycled by the typing effect (data-roles, separated by |) -->
-            <p class="role mono">
-                <span class="role-prefix">I'm a</span>
-                <span id="typed" data-roles="developer|security enthusiast|web pentester|python tinkerer|problem solver">developer</span><span class="cursor">_</span>
+            <p class="eyebrow mono">&gt; the seal is broken. you were expected_</p>
+            <h1><span class="h1-line">Tejashvi</span><span class="h1-line">Tiwari</span></h1>
+            <!-- The typing effect cycles through data-roles (separated by |) -->
+            <p class="role">
+                <span class="role-prefix">I weave code as a</span>
+                <span id="typed" class="mono" data-roles="software engineer|product engineer|full-stack developer|security reviewer|Toastmasters leader">software engineer</span><span class="cursor mono">_</span>
             </p>
-            <!-- TODO: 1–2 sentences about you -->
             <p class="lead">
-                Write a short intro here: what you build, what you like breaking,
-                and what kind of opportunities you're looking for.
+                Final-year engineering student in Pune, building full-stack products with
+                TypeScript, Node.js, React and PostgreSQL. I care about the engineering behind
+                products: how ideas become systems, and how each decision shapes what people feel.
             </p>
             <div class="cta">
-                <a href="#projects" class="btn btn-primary mono">view projects -&gt;</a>
-                <!-- TODO: put resume.pdf in this folder, or remove this button -->
-                <a href="resume.pdf" class="btn btn-ghost mono" target="_blank" rel="noopener">download resume ↓</a>
+                <a href="#projects" class="btn btn-primary mono">reveal my work ✦</a>
+                <a href="resume.pdf" class="btn btn-ghost mono" target="_blank" rel="noopener">the scroll (resume) ↓</a>
             </div>
             <ul class="socials mono">
                 <li><a href="https://github.com/tejashvi09" target="_blank" rel="noopener">github ↗</a></li>
-                <!-- TODO: LinkedIn URL -->
-                <li><a href="https://www.linkedin.com/in/your-handle" target="_blank" rel="noopener">linkedin ↗</a></li>
-                <!-- TODO: public email -->
-                <li><a href="mailto:you@example.com">email ↗</a></li>
+                <li><a href="https://www.linkedin.com/in/tejashvitiwari" target="_blank" rel="noopener">linkedin ↗</a></li>
+                <li><a href="mailto:tejashviwork@gmail.com">email ↗</a></li>
             </ul>
-            <p class="hint mono">press <kbd>/</kbd> for a terminal · <kbd>z</kbd> for zen mode</p>
+            <p class="hint mono">press <kbd>/</kbd> to open the grimoire · <kbd>z</kbd> to enter the trance</p>
         </section>
 
         <!-- ============ ABOUT ============ -->
         <section id="about" class="container section reveal">
-            <div class="rule mono" aria-hidden="true"></div>
-            <p class="label mono">LOG_01 / ABOUT</p>
-            <h2>Who's on board_</h2>
+            <div class="rule" aria-hidden="true"><span>✦</span></div>
+            <p class="label mono">CHAPTER I · ORIGINS</p>
+            <h2>Who wields the code</h2>
             <div class="about-grid">
                 <div class="panel">
-                    <!-- TODO: replace with your story -->
                     <p>
-                        A paragraph about who you are: where you study, how you got into tech,
-                        and what you enjoy building or breaking.
+                        I'm a final-year B.Tech student in Computer Science Engineering (Data Science)
+                        at G.H. Raisoni College of Engineering and Management, Pune, and a Software
+                        Development Engineer Intern at Somvanshi Technologies, where I help build a
+                        full-stack lending platform end to end: backend services, integrations, testing,
+                        security review and cloud deployment.
                     </p>
                     <p>
-                        A second paragraph about what you're doing now and what you want
-                        to learn next. Keep it friendly and specific.
+                        I like understanding the whole system rather than one feature in isolation: how
+                        components interact, how architecture choices affect performance, and how that
+                        becomes the product experience. Away from the keyboard I lead through
+                        Toastmasters, where I serve as an Area Director.
                     </p>
                 </div>
                 <div class="panel stats mono">
-                    <!-- TODO: your own quick facts -->
-                    <div><span class="k">location</span><span class="v">India</span></div>
-                    <div><span class="k">status</span><span class="v accent">open to work</span></div>
-                    <div><span class="k">focus</span><span class="v">web · security</span></div>
-                    <div><span class="k">coffee</span><span class="v">∞</span></div>
+                    <div><span class="k">realm</span><span class="v">Pune, India</span></div>
+                    <div><span class="k">status</span><span class="v accent">open to opportunities</span></div>
+                    <div><span class="k">craft</span><span class="v">product engineering</span></div>
+                    <div><span class="k">cgpa</span><span class="v">8.9</span></div>
+                    <div><span class="k">tongues</span><span class="v">English · German</span></div>
+                    <div><span class="k">alignment</span><span class="v">chaotic good</span></div>
                 </div>
             </div>
         </section>
 
         <!-- ============ STACK ============ -->
         <section id="stack" class="container section reveal">
-            <div class="rule mono" aria-hidden="true"></div>
-            <p class="label mono">LOG_02 / TOOLS OF THE CRAFT</p>
-            <h2>Tech stack_</h2>
-            <!-- TODO: edit groups and tags to match what you actually know -->
+            <div class="rule" aria-hidden="true"><span>✦</span></div>
+            <p class="label mono">CHAPTER II · THE SPELLBOOK</p>
+            <h2>Spells I can cast</h2>
             <div class="grid-3">
                 <div class="panel">
-                    <h3 class="mono">// languages</h3>
-                    <ul class="tags mono"><li>Python</li><li>JavaScript</li><li>TypeScript</li><li>SQL</li><li>HTML/CSS</li></ul>
+                    <h3>Tongues</h3>
+                    <p class="sub mono">languages</p>
+                    <ul class="tags mono"><li>TypeScript</li><li>JavaScript</li><li>Python</li><li>Java</li><li>SQL</li><li>C / C++</li></ul>
                 </div>
                 <div class="panel">
-                    <h3 class="mono">// build &amp; ship</h3>
-                    <ul class="tags mono"><li>Node.js</li><li>React</li><li>PostgreSQL</li><li>Docker</li><li>Git</li></ul>
+                    <h3>Conjuring</h3>
+                    <p class="sub mono">backend &amp; integrations</p>
+                    <ul class="tags mono"><li>Node.js</li><li>Fastify</li><li>Express</li><li>REST APIs</li><li>WebSockets</li><li>Webhooks</li><li>Microservices</li></ul>
                 </div>
                 <div class="panel">
-                    <h3 class="mono">// security</h3>
-                    <ul class="tags mono"><li>OWASP Top 10</li><li>Burp Suite</li><li>OWASP ZAP</li><li>Web app testing</li></ul>
+                    <h3>Illusions</h3>
+                    <p class="sub mono">frontend</p>
+                    <ul class="tags mono"><li>React</li><li>React Router</li><li>Next.js</li><li>Tailwind CSS</li><li>HTML5 / CSS3</li><li>Responsive UI</li></ul>
+                </div>
+                <div class="panel">
+                    <h3>Vaults</h3>
+                    <p class="sub mono">databases</p>
+                    <ul class="tags mono"><li>PostgreSQL</li><li>MySQL</li><li>MongoDB</li><li>Indexing</li><li>Transactions</li><li>Normalization</li></ul>
+                </div>
+                <div class="panel">
+                    <h3>Realms</h3>
+                    <p class="sub mono">cloud, devops &amp; ci/cd</p>
+                    <ul class="tags mono"><li>Docker</li><li>Kubernetes</li><li>Nginx</li><li>Caddy</li><li>Linux</li><li>GCP</li><li>Cloudflare</li><li>GitHub Actions</li><li>Jenkins</li></ul>
+                </div>
+                <div class="panel">
+                    <h3>Wards &amp; Hexes</h3>
+                    <p class="sub mono">security &amp; testing</p>
+                    <ul class="tags mono"><li>JWT</li><li>RBAC</li><li>TOTP MFA</li><li>bcrypt</li><li>Zod</li><li>OWASP ZAP</li><li>Vitest</li><li>API testing</li></ul>
+                </div>
+                <div class="panel">
+                    <h3>Familiars</h3>
+                    <p class="sub mono">ai &amp; ml</p>
+                    <ul class="tags mono"><li>LLM integration</li><li>Prompt engineering</li><li>TensorFlow</li><li>PyTorch</li><li>scikit-learn</li></ul>
                 </div>
             </div>
         </section>
 
         <!-- ============ PROJECTS ============ -->
         <section id="projects" class="container section reveal">
-            <div class="rule mono" aria-hidden="true"></div>
-            <p class="label mono">LOG_03 / SELECTED PROJECTS</p>
-            <h2>Things I've built_</h2>
+            <div class="rule" aria-hidden="true"><span>✦</span></div>
+            <p class="label mono">CHAPTER III · ARTIFACTS</p>
+            <h2>Things I've conjured</h2>
             <div class="projects">
                 <article class="panel project featured">
                     <div class="featured-grid">
                         <div class="featured-copy">
-                            <p class="tagline mono">FEATURED · PYTHON / CLI</p>
-                            <h3 class="mono">CLI_CALCULATOR</h3>
+                            <p class="tagline mono">FEATURED · PROFESSIONAL / FINTECH</p>
+                            <h3>Digital Lending Platform</h3>
+                            <p>A multi-role lending platform for an NBFC, built at Somvanshi Technologies, covering
+                                the loan lifecycle from onboarding to closure. I develop backend services and the
+                                web console, integrate third-party services (verification, credit checks, eSign,
+                                SMS, push notifications), harden access with role-based permissions and MFA, and
+                                ran a white-box and dynamic security review of the codebase.</p>
+                            <ul class="tags mono small"><li>TypeScript</li><li>Fastify</li><li>React</li><li>PostgreSQL</li><li>Docker</li><li>Android</li></ul>
+                            <p class="more mono muted">private codebase · built at work</p>
+                        </div>
+                        <pre class="demo mono" aria-label="Platform summary"><span class="p">roles </span>  admin · risk · branch · field agent
+        operations · support · borrower
+<span class="p">stack </span>  fastify ─ postgres ─ react ─ android
+<span class="p">wards </span>  jwt · rbac · totp mfa · zod
+<span class="p">ship  </span>  docker · cloud vm · https
+<span class="p">proof </span>  130 commits · QA defects closed
+        <span class="c">tests grown with every fix</span></pre>
+                    </div>
+                </article>
+                <article class="panel project">
+                    <p class="tagline mono">AI / HEALTHCARE · TEAM PROJECT</p>
+                    <h3>DocQue</h3>
+                    <p>An AI patient-journey mapper and analytics platform. It turns unstructured symptom
+                        narratives into structured clinical data, using an LLM to extract symptom names,
+                        severities and durations, with APIs for tracking symptoms and generating PDF reports.</p>
+                    <ul class="tags mono small"><li>React</li><li>FastAPI</li><li>PostgreSQL</li><li>Docker</li><li>LLM</li></ul>
+                    <a class="more mono" href="https://github.com/tanmay-khalekar/DocQue" target="_blank" rel="noopener">open the artifact ↗</a>
+                </article>
+                <article class="panel project">
+                    <p class="tagline mono">AI / SAFETY</p>
+                    <h3>Rakshak</h3>
+                    <p>A real-time women's safety and emergency app with voice-activated keyword detection
+                        and manual SOS triggers. It uses AI clustering and live location tracking to find and
+                        alert the nearest responders, with Firebase for storage and sync.</p>
+                    <ul class="tags mono small"><li>Firebase</li><li>AI clustering</li><li>Real-time</li><li>Location</li></ul>
+                </article>
+                <article class="panel project featured">
+                    <div class="featured-grid">
+                        <div class="featured-copy">
+                            <p class="tagline mono">OPEN SOURCE · PYTHON / CLI</p>
+                            <h3>CLI Calculator</h3>
                             <p>A command-line calculator in pure Python with no third-party dependencies.
                                 It goes well past arithmetic: it solves equations, plots graphs in the terminal,
                                 shows its working step by step, does calculus, and recognises the exact value
                                 behind a decimal. It even spells numbers in Indian and international styles.</p>
                             <ul class="tags mono small"><li>Python 3.9+</li><li>Parsing</li><li>Numerical methods</li><li>Tests</li></ul>
-                            <a class="more mono" href="https://github.com/tejashvi09/Cli-Calculator" target="_blank" rel="noopener">view repository -&gt;</a>
+                            <a class="more mono" href="https://github.com/tejashvi09/Cli-Calculator" target="_blank" rel="noopener">open the artifact ↗</a>
                         </div>
                         <pre class="demo mono" aria-label="Example session"><span class="p">calc&gt;</span> solve x^2 = 2
 x = -1.414213562  <span class="c">(= -sqrt(2))</span>
@@ -156,104 +229,142 @@ x =  1.414213562  <span class="c">(=  sqrt(2))</span>
 thousand five hundred sixty-seven</pre>
                     </div>
                 </article>
-                <!-- TODO: replace with another real project, or delete this card -->
-                <article class="panel project">
-                    <p class="tagline mono">TYPE / DOMAIN</p>
-                    <h3 class="mono">PROJECT_TWO</h3>
-                    <p>One or two lines on what it does and why it's interesting.</p>
-                    <ul class="tags mono small"><li>Tech</li><li>Used</li></ul>
-                    <a class="more mono" href="https://github.com/tejashvi09" target="_blank" rel="noopener">view repository -&gt;</a>
-                </article>
-                <article class="panel project">
-                    <p class="tagline mono">WEB / PERSONAL</p>
-                    <h3 class="mono">ORBIT_PORTFOLIO</h3>
-                    <p>This site. Hand-written HTML, CSS and a canvas black hole, with a built-in terminal. No frameworks.</p>
-                    <ul class="tags mono small"><li>HTML</li><li>CSS</li><li>Canvas</li><li>JavaScript</li></ul>
-                    <a class="more mono" href="https://github.com/tejashvi09/portfolio-website" target="_blank" rel="noopener">view repository -&gt;</a>
-                </article>
             </div>
         </section>
 
         <!-- ============ GITHUB ACTIVITY ============ -->
         <section id="activity" class="container section reveal">
-            <div class="rule mono" aria-hidden="true"></div>
-            <p class="label mono">LOG_04 / TELEMETRY</p>
-            <h2>GitHub activity_</h2>
+            <div class="rule" aria-hidden="true"><span>✦</span></div>
+            <p class="label mono">CHAPTER IV · THE WEAVE</p>
+            <h2>Threads of the past year</h2>
             <div class="panel activity">
                 <div class="activity-head mono">
-                    <span><span id="contrib-total" class="accent">…</span> contributions in the last year</span>
+                    <span><span id="contrib-total" class="accent">…</span> contributions woven on GitHub</span>
                     <a href="https://github.com/tejashvi09" target="_blank" rel="noopener">@tejashvi09 ↗</a>
                 </div>
                 <div class="heatmap-wrap">
                     <div id="heatmap" class="heatmap" role="img" aria-label="GitHub contribution calendar">
-                        <p class="mono muted loading">fetching telemetry…</p>
+                        <p class="mono muted loading">reading the threads…</p>
                     </div>
                 </div>
                 <div class="legend mono">
-                    <span>less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>more</span>
+                    <span>faint</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>potent</span>
                 </div>
             </div>
             <div class="gh-stats mono">
                 <div class="panel"><span class="num" id="gh-repos">–</span><span class="k">public repos</span></div>
                 <div class="panel"><span class="num" id="gh-streak">–</span><span class="k">longest streak (days)</span></div>
-                <div class="panel"><span class="num" id="gh-best">–</span><span class="k">busiest day</span></div>
+                <div class="panel"><span class="num" id="gh-best">–</span><span class="k">most in one day</span></div>
                 <div class="panel"><span class="num" id="gh-since">–</span><span class="k">on GitHub since</span></div>
             </div>
         </section>
 
         <!-- ============ JOURNEY ============ -->
         <section id="journey" class="container section reveal">
-            <div class="rule mono" aria-hidden="true"></div>
-            <p class="label mono">LOG_05 / FLIGHT PATH</p>
-            <h2>The journey so far_</h2>
-            <!-- TODO: newest first; copy an <li> to add entries -->
-            <ol class="timeline">
-                <li class="panel">
-                    <span class="when mono">01 · 2026 — NOW</span>
-                    <h3>Role, Company</h3>
-                    <p>One or two lines on what you did and the impact it had.</p>
-                </li>
-                <li class="panel">
-                    <span class="when mono">02 · 20XX — 20XX</span>
-                    <h3>Degree, College / University</h3>
-                    <p>Relevant coursework, achievements, or clubs.</p>
-                </li>
-            </ol>
+            <div class="rule" aria-hidden="true"><span>✦</span></div>
+            <p class="label mono">CHAPTER V · THE PATH</p>
+            <h2>How the power grew</h2>
+            <div class="path-grid">
+                <div>
+                    <h3 class="col-title mono">// craft &amp; study</h3>
+                    <ol class="timeline">
+                        <li class="panel">
+                            <span class="when mono">JUL 2026 — NOW</span>
+                            <h3>Software Development Engineer Intern</h3>
+                            <p class="org mono">Somvanshi Technologies · internship extended</p>
+                            <p>Full-stack features, third-party integrations, role-based security with MFA, a
+                                security review, Docker-based cloud deployment, and QA fixes with growing test coverage.</p>
+                        </li>
+                        <li class="panel">
+                            <span class="when mono">INTERNSHIP</span>
+                            <h3>Frontend Development Intern</h3>
+                            <p class="org mono">PVN Digital · real estate clients</p>
+                            <p>Responsive Next.js landing pages for two real estate firms, deployed and tuned on Cloudflare.</p>
+                        </li>
+                        <li class="panel">
+                            <span class="when mono">2023 — 2027</span>
+                            <h3>B.Tech, Computer Science Engineering (Data Science)</h3>
+                            <p class="org mono">G.H. Raisoni College of Engineering and Management, Pune · 8.9 CGPA</p>
+                            <p>Data structures &amp; algorithms, OOP, DBMS, operating systems, computer networks.</p>
+                        </li>
+                    </ol>
+                </div>
+                <div>
+                    <h3 class="col-title mono">// leadership &amp; voice</h3>
+                    <ol class="timeline">
+                        <li class="panel">
+                            <span class="when mono">JUL 2026 — JUN 2027</span>
+                            <h3>Area Director, Area G3</h3>
+                            <p class="org mono">Toastmasters International · District 226</p>
+                            <p>Supporting officers and members across four clubs on engagement and educational progress.</p>
+                        </li>
+                        <li class="panel">
+                            <span class="when mono">OCT 2024 — APR 2026</span>
+                            <h3>President</h3>
+                            <p class="org mono">Young Inspirators Network · Sakal Media Group</p>
+                            <p>Organised student initiatives and coordinated teams and events.</p>
+                        </li>
+                        <li class="panel">
+                            <span class="when mono">FEB 2024 — JAN 2026</span>
+                            <h3>President &amp; Public Relations Manager</h3>
+                            <p class="org mono">Society of Cyber Security · ACM · Microsoft Learn Student Club</p>
+                            <p>Led technical community initiatives and student engagement.</p>
+                        </li>
+                        <li class="panel">
+                            <span class="when mono">FEB 2024 — FEB 2025</span>
+                            <h3>Vice President &amp; District Expansion Chair</h3>
+                            <p class="org mono">Toastmasters International · District 125</p>
+                            <p>Led district-wide public relations and expansion initiatives.</p>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+
+            <h3 class="col-title mono seals-title">// seals earned</h3>
+            <ul class="seals">
+                <li class="panel"><span class="seal-state mono accent">earned · elite</span>Fundamentals of Generative AI and Large Language Models<span class="seal-by mono">NPTEL · Nov 2026</span></li>
+                <li class="panel"><span class="seal-state mono accent">earned · elite + silver</span>Enhancing Soft Skills and Personality<span class="seal-by mono">NPTEL · May 2026</span></li>
+                <li class="panel"><span class="seal-state mono">in progress</span>OCI Foundations Associate<span class="seal-by mono">Oracle</span></li>
+                <li class="panel"><span class="seal-state mono">in progress</span>OCI AI Foundations Associate<span class="seal-by mono">Oracle</span></li>
+                <li class="panel"><span class="seal-state mono">in progress</span>OCI Agentic AI Foundations Associate<span class="seal-by mono">Oracle</span></li>
+                <li class="panel"><span class="seal-state mono">in progress</span>OCI Architect Associate<span class="seal-by mono">Oracle</span></li>
+            </ul>
         </section>
 
         <!-- ============ CONTACT ============ -->
         <section id="contact" class="container section contact reveal">
-            <div class="rule mono" aria-hidden="true"></div>
-            <p class="label mono">LOG_06 / OPEN CHANNEL</p>
-            <h2>Send a signal_</h2>
+            <div class="rule" aria-hidden="true"><span>✦</span></div>
+            <p class="label mono">CHAPTER VI · THE SUMMONING</p>
+            <h2>Speak the words</h2>
             <p class="lead">
-                Open to internships, collaborations and interesting problems.
-                Transmissions usually get a reply within a day.
+                Open to software engineering roles, internships and collaborations, especially in
+                product engineering, backend systems and secure, scalable platforms.
+                Send a message and I'll answer the call.
             </p>
-            <!-- TODO: public email -->
-            <a class="btn btn-primary mono" href="mailto:you@example.com">transmit email -&gt;</a>
+            <a class="btn btn-primary mono" href="mailto:tejashviwork@gmail.com">summon me ✦</a>
+            <p class="contact-alt mono">tejashviwork@gmail.com · <a href="https://www.linkedin.com/in/tejashvitiwari" target="_blank" rel="noopener">linkedin ↗</a></p>
         </section>
     </main>
 
     <footer class="footer container mono ui">
-        <span>© <span id="year"></span> Tejashvi Tiwari · built by hand</span>
-        <a href="#top">[ back to orbit ↑ ]</a>
+        <span>© <span id="year"></span> Tejashvi Tiwari · woven by hand · <a href="https://github.com/tejashvi09/portfolio-website" target="_blank" rel="noopener">source ↗</a></span>
+        <a href="#top">[ return to the beginning ↑ ]</a>
     </footer>
 
-    <!-- Zen mode overlay hint -->
-    <div class="zen-hint mono" aria-live="polite">zen mode · click to feed the black hole · <kbd>esc</kbd> to return</div>
+    <!-- Trance mode overlay hint -->
+    <div class="zen-hint mono" aria-live="polite">trance · click to cast · <kbd>esc</kbd> to wake</div>
 
-    <!-- Terminal (opened with / or Ctrl+K) -->
+    <!-- Grimoire terminal (opened with / or Ctrl+K) -->
     <div class="term-backdrop" hidden>
-        <div class="terminal" role="dialog" aria-modal="true" aria-label="Terminal">
+        <div class="terminal" role="dialog" aria-modal="true" aria-label="Grimoire terminal">
             <div class="term-bar mono">
                 <span class="dots"><i></i><i></i><i></i></span>
-                <span>guest@orbit: ~</span>
+                <span>the grimoire</span>
                 <button class="term-close" aria-label="Close terminal">×</button>
             </div>
             <div class="term-out mono" id="term-out"></div>
             <form class="term-line mono" id="term-form" autocomplete="off">
-                <label for="term-in"><span class="accent">guest@orbit</span>:<span class="accent-2">~</span>$</label>
+                <label for="term-in"><span class="accent">seeker@grimoire</span>:<span class="accent-2">~</span>$</label>
                 <input id="term-in" type="text" spellcheck="false" autocapitalize="off">
             </form>
         </div>

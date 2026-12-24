@@ -1,0 +1,4 @@
+# Private source documents: never publish these
+LinkedInProfile.pdf
+*.docx
+_*.html

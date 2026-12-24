@@ -8,7 +8,7 @@ const GITHUB_USER = "tejashvi09";
 $("#year").textContent = new Date().getFullYear();
 
 // ---------- Themes ----------
-const THEMES = ["singularity", "nebula", "aurora"];
+const THEMES = ["scarlet", "hex", "ember"];
 const themeName = $("#theme-name");
 themeName.textContent = root.dataset.theme;
 function setTheme(name) {
@@ -62,186 +62,306 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     })();
 })();
 
-// ---------- Black hole background (canvas 2D) ----------
-// Stars drift; particles orbit a dark core in a tilted accretion disk. In zen mode the
-// core moves to the centre and grows, and clicks throw matter that spirals in.
-// Colours come from the theme's CSS variables, so it re-tints with the theme.
-const blackHole = (function () {
+// ---------- Chaos-magic background (canvas 2D) ----------
+// A rotating sigil (hexagram + rune rings), energy wisps that flow
+// around the sigil and lean towards the cursor, and rising embers. In trance mode the sigil
+// moves to the centre and grows; clicks cast bursts of chaos energy.
+// Colours come from the theme's CSS variables, so everything re-tints with the theme.
+// Performance: the glowing sigil layers are drawn once to offscreen canvases (re-made on resize
+// or theme change) and each frame only rotates and stamps them. The drifting mist and the edge
+// vignette are CSS layers (.mist, .vignette), which the browser composites cheaply.
+const magic = (function () {
     const canvas = $("#space");
     const ctx = canvas.getContext("2d");
-    let w, h, dpr, stars, disk;
-    let home = { x: 0, y: 0, r: 0 }, zenPos = { x: 0, y: 0, r: 0 };
-    let cx = 0, cy = 0, R = 0;          // current (animated) position and radius
-    let mouseX = 0, mouseY = 0;
-    let zen = false, pulse = 0, fed = 0;
-    let infall = [];
+    let w, h, dpr, wisps, embers;
+    let home = { x: 0, y: 0, r: 0 }, trancePos = { x: 0, y: 0, r: 0 };
+    let cx = 0, cy = 0, R = 0;
+    let mouse = { x: -1e4, y: -1e4, active: false };
+    let zen = false, pulse = 0;
+    let bursts = [];
+    let colors = {}, layers = null, mistSprite = null, SR = 0;
 
-    const css = (name) => getComputedStyle(root).getPropertyValue(name).trim();
     const rand = (a, b) => a + Math.random() * (b - a);
+    const offscreen = (cw, ch) => { const c = document.createElement("canvas"); c.width = cw; c.height = ch; return c; };
+
+    function readColors() {
+        const s = getComputedStyle(root);
+        colors = { accent: s.getPropertyValue("--accent").trim(), accent2: s.getPropertyValue("--accent-2").trim(), bg: s.getPropertyValue("--bg").trim() };
+    }
+
+    // Seeded random so the runes look the same on every visit
+    function seeded(seed) {
+        return function () {
+            seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+            let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    }
+    // Each rune is 2–4 strokes on a small 3x3 grid: angular, invented letters
+    function makeRunes(n, seed) {
+        const r = seeded(seed);
+        return Array.from({ length: n }, () =>
+            Array.from({ length: 2 + Math.floor(r() * 3) }, () =>
+                [0, 0, 0, 0].map(() => Math.floor(r() * 3) - 1)));
+    }
+    const RUNES_OUTER = makeRunes(28, 7), RUNES_INNER = makeRunes(18, 42);
+
+    // Draw each independently rotating part of the sigil once, at the largest size it is shown
+    function buildLayers() {
+        SR = Math.round(trancePos.r);                 // sprite radius in device pixels
+        const pad = Math.round(SR * 0.3), size = (SR + pad) * 2, c = size / 2;
+        const { accent, accent2 } = colors;
+        const make = (draw) => {
+            const cv = offscreen(size, size), g = cv.getContext("2d");
+            g.translate(c, c);
+            g.shadowColor = accent;
+            g.shadowBlur = 14 * dpr;
+            g.lineCap = "round";
+            g.lineJoin = "round";
+            draw(g);
+            return cv;
+        };
+        const star = (g, radius) => {
+            for (let tri = 0; tri < 2; tri++) {
+                g.beginPath();
+                for (let i = 0; i <= 3; i++) {
+                    const a = tri * Math.PI / 3 + (i / 3) * Math.PI * 2 - Math.PI / 2;
+                    i ? g.lineTo(Math.cos(a) * radius, Math.sin(a) * radius) : g.moveTo(Math.cos(a) * radius, Math.sin(a) * radius);
+                }
+                g.stroke();
+            }
+        };
+        const runeRing = (g, runes, radius, sz) => {
+            runes.forEach((strokes, i) => {
+                const a = (i / runes.length) * Math.PI * 2;
+                g.save();
+                g.translate(Math.cos(a) * radius, Math.sin(a) * radius);
+                g.rotate(a + Math.PI / 2);
+                g.beginPath();
+                for (const [x1, y1, x2, y2] of strokes) { g.moveTo(x1 * sz, y1 * sz * 1.4); g.lineTo(x2 * sz, y2 * sz * 1.4); }
+                g.stroke();
+                g.restore();
+            });
+        };
+        layers = {
+            size, c,
+            rings: make((g) => {
+                g.strokeStyle = accent; g.lineWidth = 1.6 * dpr; g.globalAlpha = 0.9;
+                for (const k of [1, 0.9, 0.62]) { g.beginPath(); g.arc(0, 0, SR * k, 0, Math.PI * 2); g.stroke(); }
+                g.strokeStyle = accent2; g.globalAlpha = 0.5; g.lineWidth = 1.2 * dpr;
+                g.beginPath(); g.arc(0, 0, SR * 0.3, 0, Math.PI * 2); g.stroke();
+            }),
+            starOuter: make((g) => { g.strokeStyle = accent; g.lineWidth = 1.4 * dpr; g.globalAlpha = 0.9; star(g, SR * 0.88); }),
+            starInner: make((g) => { g.strokeStyle = accent2; g.lineWidth = 1.2 * dpr; g.globalAlpha = 0.55; star(g, SR * 0.6); }),
+            runesOuter: make((g) => { g.strokeStyle = accent2; g.lineWidth = 1.3 * dpr; runeRing(g, RUNES_OUTER, SR * 0.95, SR * 0.022); }),
+            runesInner: make((g) => { g.strokeStyle = accent; g.lineWidth = 1.3 * dpr; runeRing(g, RUNES_INNER, SR * 0.45, SR * 0.02); }),
+            orbit: make((g) => {
+                g.shadowBlur = 0; g.strokeStyle = accent; g.globalAlpha = 0.6; g.lineWidth = 1.2 * dpr;
+                g.setLineDash([2 * dpr, 10 * dpr]);
+                g.beginPath(); g.arc(0, 0, SR * 1.18, 0, Math.PI * 2); g.stroke();
+            }),
+        };
+
+        // One soft glow, stamped for the aura and the heart of the sigil
+        mistSprite = offscreen(256, 256);
+        const mg = mistSprite.getContext("2d");
+        const grad = mg.createRadialGradient(128, 128, 0, 128, 128, 128);
+        grad.addColorStop(0, accent + "ff");
+        grad.addColorStop(1, accent + "00");
+        mg.fillStyle = grad;
+        mg.fillRect(0, 0, 256, 256);
+
+    }
 
     function resize() {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
         w = canvas.width = innerWidth * dpr;
         h = canvas.height = innerHeight * dpr;
-        // Wide screens: right of the name. Narrow screens: tucked into the top-right corner.
         const wide = innerWidth > 900;
-        home = { x: w * (wide ? 0.7 : 0.88), y: h * (wide ? 0.42 : 0.16), r: Math.min(w, h) * (wide ? 0.1 : 0.12) };
-        zenPos = { x: w / 2, y: h / 2, r: Math.min(w, h) * 0.16 };
-        const t = zen ? zenPos : home;
-        if (!R) { cx = t.x; cy = t.y; R = t.r; }
+        home = { x: w * (wide ? 0.72 : 0.86), y: h * (wide ? 0.44 : 0.17), r: Math.min(w, h) * 0.2 };
+        trancePos = { x: w / 2, y: h / 2, r: Math.min(w, h) * 0.3 };
+        const t = zen ? trancePos : home;
+        cx = t.x; cy = t.y; R = t.r;
 
-        stars = Array.from({ length: Math.round((innerWidth * innerHeight) / 5000) }, () => ({
-            x: Math.random() * w, y: Math.random() * h,
-            r: rand(0.3, 1.3) * dpr, tw: Math.random() * Math.PI * 2,
-        }));
-        disk = Array.from({ length: innerWidth > 700 ? 1600 : 700 }, () => {
-            // Bias particles towards the inner edge so the disk is brightest near the core
-            const d = 1.3 + Math.pow(Math.random(), 2.2) * 2.6; // distance in core radii
-            return {
-                d, a: Math.random() * Math.PI * 2,
-                speed: 0.014 / Math.pow(d, 1.5),                 // closer = faster (Kepler-ish)
-                size: rand(0.6, 1.8) * dpr,
-                hot: Math.random(),
-            };
-        });
+        const area = innerWidth * innerHeight;
+        wisps = Array.from({ length: Math.min(380, Math.round(area / 3400)) }, () => newWisp(true));
+        embers = Array.from({ length: Math.round(area / 14000) }, () => newEmber(true));
+        readColors();
+        buildLayers();
     }
 
-    // Throw a clump of matter from (x, y) in CSS pixels; it falls in on a decaying orbit
-    function feed(x, y) {
-        x *= dpr; y *= dpr;
-        const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy) || 1;
-        const g = R * 0.005;
-        const vOrb = Math.sqrt(g * (R / r) ** 2 * r);
-        const dir = Math.random() < 0.5 ? 1 : -1;
-        for (let i = 0; i < 40; i++) {
-            const k = rand(0.55, 0.9);
-            infall.push({
-                x: x + rand(-8, 8) * dpr, y: y + rand(-8, 8) * dpr,
-                vx: (-dy / r) * vOrb * k * dir + rand(-0.5, 0.5),
-                vy: (dx / r) * vOrb * k * dir + rand(-0.5, 0.5),
-                hot: Math.random(), px: x, py: y,
-            });
+    function newWisp(anywhere) {
+        const a = Math.random() * Math.PI * 2, d = R * rand(0.6, anywhere ? 3.5 : 1.4);
+        return { x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, life: rand(120, 360), age: anywhere ? rand(0, 300) : 0,
+                 trail: [], hot: Math.random(), dir: Math.random() < 0.85 ? 1 : -1 };
+    }
+    function newEmber(anywhere) {
+        return { x: Math.random() * w, y: anywhere ? Math.random() * h : h + 10, vy: -rand(0.2, 0.8) * dpr,
+                 sway: Math.random() * Math.PI * 2, r: rand(0.5, 1.8) * dpr, hot: Math.random() };
+    }
+
+    // Flow field: swirl around the sigil, plus a wavy "chaos" term, plus a pull towards the cursor
+    function flow(x, y, t) {
+        const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) || 1;
+        const swirl = 1.6 * Math.min(1, (R * 1.4) / d);
+        let vx = (-dy / d) * swirl, vy = (dx / d) * swirl;
+        const k = 0.0021 / dpr;
+        vx += Math.sin(y * k + t * 0.0004) * 0.9 + Math.cos((x + y) * k * 0.7 - t * 0.0003) * 0.5;
+        vy += Math.cos(x * k - t * 0.0005) * 0.9 + Math.sin((x - y) * k * 0.6 + t * 0.0002) * 0.5;
+        const out = Math.max(0, d / (R * 2.5) - 1) * 0.25;   // pull stragglers back in
+        vx -= (dx / d) * out; vy -= (dy / d) * out;
+        if (mouse.active) {
+            const mx = mouse.x - x, my = mouse.y - y, md = Math.hypot(mx, my) || 1, reach = 180 * dpr;
+            if (md < reach) { const f = 1.4 * (1 - md / reach); vx += (mx / md) * f; vy += (my / md) * f; }
         }
+        return [vx * dpr, vy * dpr];
+    }
+
+    function cast(x, y) {
+        x *= dpr; y *= dpr;
+        pulse = Math.min(pulse + 0.8, 2);
+        for (let i = 0; i < 46; i++) {
+            const a = (i / 46) * Math.PI * 2 + rand(-0.1, 0.1), sp = rand(2, 7) * dpr;
+            bursts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, curl: rand(-0.09, 0.09),
+                          life: rand(50, 95), age: 0, trail: [], hot: Math.random() });
+        }
+    }
+
+    function stamp(layer, angle, alpha) {
+        const s = (R / SR) * layers.size;
+        ctx.globalAlpha = alpha;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+        ctx.drawImage(layer, -s / 2, -s / 2, s, s);
+        ctx.restore();
+    }
+
+    function trail(points) {
+        ctx.beginPath();
+        ctx.moveTo(points[0], points[1]);
+        for (let j = 2; j < points.length; j += 2) ctx.lineTo(points[j], points[j + 1]);
+        ctx.stroke();
     }
 
     function frame(t) {
-        const accent = css("--accent"), accent2 = css("--accent-2"), bg = css("--bg");
-
-        // Ease towards the target spot (home or zen centre); grows a little as it's fed
-        const target = zen ? zenPos : home;
-        const ease = reduceMotion ? 1 : 0.06;
+        const { accent, accent2 } = colors;
+        const target = zen ? trancePos : home;
+        const ease = reduceMotion ? 1 : 0.05;
         cx += (target.x - cx) * ease;
         cy += (target.y - cy) * ease;
-        R += (target.r * (1 + Math.min(fed, 600) / 2000) - R) * ease;
-        pulse *= 0.94;
+        R += (target.r - R) * ease;
+        pulse *= 0.95;
+        const time = reduceMotion ? 0 : t;
+        // Fade the sigil once the hero has scrolled away, so it doesn't fight the text
+        const presence = zen ? 1 : Math.max(0.3, 1 - scrollY / (innerHeight * 0.9));
 
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, w, h);
+        // The canvas is transparent: the mist and vignette are CSS layers around it (cheaper)
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = 1;
+        ctx.clearRect(0, 0, w, h);
+        ctx.globalCompositeOperation = "lighter";
 
-        // Parallax: the scene leans slightly towards the mouse (not in zen, where you aim)
-        const lean = zen ? 0 : 12 * dpr;
-        const px = mouseX * lean, py = mouseY * lean;
+        // Aura behind the sigil
+        ctx.globalAlpha = presence * ((zen ? 0.35 : 0.55) + pulse * 0.25);
+        const ar = R * (2.2 + pulse * 0.6);
+        ctx.drawImage(mistSprite, cx - ar, cy - ar, ar * 2, ar * 2);
 
-        // Stars
-        ctx.fillStyle = "#ffffff";
-        for (const s of stars) {
-            ctx.globalAlpha = 0.35 + 0.35 * Math.sin(t * 0.001 + s.tw);
-            ctx.beginPath();
-            ctx.arc(s.x + px * 0.3, s.y + py * 0.3, s.r, 0, Math.PI * 2);
-            ctx.fill();
+        // Sigil layers, each turning at its own pace
+        const rot = time * 0.00008;
+        stamp(layers.orbit, rot * 2, presence);
+        stamp(layers.rings, 0, presence);
+        stamp(layers.starOuter, rot, presence);
+        stamp(layers.starInner, -rot * 1.7, presence);
+        stamp(layers.runesOuter, -rot * 0.6, presence * 0.9);
+        stamp(layers.runesInner, rot * 1.3, presence * 0.9);
+        if (pulse > 0.02) {   // flare: stamp the bright parts again on top
+            stamp(layers.rings, 0, Math.min(1, pulse * 0.6));
+            stamp(layers.starOuter, rot, Math.min(1, pulse * 0.6));
         }
-        ctx.globalAlpha = 1;
+        // Heart of the sigil
+        ctx.globalAlpha = presence * (0.5 + 0.2 * Math.sin(time * 0.002) + pulse * 0.2);
+        const cr = R * 0.3;
+        ctx.drawImage(mistSprite, cx - cr, cy - cr, cr * 2, cr * 2);
+        ctx.globalAlpha *= 0.6;
+        ctx.fillStyle = accent2;
+        ctx.beginPath(); ctx.arc(cx, cy, R * 0.05, 0, Math.PI * 2); ctx.fill();
 
-        const x0 = cx + px, y0 = cy + py;
-
-        // Outer glow (brightens briefly when matter falls in)
-        const glow = ctx.createRadialGradient(x0, y0, R * 0.9, x0, y0, R * (5 + pulse * 2));
-        glow.addColorStop(0, accent + "55");
-        glow.addColorStop(0.35, accent + "14");
-        glow.addColorStop(1, "transparent");
-        ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, w, h);
-
-        // Accretion disk, drawn as short streaks along each orbit.
-        // Back half first, then the core, then the front half, so the core hides the back.
-        const tilt = 0.24;
+        // Energy wisps: batch into two paths (one per colour) to keep draw calls low
         ctx.lineCap = "round";
-        const drawDisk = (front) => {
-            for (const p of disk) {
-                if (front && !reduceMotion) p.a += p.speed * (1 + pulse); // advance once per frame
-                const sin = Math.sin(p.a);
-                if ((sin > 0) !== front) continue;
-                const a2 = p.a - p.speed * 6;                               // tail of the streak
-                ctx.globalAlpha = Math.max(0.06, 1 - (p.d - 1.3) / 2.4);
-                ctx.strokeStyle = p.hot > 0.65 ? accent2 : accent;
-                ctx.lineWidth = p.size;
-                ctx.beginPath();
-                ctx.moveTo(x0 + Math.cos(a2) * p.d * R, y0 + Math.sin(a2) * p.d * R * tilt);
-                ctx.lineTo(x0 + Math.cos(p.a) * p.d * R, y0 + sin * p.d * R * tilt);
-                ctx.stroke();
-            }
-            ctx.globalAlpha = 1;
-        };
-        drawDisk(false);
-
-        // Gravitational lensing: the far side of the disk appears bent over the top of the core
-        const lens = ctx.createLinearGradient(x0, y0 - R * 1.6, x0, y0);
-        lens.addColorStop(0, "transparent");
-        lens.addColorStop(0.55, accent + "cc");
-        lens.addColorStop(1, accent2);
-        ctx.beginPath();
-        ctx.ellipse(x0, y0, R * 1.32, R * 1.32, 0, Math.PI, 0);
-        ctx.strokeStyle = lens;
-        ctx.lineWidth = R * 0.08;
-        ctx.globalAlpha = 0.55;
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-
-        // Infalling matter: gravity towards the core plus a little drag, so it spirals in
-        const g = R * 0.005;
-        ctx.lineWidth = 1.6 * dpr;
-        infall = infall.filter((m) => {
-            const dx = x0 - m.x, dy = y0 - m.y, r = Math.hypot(dx, dy);
-            if (r < R) { pulse = Math.min(pulse + 0.04, 1.5); fed++; return false; }
-            const a = g * (R / r) ** 2;
-            m.vx = (m.vx + (dx / r) * a) * 0.996;
-            m.vy = (m.vy + (dy / r) * a) * 0.996;
-            m.px = m.x; m.py = m.y;
-            m.x += m.vx; m.y += m.vy;
-            ctx.strokeStyle = m.hot > 0.5 ? accent2 : accent;
+        const speed = 1 + pulse * 0.8;
+        for (let i = 0; i < wisps.length; i++) {
+            const p = wisps[i];
+            if (reduceMotion) continue;
+            const [vx, vy] = flow(p.x, p.y, t);
+            p.x += vx * p.dir * speed;
+            p.y += vy * p.dir * speed;
+            p.trail.push(p.x, p.y);
+            if (p.trail.length > 24) p.trail.splice(0, 2);
+            if (++p.age > p.life || p.x < -50 || p.x > w + 50 || p.y < -50 || p.y > h + 50) wisps[i] = newWisp(false);
+        }
+        for (const [hot, color, width] of [[false, accent, 1.6], [true, accent2, 1.1]]) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width * dpr;
+            ctx.globalAlpha = 0.5;
             ctx.beginPath();
-            ctx.moveTo(m.px, m.py);
-            ctx.lineTo(m.x, m.y);
+            for (const p of wisps) {
+                if ((p.hot > 0.75) !== hot || p.trail.length < 6) continue;
+                // fade in/out by trimming the trail instead of per-wisp alpha
+                const keep = Math.max(4, Math.floor(p.trail.length * Math.sin(Math.PI * Math.min(1, p.age / p.life)) / 2) * 2);
+                const start = p.trail.length - keep;
+                ctx.moveTo(p.trail[start], p.trail[start + 1]);
+                for (let j = start + 2; j < p.trail.length; j += 2) ctx.lineTo(p.trail[j], p.trail[j + 1]);
+            }
             ctx.stroke();
-            return r < Math.max(w, h) * 2; // drop anything flung far away
+        }
+
+        // Cast bursts: tendrils that spray out and curl
+        ctx.lineWidth = 2 * dpr;
+        bursts = bursts.filter((b) => {
+            b.age++;
+            const c = Math.cos(b.curl), s = Math.sin(b.curl);
+            [b.vx, b.vy] = [(b.vx * c - b.vy * s) * 0.965, (b.vx * s + b.vy * c) * 0.965];
+            b.x += b.vx; b.y += b.vy;
+            b.trail.push(b.x, b.y);
+            if (b.trail.length > 30) b.trail.splice(0, 2);
+            ctx.strokeStyle = b.hot > 0.6 ? accent2 : accent;
+            ctx.globalAlpha = Math.max(0, 1 - b.age / b.life);
+            trail(b.trail);
+            return b.age < b.life;
         });
 
-        // Photon ring + event horizon
-        ctx.beginPath();
-        ctx.arc(x0, y0, R * 1.06, 0, Math.PI * 2);
-        ctx.strokeStyle = accent2;
-        ctx.lineWidth = (1.5 + pulse * 2) * dpr;
-        ctx.shadowColor = accent;
-        ctx.shadowBlur = (30 + pulse * 40) * dpr;
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-        ctx.beginPath();
-        ctx.arc(x0, y0, R, 0, Math.PI * 2);
-        ctx.fillStyle = "#000";
-        ctx.fill();
+        // Embers rising and swaying
+        for (let i = 0; i < embers.length; i++) {
+            const e = embers[i];
+            if (!reduceMotion) {
+                e.y += e.vy; e.sway += 0.02; e.x += Math.sin(e.sway) * 0.3 * dpr;
+                if (e.y < -10) { embers[i] = newEmber(false); continue; }
+            }
+            ctx.globalAlpha = 0.4 + 0.4 * Math.sin(e.sway * 2);
+            ctx.fillStyle = e.hot > 0.7 ? accent2 : accent;
+            ctx.fillRect(e.x - e.r, e.y - e.r, e.r * 2, e.r * 2);
+        }
 
-        drawDisk(true);
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = 1;
 
-        // With reduced motion, only keep animating while something is actually moving
-        const settled = Math.abs(target.x - cx) < 0.5 && Math.abs(target.y - cy) < 0.5 && !infall.length;
+        const settled = Math.abs(target.x - cx) < 0.5 && Math.abs(target.r - R) < 0.5 && !bursts.length;
         if (!reduceMotion || !settled) requestAnimationFrame(frame);
     }
 
     addEventListener("resize", resize);
-    addEventListener("mousemove", (e) => {
-        mouseX = e.clientX / innerWidth - 0.5;
-        mouseY = e.clientY / innerHeight - 0.5;
-    });
+    addEventListener("pointermove", (e) => { mouse = { x: e.clientX * dpr, y: e.clientY * dpr, active: true }; });
+    document.addEventListener("pointerleave", () => { mouse.active = false; });
+    // Re-draw the cached layers in the new colours when the theme changes
+    new MutationObserver(() => {
+        readColors();
+        buildLayers();
+        if (reduceMotion) requestAnimationFrame(frame);
+    }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    if (reduceMotion) addEventListener("scroll", () => requestAnimationFrame(frame), { passive: true });
+
     resize();
     requestAnimationFrame(frame);
 
@@ -251,28 +371,28 @@ const blackHole = (function () {
             zen = on;
             if (reduceMotion && was !== on) requestAnimationFrame(frame);
         },
-        feed(x, y) {
-            feed(x, y);
+        cast(x, y) {
+            cast(x, y);
             if (reduceMotion) requestAnimationFrame(frame);
         },
-        get fed() { return fed; },
+        castAtCentre() { this.cast(innerWidth / 2, innerHeight / 2); },
     };
 })();
 
-// ---------- Zen mode ----------
+// ---------- Trance mode ----------
 const zen = {
     on: false,
     toggle(force) {
         this.on = force ?? !this.on;
         document.body.classList.toggle("zen", this.on);
-        blackHole.setZen(this.on);
+        magic.setZen(this.on);
     },
 };
 document.querySelector('[data-action="zen"]').addEventListener("click", (e) => {
-    e.stopPropagation(); // don't let this click also throw matter
+    e.stopPropagation(); // don't let this click also cast a spell
     zen.toggle(true);
 });
-addEventListener("click", (e) => { if (zen.on) blackHole.feed(e.clientX, e.clientY); });
+addEventListener("click", (e) => { if (zen.on) magic.cast(e.clientX, e.clientY); });
 
 // ---------- GitHub activity ----------
 (async function githubActivity() {
@@ -329,7 +449,7 @@ addEventListener("click", (e) => { if (zen.on) blackHole.feed(e.clientX, e.clien
         if (repos != null) $("#gh-repos").textContent = repos;
         if (since != null) $("#gh-since").textContent = since;
     } catch {
-        heatmap.innerHTML = `<p class="mono muted loading">signal lost. <a class="accent" href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">view activity on GitHub ↗</a></p>`;
+        heatmap.innerHTML = `<p class="mono muted loading">the threads are tangled. <a class="accent" href="https://github.com/${GITHUB_USER}" target="_blank" rel="noopener">view activity on GitHub ↗</a></p>`;
         $("#contrib-total").textContent = "–";
     }
 })();
@@ -371,7 +491,7 @@ const term = (function () {
             return "available commands:\n" + rows.join("\n") + "\n\ntip: ↑/↓ for history, tab to complete";
         }],
         about: ["who is this?", () => text($("#about .panel"))],
-        whoami: ["", () => "guest. but you're curious, which counts for a lot."],
+        whoami: ["", () => "a seeker. curiosity is the first spell anyone learns."],
         skills: ["tech stack", () =>
             [...document.querySelectorAll("#stack .panel")].map((p) =>
                 text(p.querySelector("h3")).replace("// ", "") + ": " +
@@ -399,7 +519,9 @@ const term = (function () {
             setTheme(arg);
             return `theme set to ${arg}`;
         }],
-        zen: ["hide the page, play with the black hole", () => { close(); zen.toggle(true); return ""; }],
+        trance: ["hide the page and cast spells", () => { close(); zen.toggle(true); return ""; }],
+        cast: ["unleash a burst of chaos magic", () => { close(); zen.toggle(true); setTimeout(() => magic.castAtCentre(), 600); return ""; }],
+        hex: ["", () => ["you can't hex the grimoire. it hexes back. ✦", "err"]],
         ls: ["list sections", () => SECTIONS.map((s) => s + "/").join("  ")],
         cd: ["cd [section]: jump to a section", (arg) => {
             const id = (arg || "").replace(/\/$/, "");
@@ -411,7 +533,7 @@ const term = (function () {
         date: ["", () => new Date().toString()],
         echo: ["", (arg) => arg],
         history: ["", () => history.map((c, i) => `  ${String(i + 1).padStart(3)}  ${c}`).join("\n")],
-        sudo: ["", () => ["permission denied: nice try. this incident will be reported. 🛡️", "err"]],
+        sudo: ["", () => ["your magic is not strong enough for that. the wards hold. 🔮", "err"]],
         clear: ["clear the screen", () => { out.replaceChildren(); return ""; }],
         exit: ["close the terminal", () => { close(); return ""; }],
     };
@@ -419,7 +541,7 @@ const term = (function () {
     function run(raw) {
         const line = raw.trim();
         const prompt = document.createElement("span");
-        prompt.innerHTML = '<span class="accent">guest@orbit</span>:<span class="accent-2">~</span>$ ';
+        prompt.innerHTML = '<span class="accent">seeker@grimoire</span>:<span class="accent-2">~</span>$ ';
         const cmdLine = document.createDocumentFragment();
         cmdLine.append(prompt, line);
         print(cmdLine, "cmd");
@@ -439,8 +561,8 @@ const term = (function () {
         backdrop.hidden = false;
         if (!booted) {
             booted = true;
-            print("orbit-os v2.0 · connection established");
-            print("type 'help' to see what you can do here.\n");
+            print("✦ the grimoire stirs. its pages turn on their own…");
+            print("type 'help' to read the spells it holds.\n");
         }
         setTimeout(() => input.focus(), 0);
     }
