@@ -5,7 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tejashvi Tiwari</title>
     <!-- TODO: one sentence about you; shows in Google results and link previews -->
-    <meta name="description" content="Tejashvi Tiwari: portfolio, projects and contact.">
+    <meta name="description" content="Tejashvi Tiwari: developer and security enthusiast. Projects, GitHub activity and contact.">
+    <meta name="theme-color" content="#05060a">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <!-- Link previews (WhatsApp, LinkedIn, X) -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Tejashvi Tiwari">
+    <meta property="og:description" content="Developer and security enthusiast. Projects, GitHub activity and contact.">
+    <meta property="og:url" content="https://tejashvi09.github.io/portfolio-website/">
+    <meta name="twitter:card" content="summary">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -21,7 +29,7 @@
     <!-- Animated space background (drawn by script.js) -->
     <canvas id="space" aria-hidden="true"></canvas>
 
-    <header class="nav">
+    <header class="nav ui">
         <div class="container nav-inner">
             <a href="#top" class="logo mono">TT<span class="accent">://</span>orbit</a>
             <nav>
@@ -30,21 +38,27 @@
                     <li><a href="#about">about</a></li>
                     <li><a href="#stack">stack</a></li>
                     <li><a href="#projects">projects</a></li>
+                    <li><a href="#activity">activity</a></li>
                     <li><a href="#journey">journey</a></li>
                     <li><a href="#contact">contact</a></li>
-                    <li><button class="theme-btn mono" aria-label="Change theme">[ theme: <span id="theme-name">singularity</span> ]</button></li>
+                    <li><button class="nav-btn mono" data-action="terminal" aria-label="Open terminal">[ &gt;_ ]</button></li>
+                    <li><button class="nav-btn mono" data-action="zen" aria-label="Hide the page and play with the black hole">[ zen ]</button></li>
+                    <li><button class="nav-btn theme-btn mono" aria-label="Change theme">[ theme: <span id="theme-name">singularity</span> ]</button></li>
                 </ul>
             </nav>
         </div>
     </header>
 
-    <main id="top">
+    <main id="top" class="ui">
         <!-- ============ HERO ============ -->
         <section class="hero container">
             <p class="eyebrow mono">&gt; namaste, world. signal acquired_</p>
             <h1>Tejashvi<br>Tiwari</h1>
-            <!-- TODO: your role, e.g. "Full-stack developer & security tester" -->
-            <p class="role mono">Developer <span class="accent">//</span> security enthusiast<span class="cursor">_</span></p>
+            <!-- TODO: edit the roles cycled by the typing effect (data-roles, separated by |) -->
+            <p class="role mono">
+                <span class="role-prefix">I'm a</span>
+                <span id="typed" data-roles="developer|security enthusiast|web pentester|python tinkerer|problem solver">developer</span><span class="cursor">_</span>
+            </p>
             <!-- TODO: 1–2 sentences about you -->
             <p class="lead">
                 Write a short intro here: what you build, what you like breaking,
@@ -62,7 +76,7 @@
                 <!-- TODO: public email -->
                 <li><a href="mailto:you@example.com">email ↗</a></li>
             </ul>
-            <a href="#about" class="scroll-hint mono" aria-label="Scroll down">scroll ↓</a>
+            <p class="hint mono">press <kbd>/</kbd> for a terminal · <kbd>z</kbd> for zen mode</p>
         </section>
 
         <!-- ============ ABOUT ============ -->
@@ -101,7 +115,7 @@
             <div class="grid-3">
                 <div class="panel">
                     <h3 class="mono">// languages</h3>
-                    <ul class="tags mono"><li>JavaScript</li><li>TypeScript</li><li>Python</li><li>SQL</li><li>HTML/CSS</li></ul>
+                    <ul class="tags mono"><li>Python</li><li>JavaScript</li><li>TypeScript</li><li>SQL</li><li>HTML/CSS</li></ul>
                 </div>
                 <div class="panel">
                     <h3 class="mono">// build &amp; ship</h3>
@@ -119,16 +133,30 @@
             <div class="rule mono" aria-hidden="true"></div>
             <p class="label mono">LOG_03 / SELECTED PROJECTS</p>
             <h2>Things I've built_</h2>
-            <!-- TODO: one <article> per project; the first one is shown large -->
             <div class="projects">
                 <article class="panel project featured">
-                    <p class="tagline mono">FEATURED · TYPE / DOMAIN</p>
-                    <h3 class="mono">PROJECT_ONE</h3>
-                    <p>Your best project. What it does, the problem it solves, your role, and one
-                        number or result that shows impact.</p>
-                    <ul class="tags mono small"><li>Tech</li><li>Used</li><li>Here</li></ul>
-                    <a class="more mono" href="https://github.com/tejashvi09" target="_blank" rel="noopener">view repository -&gt;</a>
+                    <div class="featured-grid">
+                        <div class="featured-copy">
+                            <p class="tagline mono">FEATURED · PYTHON / CLI</p>
+                            <h3 class="mono">CLI_CALCULATOR</h3>
+                            <p>A command-line calculator in pure Python with no third-party dependencies.
+                                It goes well past arithmetic: it solves equations, plots graphs in the terminal,
+                                shows its working step by step, does calculus, and recognises the exact value
+                                behind a decimal. It even spells numbers in Indian and international styles.</p>
+                            <ul class="tags mono small"><li>Python 3.9+</li><li>Parsing</li><li>Numerical methods</li><li>Tests</li></ul>
+                            <a class="more mono" href="https://github.com/tejashvi09/Cli-Calculator" target="_blank" rel="noopener">view repository -&gt;</a>
+                        </div>
+                        <pre class="demo mono" aria-label="Example session"><span class="p">calc&gt;</span> solve x^2 = 2
+x = -1.414213562  <span class="c">(= -sqrt(2))</span>
+x =  1.414213562  <span class="c">(=  sqrt(2))</span>
+<span class="p">calc&gt;</span> exact 1.618033988749895
+1.61803398875 = <span class="c">(1 + sqrt(5))/2</span>
+<span class="p">calc&gt;</span> words 1234567
+<span class="c">Indian:</span> twelve lakh thirty-four
+thousand five hundred sixty-seven</pre>
+                    </div>
                 </article>
+                <!-- TODO: replace with another real project, or delete this card -->
                 <article class="panel project">
                     <p class="tagline mono">TYPE / DOMAIN</p>
                     <h3 class="mono">PROJECT_TWO</h3>
@@ -139,17 +167,44 @@
                 <article class="panel project">
                     <p class="tagline mono">WEB / PERSONAL</p>
                     <h3 class="mono">ORBIT_PORTFOLIO</h3>
-                    <p>This site. Hand-written HTML, CSS and a canvas black hole. No frameworks.</p>
-                    <ul class="tags mono small"><li>HTML</li><li>CSS</li><li>Canvas</li></ul>
+                    <p>This site. Hand-written HTML, CSS and a canvas black hole, with a built-in terminal. No frameworks.</p>
+                    <ul class="tags mono small"><li>HTML</li><li>CSS</li><li>Canvas</li><li>JavaScript</li></ul>
                     <a class="more mono" href="https://github.com/tejashvi09/portfolio-website" target="_blank" rel="noopener">view repository -&gt;</a>
                 </article>
+            </div>
+        </section>
+
+        <!-- ============ GITHUB ACTIVITY ============ -->
+        <section id="activity" class="container section reveal">
+            <div class="rule mono" aria-hidden="true"></div>
+            <p class="label mono">LOG_04 / TELEMETRY</p>
+            <h2>GitHub activity_</h2>
+            <div class="panel activity">
+                <div class="activity-head mono">
+                    <span><span id="contrib-total" class="accent">…</span> contributions in the last year</span>
+                    <a href="https://github.com/tejashvi09" target="_blank" rel="noopener">@tejashvi09 ↗</a>
+                </div>
+                <div class="heatmap-wrap">
+                    <div id="heatmap" class="heatmap" role="img" aria-label="GitHub contribution calendar">
+                        <p class="mono muted loading">fetching telemetry…</p>
+                    </div>
+                </div>
+                <div class="legend mono">
+                    <span>less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>more</span>
+                </div>
+            </div>
+            <div class="gh-stats mono">
+                <div class="panel"><span class="num" id="gh-repos">–</span><span class="k">public repos</span></div>
+                <div class="panel"><span class="num" id="gh-streak">–</span><span class="k">longest streak (days)</span></div>
+                <div class="panel"><span class="num" id="gh-best">–</span><span class="k">busiest day</span></div>
+                <div class="panel"><span class="num" id="gh-since">–</span><span class="k">on GitHub since</span></div>
             </div>
         </section>
 
         <!-- ============ JOURNEY ============ -->
         <section id="journey" class="container section reveal">
             <div class="rule mono" aria-hidden="true"></div>
-            <p class="label mono">LOG_04 / FLIGHT PATH</p>
+            <p class="label mono">LOG_05 / FLIGHT PATH</p>
             <h2>The journey so far_</h2>
             <!-- TODO: newest first; copy an <li> to add entries -->
             <ol class="timeline">
@@ -169,7 +224,7 @@
         <!-- ============ CONTACT ============ -->
         <section id="contact" class="container section contact reveal">
             <div class="rule mono" aria-hidden="true"></div>
-            <p class="label mono">LOG_05 / OPEN CHANNEL</p>
+            <p class="label mono">LOG_06 / OPEN CHANNEL</p>
             <h2>Send a signal_</h2>
             <p class="lead">
                 Open to internships, collaborations and interesting problems.
@@ -180,10 +235,29 @@
         </section>
     </main>
 
-    <footer class="footer container mono">
+    <footer class="footer container mono ui">
         <span>© <span id="year"></span> Tejashvi Tiwari · built by hand</span>
         <a href="#top">[ back to orbit ↑ ]</a>
     </footer>
+
+    <!-- Zen mode overlay hint -->
+    <div class="zen-hint mono" aria-live="polite">zen mode · click to feed the black hole · <kbd>esc</kbd> to return</div>
+
+    <!-- Terminal (opened with / or Ctrl+K) -->
+    <div class="term-backdrop" hidden>
+        <div class="terminal" role="dialog" aria-modal="true" aria-label="Terminal">
+            <div class="term-bar mono">
+                <span class="dots"><i></i><i></i><i></i></span>
+                <span>guest@orbit: ~</span>
+                <button class="term-close" aria-label="Close terminal">×</button>
+            </div>
+            <div class="term-out mono" id="term-out"></div>
+            <form class="term-line mono" id="term-form" autocomplete="off">
+                <label for="term-in"><span class="accent">guest@orbit</span>:<span class="accent-2">~</span>$</label>
+                <input id="term-in" type="text" spellcheck="false" autocapitalize="off">
+            </form>
+        </div>
+    </div>
 
     <script src="script.js"></script>
 </body>
