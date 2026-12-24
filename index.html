@@ -4,8 +4,187 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tejashvi Tiwari</title>
+    <!-- TODO: one sentence about you; shows in Google results and link previews -->
+    <meta name="description" content="Tejashvi Tiwari: portfolio, projects and contact.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        // Apply the saved theme before first paint
+        document.documentElement.dataset.theme = localStorage.getItem("theme") || "singularity";
+    </script>
 </head>
 <body>
-    <h1>Namaste</h1>
+    <a class="skip" href="#about">Skip to content</a>
+
+    <!-- Animated space background (drawn by script.js) -->
+    <canvas id="space" aria-hidden="true"></canvas>
+
+    <header class="nav">
+        <div class="container nav-inner">
+            <a href="#top" class="logo mono">TT<span class="accent">://</span>orbit</a>
+            <nav>
+                <button class="menu-btn mono" aria-label="Open menu" aria-expanded="false">[ menu ]</button>
+                <ul class="nav-links mono">
+                    <li><a href="#about">about</a></li>
+                    <li><a href="#stack">stack</a></li>
+                    <li><a href="#projects">projects</a></li>
+                    <li><a href="#journey">journey</a></li>
+                    <li><a href="#contact">contact</a></li>
+                    <li><button class="theme-btn mono" aria-label="Change theme">[ theme: <span id="theme-name">singularity</span> ]</button></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="top">
+        <!-- ============ HERO ============ -->
+        <section class="hero container">
+            <p class="eyebrow mono">&gt; namaste, world. signal acquired_</p>
+            <h1>Tejashvi<br>Tiwari</h1>
+            <!-- TODO: your role, e.g. "Full-stack developer & security tester" -->
+            <p class="role mono">Developer <span class="accent">//</span> security enthusiast<span class="cursor">_</span></p>
+            <!-- TODO: 1–2 sentences about you -->
+            <p class="lead">
+                Write a short intro here: what you build, what you like breaking,
+                and what kind of opportunities you're looking for.
+            </p>
+            <div class="cta">
+                <a href="#projects" class="btn btn-primary mono">view projects -&gt;</a>
+                <!-- TODO: put resume.pdf in this folder, or remove this button -->
+                <a href="resume.pdf" class="btn btn-ghost mono" target="_blank" rel="noopener">download resume ↓</a>
+            </div>
+            <ul class="socials mono">
+                <li><a href="https://github.com/tejashvi09" target="_blank" rel="noopener">github ↗</a></li>
+                <!-- TODO: LinkedIn URL -->
+                <li><a href="https://www.linkedin.com/in/your-handle" target="_blank" rel="noopener">linkedin ↗</a></li>
+                <!-- TODO: public email -->
+                <li><a href="mailto:you@example.com">email ↗</a></li>
+            </ul>
+            <a href="#about" class="scroll-hint mono" aria-label="Scroll down">scroll ↓</a>
+        </section>
+
+        <!-- ============ ABOUT ============ -->
+        <section id="about" class="container section reveal">
+            <div class="rule mono" aria-hidden="true"></div>
+            <p class="label mono">LOG_01 / ABOUT</p>
+            <h2>Who's on board_</h2>
+            <div class="about-grid">
+                <div class="panel">
+                    <!-- TODO: replace with your story -->
+                    <p>
+                        A paragraph about who you are: where you study, how you got into tech,
+                        and what you enjoy building or breaking.
+                    </p>
+                    <p>
+                        A second paragraph about what you're doing now and what you want
+                        to learn next. Keep it friendly and specific.
+                    </p>
+                </div>
+                <div class="panel stats mono">
+                    <!-- TODO: your own quick facts -->
+                    <div><span class="k">location</span><span class="v">India</span></div>
+                    <div><span class="k">status</span><span class="v accent">open to work</span></div>
+                    <div><span class="k">focus</span><span class="v">web · security</span></div>
+                    <div><span class="k">coffee</span><span class="v">∞</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ STACK ============ -->
+        <section id="stack" class="container section reveal">
+            <div class="rule mono" aria-hidden="true"></div>
+            <p class="label mono">LOG_02 / TOOLS OF THE CRAFT</p>
+            <h2>Tech stack_</h2>
+            <!-- TODO: edit groups and tags to match what you actually know -->
+            <div class="grid-3">
+                <div class="panel">
+                    <h3 class="mono">// languages</h3>
+                    <ul class="tags mono"><li>JavaScript</li><li>TypeScript</li><li>Python</li><li>SQL</li><li>HTML/CSS</li></ul>
+                </div>
+                <div class="panel">
+                    <h3 class="mono">// build &amp; ship</h3>
+                    <ul class="tags mono"><li>Node.js</li><li>React</li><li>PostgreSQL</li><li>Docker</li><li>Git</li></ul>
+                </div>
+                <div class="panel">
+                    <h3 class="mono">// security</h3>
+                    <ul class="tags mono"><li>OWASP Top 10</li><li>Burp Suite</li><li>OWASP ZAP</li><li>Web app testing</li></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ PROJECTS ============ -->
+        <section id="projects" class="container section reveal">
+            <div class="rule mono" aria-hidden="true"></div>
+            <p class="label mono">LOG_03 / SELECTED PROJECTS</p>
+            <h2>Things I've built_</h2>
+            <!-- TODO: one <article> per project; the first one is shown large -->
+            <div class="projects">
+                <article class="panel project featured">
+                    <p class="tagline mono">FEATURED · TYPE / DOMAIN</p>
+                    <h3 class="mono">PROJECT_ONE</h3>
+                    <p>Your best project. What it does, the problem it solves, your role, and one
+                        number or result that shows impact.</p>
+                    <ul class="tags mono small"><li>Tech</li><li>Used</li><li>Here</li></ul>
+                    <a class="more mono" href="https://github.com/tejashvi09" target="_blank" rel="noopener">view repository -&gt;</a>
+                </article>
+                <article class="panel project">
+                    <p class="tagline mono">TYPE / DOMAIN</p>
+                    <h3 class="mono">PROJECT_TWO</h3>
+                    <p>One or two lines on what it does and why it's interesting.</p>
+                    <ul class="tags mono small"><li>Tech</li><li>Used</li></ul>
+                    <a class="more mono" href="https://github.com/tejashvi09" target="_blank" rel="noopener">view repository -&gt;</a>
+                </article>
+                <article class="panel project">
+                    <p class="tagline mono">WEB / PERSONAL</p>
+                    <h3 class="mono">ORBIT_PORTFOLIO</h3>
+                    <p>This site. Hand-written HTML, CSS and a canvas black hole. No frameworks.</p>
+                    <ul class="tags mono small"><li>HTML</li><li>CSS</li><li>Canvas</li></ul>
+                    <a class="more mono" href="https://github.com/tejashvi09/portfolio-website" target="_blank" rel="noopener">view repository -&gt;</a>
+                </article>
+            </div>
+        </section>
+
+        <!-- ============ JOURNEY ============ -->
+        <section id="journey" class="container section reveal">
+            <div class="rule mono" aria-hidden="true"></div>
+            <p class="label mono">LOG_04 / FLIGHT PATH</p>
+            <h2>The journey so far_</h2>
+            <!-- TODO: newest first; copy an <li> to add entries -->
+            <ol class="timeline">
+                <li class="panel">
+                    <span class="when mono">01 · 2026 — NOW</span>
+                    <h3>Role, Company</h3>
+                    <p>One or two lines on what you did and the impact it had.</p>
+                </li>
+                <li class="panel">
+                    <span class="when mono">02 · 20XX — 20XX</span>
+                    <h3>Degree, College / University</h3>
+                    <p>Relevant coursework, achievements, or clubs.</p>
+                </li>
+            </ol>
+        </section>
+
+        <!-- ============ CONTACT ============ -->
+        <section id="contact" class="container section contact reveal">
+            <div class="rule mono" aria-hidden="true"></div>
+            <p class="label mono">LOG_05 / OPEN CHANNEL</p>
+            <h2>Send a signal_</h2>
+            <p class="lead">
+                Open to internships, collaborations and interesting problems.
+                Transmissions usually get a reply within a day.
+            </p>
+            <!-- TODO: public email -->
+            <a class="btn btn-primary mono" href="mailto:you@example.com">transmit email -&gt;</a>
+        </section>
+    </main>
+
+    <footer class="footer container mono">
+        <span>© <span id="year"></span> Tejashvi Tiwari · built by hand</span>
+        <a href="#top">[ back to orbit ↑ ]</a>
+    </footer>
+
+    <script src="script.js"></script>
 </body>
 </html>
