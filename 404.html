@@ -3,27 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 · Lost in space · Tejashvi Tiwari</title>
+    <title>404 · Unmade · Tejashvi Tiwari</title>
     <link rel="icon" href="/portfolio-website/favicon.svg" type="image/svg+xml">
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Cormorant+Garamond:ital,wght@1,500&family=JetBrains+Mono&display=swap" rel="stylesheet">
     <style>
-        body { margin: 0; min-height: 100vh; display: grid; place-items: center; text-align: center;
-               background: radial-gradient(circle at 50% 45%, #2a1408 0, #05060a 45%); color: #ecebe8;
-               font-family: "JetBrains Mono", monospace; padding: 1.5rem; }
-        h1 { font-family: "Space Grotesk", sans-serif; font-size: clamp(5rem, 20vw, 10rem); margin: 0; line-height: 1;
-             color: #000; -webkit-text-stroke: 2px #ffd29a; text-shadow: 0 0 40px #ff8a3d88; }
-        p { color: #8d8f99; margin: 1rem 0 2rem; }
-        .accent { color: #ff8a3d; }
-        a { color: #ff8a3d; border: 1px solid #ff8a3d; padding: .7rem 1.2rem; border-radius: 6px; text-decoration: none; }
-        a:hover { background: #ff8a3d; color: #05060a; }
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 1.5rem;
+               background: radial-gradient(circle at 50% 45%, #3a0612 0, #0a0306 55%); color: #f3e6e8; }
+        .sigil { width: 150px; height: 150px; fill: none; stroke: #e0123a; stroke-width: 1.2;
+                 filter: drop-shadow(0 0 12px #e0123a); animation: spin 30s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        h1 { font-family: "Cinzel", serif; font-size: clamp(4rem, 16vw, 8rem); margin: .2em 0 0; line-height: 1; letter-spacing: .08em;
+             background: linear-gradient(180deg, #f3e6e8 30%, #ff8fa3 70%, #e0123a); -webkit-background-clip: text; background-clip: text; color: transparent;
+             filter: drop-shadow(0 0 24px #e0123a88); }
+        p { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 1.35rem; color: #b39aa0; margin: .6rem 0 2rem; }
+        .eyebrow { font-family: "JetBrains Mono", monospace; font-style: normal; font-size: .8rem; color: #e0123a; margin: 0; }
+        a { font-family: "JetBrains Mono", monospace; font-size: .85rem; color: #ff8fa3; border: 1px solid #e0123a;
+            padding: .75rem 1.3rem; border-radius: 4px; text-decoration: none; transition: .25s; }
+        a:hover { background: #e0123a; color: #fff; box-shadow: 0 0 30px #e0123a88; }
+        @media (prefers-reduced-motion: reduce) { .sigil { animation: none; } }
     </style>
 </head>
 <body>
     <main>
-        <p class="accent">&gt; error: signal lost_</p>
+        <svg class="sigil" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="40"/>
+            <path d="M50 10 L84.6 70 L15.4 70 Z M50 90 L15.4 30 L84.6 30 Z"/>
+            <circle cx="50" cy="50" r="14"/>
+        </svg>
+        <p class="eyebrow">&gt; error: this page was unmade_</p>
         <h1>404</h1>
-        <p>This page crossed the event horizon. Nothing comes back from there.</p>
-        <a href="/portfolio-website/">[ return to orbit ]</a>
+        <p>Someone rewrote reality, and this page didn't survive the change.</p>
+        <a href="/portfolio-website/">[ return to the beginning ]</a>
     </main>
 </body>
 </html>
