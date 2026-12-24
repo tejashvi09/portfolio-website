@@ -3,372 +3,258 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tejashvi Tiwari</title>
-    <meta name="description" content="Tejashvi Tiwari: software engineer and final-year B.Tech (Data Science) student in Pune, building full-stack products with TypeScript, Node.js, React and PostgreSQL.">
-    <meta name="theme-color" content="#0a0306">
+    <title>Tejashvi Tiwari · Software Engineer</title>
+    <meta name="description" content="Tejashvi Tiwari is a software engineer and final-year B.Tech (Data Science) student in Pune, building secure, reliable full-stack products with TypeScript, Node.js, React and PostgreSQL.">
+    <meta name="theme-color" content="#0b0d12">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <!-- Link previews (WhatsApp, LinkedIn, X) -->
+    <!-- Link previews (LinkedIn, WhatsApp, X) -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="Tejashvi Tiwari · Software Engineer">
-    <meta property="og:description" content="Software engineer in Pune. Full-stack TypeScript, Node.js, React and PostgreSQL. Projects, experience and contact.">
+    <meta property="og:description" content="Software engineer in Pune building secure, reliable full-stack products. Experience, projects and contact.">
     <meta property="og:url" content="https://tejashvi09.github.io/portfolio-website/">
     <meta name="twitter:card" content="summary">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <script>
-        // Apply the saved theme before first paint (ignore themes from the old design)
-        (function () {
-            var t = localStorage.getItem("theme");
-            document.documentElement.dataset.theme = ["scarlet", "hex", "ember"].indexOf(t) >= 0 ? t : "scarlet";
-        })();
-    </script>
 </head>
 <body>
-    <a class="skip" href="#about">Skip to content</a>
+    <a class="skip" href="#content">Skip to content</a>
 
-    <!-- Background: drifting scarlet mist (CSS), chaos-magic canvas (script.js), vignette (CSS) -->
-    <div class="mist" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <!-- Hidden easter egg: the canvas only wakes up when the terminal's `magic` command is run -->
     <canvas id="space" aria-hidden="true"></canvas>
-    <div class="vignette" aria-hidden="true"></div>
 
-    <header class="nav ui">
-        <div class="container nav-inner">
-            <a href="#top" class="logo" aria-label="Back to top">
-                <svg class="logo-sigil" viewBox="0 0 40 40" aria-hidden="true">
-                    <circle cx="20" cy="20" r="17" />
-                    <path d="M20 4 L34 28 L6 28 Z M20 36 L6 12 L34 12 Z" />
-                </svg>
-                <span class="logo-text">Tejashvi</span>
-            </a>
-            <nav>
-                <button class="menu-btn mono" aria-label="Open menu" aria-expanded="false">[ menu ]</button>
-                <ul class="nav-links mono">
-                    <li><a href="#about">origins</a></li>
-                    <li><a href="#stack">spells</a></li>
-                    <li><a href="#projects">artifacts</a></li>
-                    <li><a href="#activity">the weave</a></li>
-                    <li><a href="#journey">path</a></li>
-                    <li><a href="#contact">summon</a></li>
-                    <li><button class="nav-btn mono" data-action="terminal" aria-label="Open the grimoire terminal">[ grimoire ]</button></li>
-                    <li><button class="nav-btn mono" data-action="zen" aria-label="Hide the page and cast spells">[ trance ]</button></li>
-                    <li><button class="nav-btn theme-btn mono" aria-label="Change theme">[ <span id="theme-name">scarlet</span> ]</button></li>
+    <!-- Icons: Feather Icons (MIT), inlined -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+        <symbol id="i-linkedin" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></symbol>
+        <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></symbol>
+        <symbol id="i-mail" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></symbol>
+        <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+    </svg>
+
+    <div class="layout">
+        <!-- ============ LEFT: identity, nav, socials (sticky on wide screens) ============ -->
+        <header class="side">
+            <div>
+                <h1 class="name"><a href="#top">Tejashvi Tiwari</a></h1>
+                <h2 class="title">Software Engineer</h2>
+                <p class="tagline">I build secure, reliable full-stack products, from the database to deployment.</p>
+                <p class="status"><span class="dot" aria-hidden="true"></span>Open to software engineering roles</p>
+                <p class="where"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>Pune, India · Graduating 2027</p>
+
+                <nav class="toc" aria-label="Sections">
+                    <ul>
+                        <li><a href="#about"><span class="bar"></span>About</a></li>
+                        <li><a href="#experience"><span class="bar"></span>Experience</a></li>
+                        <li><a href="#projects"><span class="bar"></span>Projects</a></li>
+                        <li><a href="#skills"><span class="bar"></span>Skills</a></li>
+                        <li><a href="#leadership"><span class="bar"></span>Leadership</a></li>
+                        <li><a href="#contact"><span class="bar"></span>Contact</a></li>
+                    </ul>
+                </nav>
+            </div>
+
+            <div>
+                <a class="btn" href="resume.pdf" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg>Download résumé</a>
+                <!-- Social links: add more by copying an <li> -->
+                <ul class="socials" aria-label="Social links">
+                    <li><a href="https://github.com/tejashvi09" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg class="ic" aria-hidden="true"><use href="#i-github"/></svg></a></li>
+                    <li><a href="https://www.linkedin.com/in/tejashvitiwari" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg class="ic" aria-hidden="true"><use href="#i-linkedin"/></svg></a></li>
+                    <li><a href="https://www.instagram.com/_tejashvi_09_/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg class="ic" aria-hidden="true"><use href="#i-instagram"/></svg></a></li>
+                    <li><a href="mailto:tejashviwork@gmail.com" aria-label="Email" title="tejashviwork@gmail.com"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></a></li>
                 </ul>
-            </nav>
-        </div>
-    </header>
-
-    <main id="top" class="ui">
-        <!-- ============ HERO ============ -->
-        <section class="hero container">
-            <p class="eyebrow mono">&gt; the seal is broken. you were expected_</p>
-            <h1><span class="h1-line">Tejashvi</span><span class="h1-line">Tiwari</span></h1>
-            <!-- The typing effect cycles through data-roles (separated by |) -->
-            <p class="role">
-                <span class="role-prefix">I weave code as a</span>
-                <span id="typed" class="mono" data-roles="software engineer|product engineer|full-stack developer|security reviewer|Toastmasters leader">software engineer</span><span class="cursor mono">_</span>
-            </p>
-            <p class="lead">
-                Final-year engineering student in Pune, building full-stack products with
-                TypeScript, Node.js, React and PostgreSQL. I care about the engineering behind
-                products: how ideas become systems, and how each decision shapes what people feel.
-            </p>
-            <div class="cta">
-                <a href="#projects" class="btn btn-primary mono">reveal my work ✦</a>
-                <a href="resume.pdf" class="btn btn-ghost mono" target="_blank" rel="noopener">the scroll (resume) ↓</a>
             </div>
-            <ul class="socials mono">
-                <li><a href="https://github.com/tejashvi09" target="_blank" rel="noopener">github ↗</a></li>
-                <li><a href="https://www.linkedin.com/in/tejashvitiwari" target="_blank" rel="noopener">linkedin ↗</a></li>
-                <li><a href="mailto:tejashviwork@gmail.com">email ↗</a></li>
-            </ul>
-            <p class="hint mono">press <kbd>/</kbd> to open the grimoire · <kbd>z</kbd> to enter the trance</p>
-        </section>
+        </header>
 
-        <!-- ============ ABOUT ============ -->
-        <section id="about" class="container section reveal">
-            <div class="rule" aria-hidden="true"><span>✦</span></div>
-            <p class="label mono">CHAPTER I · ORIGINS</p>
-            <h2>Who wields the code</h2>
-            <div class="about-grid">
-                <div class="panel">
-                    <p>
-                        I'm a final-year B.Tech student in Computer Science Engineering (Data Science)
-                        at G.H. Raisoni College of Engineering and Management, Pune, and a Software
-                        Development Engineer Intern at Somvanshi Technologies, where I help build a
-                        full-stack lending platform end to end: backend services, integrations, testing,
-                        security review and cloud deployment.
-                    </p>
-                    <p>
-                        I like understanding the whole system rather than one feature in isolation: how
-                        components interact, how architecture choices affect performance, and how that
-                        becomes the product experience. Away from the keyboard I lead through
-                        Toastmasters, where I serve as an Area Director.
-                    </p>
-                </div>
-                <div class="panel stats mono">
-                    <div><span class="k">realm</span><span class="v">Pune, India</span></div>
-                    <div><span class="k">status</span><span class="v accent">open to opportunities</span></div>
-                    <div><span class="k">craft</span><span class="v">product engineering</span></div>
-                    <div><span class="k">cgpa</span><span class="v">8.9</span></div>
-                    <div><span class="k">tongues</span><span class="v">English · German</span></div>
-                    <div><span class="k">alignment</span><span class="v">chaotic good</span></div>
-                </div>
-            </div>
-        </section>
+        <!-- ============ RIGHT: content ============ -->
+        <main id="content">
+            <!-- About -->
+            <section id="about" aria-label="About">
+                <h3 class="section-label">About</h3>
+                <p>
+                    I'm a final-year <strong>B.Tech student in Computer Science Engineering (Data Science)</strong>
+                    at G.H. Raisoni College of Engineering and Management, Pune, with an <strong>8.9 CGPA</strong>,
+                    and a <strong>Software Development Engineer Intern</strong> at
+                    <a href="https://somvanshitechnologies.com/" target="_blank" rel="noopener">Somvanshi Technologies</a>.
+                </p>
+                <p>
+                    At Somvanshi I work across the stack on a multi-role digital lending platform for an NBFC:
+                    TypeScript and Fastify services, a React admin console, PostgreSQL, third-party integrations,
+                    role-based security with MFA, and Docker-based cloud deployment. I also carried out a white-box
+                    and dynamic security review of the codebase.
+                </p>
+                <p>
+                    I'm most interested in <strong>product engineering</strong>: how architecture decisions shape
+                    performance, reliability and the experience people actually have. Outside of code I serve as an
+                    <strong>Area Director in Toastmasters International</strong>, which has made me a clearer
+                    communicator and a better teammate.
+                </p>
+            </section>
 
-        <!-- ============ STACK ============ -->
-        <section id="stack" class="container section reveal">
-            <div class="rule" aria-hidden="true"><span>✦</span></div>
-            <p class="label mono">CHAPTER II · THE SPELLBOOK</p>
-            <h2>Spells I can cast</h2>
-            <div class="grid-3">
-                <div class="panel">
-                    <h3>Tongues</h3>
-                    <p class="sub mono">languages</p>
-                    <ul class="tags mono"><li>TypeScript</li><li>JavaScript</li><li>Python</li><li>Java</li><li>SQL</li><li>C / C++</li></ul>
-                </div>
-                <div class="panel">
-                    <h3>Conjuring</h3>
-                    <p class="sub mono">backend &amp; integrations</p>
-                    <ul class="tags mono"><li>Node.js</li><li>Fastify</li><li>Express</li><li>REST APIs</li><li>WebSockets</li><li>Webhooks</li><li>Microservices</li></ul>
-                </div>
-                <div class="panel">
-                    <h3>Illusions</h3>
-                    <p class="sub mono">frontend</p>
-                    <ul class="tags mono"><li>React</li><li>React Router</li><li>Next.js</li><li>Tailwind CSS</li><li>HTML5 / CSS3</li><li>Responsive UI</li></ul>
-                </div>
-                <div class="panel">
-                    <h3>Vaults</h3>
-                    <p class="sub mono">databases</p>
-                    <ul class="tags mono"><li>PostgreSQL</li><li>MySQL</li><li>MongoDB</li><li>Indexing</li><li>Transactions</li><li>Normalization</li></ul>
-                </div>
-                <div class="panel">
-                    <h3>Realms</h3>
-                    <p class="sub mono">cloud, devops &amp; ci/cd</p>
-                    <ul class="tags mono"><li>Docker</li><li>Kubernetes</li><li>Nginx</li><li>Caddy</li><li>Linux</li><li>GCP</li><li>Cloudflare</li><li>GitHub Actions</li><li>Jenkins</li></ul>
-                </div>
-                <div class="panel">
-                    <h3>Wards &amp; Hexes</h3>
-                    <p class="sub mono">security &amp; testing</p>
-                    <ul class="tags mono"><li>JWT</li><li>RBAC</li><li>TOTP MFA</li><li>bcrypt</li><li>Zod</li><li>OWASP ZAP</li><li>Vitest</li><li>API testing</li></ul>
-                </div>
-                <div class="panel">
-                    <h3>Familiars</h3>
-                    <p class="sub mono">ai &amp; ml</p>
-                    <ul class="tags mono"><li>LLM integration</li><li>Prompt engineering</li><li>TensorFlow</li><li>PyTorch</li><li>scikit-learn</li></ul>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============ PROJECTS ============ -->
-        <section id="projects" class="container section reveal">
-            <div class="rule" aria-hidden="true"><span>✦</span></div>
-            <p class="label mono">CHAPTER III · ARTIFACTS</p>
-            <h2>Things I've conjured</h2>
-            <div class="projects">
-                <article class="panel project featured">
-                    <div class="featured-grid">
-                        <div class="featured-copy">
-                            <p class="tagline mono">FEATURED · PROFESSIONAL / FINTECH</p>
-                            <h3>Digital Lending Platform</h3>
-                            <p>A multi-role lending platform for an NBFC, built at Somvanshi Technologies, covering
-                                the loan lifecycle from onboarding to closure. I develop backend services and the
-                                web console, integrate third-party services (verification, credit checks, eSign,
-                                SMS, push notifications), harden access with role-based permissions and MFA, and
-                                ran a white-box and dynamic security review of the codebase.</p>
-                            <ul class="tags mono small"><li>TypeScript</li><li>Fastify</li><li>React</li><li>PostgreSQL</li><li>Docker</li><li>Android</li></ul>
-                            <p class="more mono muted">private codebase · built at work</p>
+            <!-- Experience -->
+            <section id="experience" aria-label="Experience">
+                <h3 class="section-label">Experience</h3>
+                <ol class="entries">
+                    <li class="entry">
+                        <p class="when">Jul 2026 — Present</p>
+                        <div>
+                            <h4><a href="https://somvanshitechnologies.com/" target="_blank" rel="noopener">Software Development Engineer Intern · Somvanshi Technologies<svg class="ic arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></h4>
+                            <p class="sub">Internship extended · Pune</p>
+                            <ul class="points">
+                                <li>Build full-stack features for a multi-role NBFC lending platform (TypeScript, Fastify, React, PostgreSQL) covering onboarding, underwriting and repayment workflows.</li>
+                                <li>Integrated third-party services for identity verification, credit bureau checks, eSign, DLT-compliant SMS and push notifications.</li>
+                                <li>Hardened access with role-based permissions and TOTP MFA, and ran a white-box and dynamic (OWASP ZAP) security review.</li>
+                                <li>Supported Docker-based cloud deployment and production operations; authored 130+ commits, resolved QA defects and expanded test coverage.</li>
+                            </ul>
+                            <ul class="tags"><li>TypeScript</li><li>Node.js</li><li>Fastify</li><li>React</li><li>PostgreSQL</li><li>Docker</li><li>Vitest</li></ul>
                         </div>
-                        <pre class="demo mono" aria-label="Platform summary"><span class="p">roles </span>  admin · risk · branch · field agent
-        operations · support · borrower
-<span class="p">stack </span>  fastify ─ postgres ─ react ─ android
-<span class="p">wards </span>  jwt · rbac · totp mfa · zod
-<span class="p">ship  </span>  docker · cloud vm · https
-<span class="p">proof </span>  130 commits · QA defects closed
-        <span class="c">tests grown with every fix</span></pre>
-                    </div>
-                </article>
-                <article class="panel project">
-                    <p class="tagline mono">AI / HEALTHCARE · TEAM PROJECT</p>
-                    <h3>DocQue</h3>
-                    <p>An AI patient-journey mapper and analytics platform. It turns unstructured symptom
-                        narratives into structured clinical data, using an LLM to extract symptom names,
-                        severities and durations, with APIs for tracking symptoms and generating PDF reports.</p>
-                    <ul class="tags mono small"><li>React</li><li>FastAPI</li><li>PostgreSQL</li><li>Docker</li><li>LLM</li></ul>
-                    <a class="more mono" href="https://github.com/tanmay-khalekar/DocQue" target="_blank" rel="noopener">open the artifact ↗</a>
-                </article>
-                <article class="panel project">
-                    <p class="tagline mono">AI / SAFETY</p>
-                    <h3>Rakshak</h3>
-                    <p>A real-time women's safety and emergency app with voice-activated keyword detection
-                        and manual SOS triggers. It uses AI clustering and live location tracking to find and
-                        alert the nearest responders, with Firebase for storage and sync.</p>
-                    <ul class="tags mono small"><li>Firebase</li><li>AI clustering</li><li>Real-time</li><li>Location</li></ul>
-                </article>
-                <article class="panel project featured">
-                    <div class="featured-grid">
-                        <div class="featured-copy">
-                            <p class="tagline mono">OPEN SOURCE · PYTHON / CLI</p>
-                            <h3>CLI Calculator</h3>
-                            <p>A command-line calculator in pure Python with no third-party dependencies.
-                                It goes well past arithmetic: it solves equations, plots graphs in the terminal,
-                                shows its working step by step, does calculus, and recognises the exact value
-                                behind a decimal. It even spells numbers in Indian and international styles.</p>
-                            <ul class="tags mono small"><li>Python 3.9+</li><li>Parsing</li><li>Numerical methods</li><li>Tests</li></ul>
-                            <a class="more mono" href="https://github.com/tejashvi09/Cli-Calculator" target="_blank" rel="noopener">open the artifact ↗</a>
+                    </li>
+                    <li class="entry">
+                        <p class="when">Internship</p>
+                        <div>
+                            <h4>Frontend Development Intern · PVN Digital</h4>
+                            <p class="sub">Real estate clients</p>
+                            <ul class="points">
+                                <li>Designed and built responsive Next.js landing pages for two real estate firms and their projects, supporting digital outreach and lead generation.</li>
+                                <li>Managed deployment and performance tuning on Cloudflare.</li>
+                            </ul>
+                            <ul class="tags"><li>Next.js</li><li>React</li><li>Responsive UI</li><li>Cloudflare</li></ul>
                         </div>
-                        <pre class="demo mono" aria-label="Example session"><span class="p">calc&gt;</span> solve x^2 = 2
-x = -1.414213562  <span class="c">(= -sqrt(2))</span>
-x =  1.414213562  <span class="c">(=  sqrt(2))</span>
-<span class="p">calc&gt;</span> exact 1.618033988749895
-1.61803398875 = <span class="c">(1 + sqrt(5))/2</span>
-<span class="p">calc&gt;</span> words 1234567
-<span class="c">Indian:</span> twelve lakh thirty-four
-thousand five hundred sixty-seven</pre>
+                    </li>
+                    <li class="entry">
+                        <p class="when">2023 — 2027</p>
+                        <div>
+                            <h4>B.Tech, Computer Science Engineering (Data Science)</h4>
+                            <p class="sub">G.H. Raisoni College of Engineering and Management, Pune · 8.9 CGPA</p>
+                            <p>Coursework: data structures &amp; algorithms, object-oriented programming, DBMS, operating systems, computer networks.</p>
+                        </div>
+                    </li>
+                </ol>
+                <a class="more" href="resume.pdf" target="_blank" rel="noopener">View full résumé<svg class="ic arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </section>
+
+            <!-- Projects -->
+            <section id="projects" aria-label="Projects">
+                <h3 class="section-label">Projects</h3>
+                <ol class="entries">
+                    <li class="entry project">
+                        <p class="when">Work · 2026</p>
+                        <div>
+                            <h4>Digital Lending Platform</h4>
+                            <p>A multi-role lending platform for an NBFC (admin, risk, branch, field agent, operations, support and borrower) covering the loan lifecycle from onboarding to closure. Backend services, React console and Android apps, secured with JWT, RBAC, TOTP MFA and Zod validation.</p>
+                            <p class="metric">130+ commits · private codebase</p>
+                            <ul class="tags"><li>TypeScript</li><li>Fastify</li><li>PostgreSQL</li><li>React</li><li>Android</li><li>Docker</li></ul>
+                        </div>
+                    </li>
+                    <li class="entry project">
+                        <p class="when">Team project</p>
+                        <div>
+                            <h4><a href="https://github.com/tanmay-khalekar/DocQue" target="_blank" rel="noopener">DocQue · AI Patient Journey Mapper<svg class="ic arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></h4>
+                            <p>A healthcare analytics platform that turns unstructured symptom narratives into structured clinical data. An LLM extracts symptom names, severities and durations; APIs track symptoms and generate PDF reports.</p>
+                            <ul class="tags"><li>React</li><li>FastAPI</li><li>PostgreSQL</li><li>Docker</li><li>LLM</li></ul>
+                        </div>
+                    </li>
+                    <li class="entry project">
+                        <p class="when">Project</p>
+                        <div>
+                            <h4>Rakshak · Women's Safety &amp; Emergency App</h4>
+                            <p>A real-time safety app with voice-activated keyword detection and manual SOS triggers. AI clustering and live location tracking find and alert the nearest responders, with Firebase for storage and sync.</p>
+                            <ul class="tags"><li>Firebase</li><li>AI clustering</li><li>Real-time</li><li>Geolocation</li></ul>
+                        </div>
+                    </li>
+                    <li class="entry project">
+                        <p class="when">Open source</p>
+                        <div>
+                            <h4><a href="https://github.com/tejashvi09/Cli-Calculator" target="_blank" rel="noopener">CLI Calculator<svg class="ic arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a></h4>
+                            <p>A command-line calculator in pure Python with no dependencies. It solves equations, plots graphs in the terminal, shows step-by-step working, does calculus and recognises the exact value behind a decimal.</p>
+                            <ul class="tags"><li>Python</li><li>Parsing</li><li>Numerical methods</li><li>Testing</li></ul>
+                        </div>
+                    </li>
+                </ol>
+
+                <!-- Live GitHub activity -->
+                <div class="activity">
+                    <div class="activity-head">
+                        <span><strong id="contrib-total">…</strong> GitHub contributions in the last year</span>
+                        <a href="https://github.com/tejashvi09" target="_blank" rel="noopener">@tejashvi09<svg class="ic arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
                     </div>
-                </article>
-            </div>
-        </section>
-
-        <!-- ============ GITHUB ACTIVITY ============ -->
-        <section id="activity" class="container section reveal">
-            <div class="rule" aria-hidden="true"><span>✦</span></div>
-            <p class="label mono">CHAPTER IV · THE WEAVE</p>
-            <h2>Threads of the past year</h2>
-            <div class="panel activity">
-                <div class="activity-head mono">
-                    <span><span id="contrib-total" class="accent">…</span> contributions woven on GitHub</span>
-                    <a href="https://github.com/tejashvi09" target="_blank" rel="noopener">@tejashvi09 ↗</a>
-                </div>
-                <div class="heatmap-wrap">
-                    <div id="heatmap" class="heatmap" role="img" aria-label="GitHub contribution calendar">
-                        <p class="mono muted loading">reading the threads…</p>
+                    <div class="heatmap-wrap">
+                        <div id="heatmap" class="heatmap" role="img" aria-label="GitHub contribution calendar"><p class="loading">Loading activity…</p></div>
                     </div>
+                    <div class="legend"><span>Less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>More</span></div>
                 </div>
-                <div class="legend mono">
-                    <span>faint</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>potent</span>
+            </section>
+
+            <!-- Skills -->
+            <section id="skills" aria-label="Skills">
+                <h3 class="section-label">Skills</h3>
+                <dl class="skills">
+                    <div><dt>Languages</dt><dd>TypeScript, JavaScript, Python, Java, SQL, C/C++</dd></div>
+                    <div><dt>Backend</dt><dd>Node.js, Fastify, Express, REST APIs, WebSockets, webhooks, microservices</dd></div>
+                    <div><dt>Frontend</dt><dd>React, React Router, Next.js, Tailwind CSS, HTML5/CSS3, responsive UI</dd></div>
+                    <div><dt>Databases</dt><dd>PostgreSQL, MySQL, MongoDB · indexing, transactions, normalization</dd></div>
+                    <div><dt>Cloud &amp; DevOps</dt><dd>Docker, Kubernetes, Nginx, Caddy, Linux, GCP, Cloudflare, GitHub Actions, Jenkins</dd></div>
+                    <div><dt>Security &amp; Testing</dt><dd>JWT, RBAC, TOTP MFA, bcrypt, Zod, OWASP ZAP, Vitest, unit/integration/API testing</dd></div>
+                    <div><dt>AI &amp; ML</dt><dd>LLM integration, prompt engineering, TensorFlow, PyTorch, scikit-learn</dd></div>
+                    <div><dt>Languages spoken</dt><dd>English (full professional), German (professional working)</dd></div>
+                </dl>
+            </section>
+
+            <!-- Leadership & certifications -->
+            <section id="leadership" aria-label="Leadership and certifications">
+                <h3 class="section-label">Leadership</h3>
+                <ol class="entries compact">
+                    <li class="entry"><p class="when">Jul 2026 — Jun 2027</p><div><h4>Area Director, Area G3 · Toastmasters International</h4><p>District 226. Supporting officers and members across four clubs on engagement and educational progress.</p></div></li>
+                    <li class="entry"><p class="when">Oct 2024 — Apr 2026</p><div><h4>President · Young Inspirators Network, Sakal Media Group</h4><p>Organised student initiatives and coordinated teams and events.</p></div></li>
+                    <li class="entry"><p class="when">Feb 2024 — Jan 2026</p><div><h4>President &amp; PR Manager · Society of Cyber Security / ACM / Microsoft Learn Student Club</h4><p>Led technical community initiatives and student engagement.</p></div></li>
+                    <li class="entry"><p class="when">Feb 2024 — Feb 2025</p><div><h4>Vice President &amp; District Expansion Chair · Toastmasters International</h4><p>District 125. Led district-wide public relations and expansion initiatives.</p></div></li>
+                </ol>
+
+                <h3 class="section-label sub-label">Certifications</h3>
+                <ul class="certs">
+                    <li><span>Fundamentals of Generative AI and Large Language Models</span><span class="by">NPTEL · Elite · Nov 2026</span></li>
+                    <li><span>Enhancing Soft Skills and Personality</span><span class="by">NPTEL · Elite + Silver · May 2026</span></li>
+                    <li><span>OCI Foundations, AI Foundations, Agentic AI Foundations and Architect Associate</span><span class="by">Oracle · in progress</span></li>
+                </ul>
+            </section>
+
+            <!-- Contact -->
+            <section id="contact" aria-label="Contact">
+                <h3 class="section-label">Contact</h3>
+                <p class="contact-lead">I'm open to software engineering roles and internships, especially in backend and product engineering. The fastest way to reach me is email.</p>
+                <div class="contact-actions">
+                    <a class="btn btn-solid" href="mailto:tejashviwork@gmail.com"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>tejashviwork@gmail.com</a>
+                    <a class="btn" href="https://www.linkedin.com/in/tejashvitiwari" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn</a>
+                    <a class="btn" href="https://github.com/tejashvi09" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
                 </div>
-            </div>
-            <div class="gh-stats mono">
-                <div class="panel"><span class="num" id="gh-repos">–</span><span class="k">public repos</span></div>
-                <div class="panel"><span class="num" id="gh-streak">–</span><span class="k">longest streak (days)</span></div>
-                <div class="panel"><span class="num" id="gh-best">–</span><span class="k">most in one day</span></div>
-                <div class="panel"><span class="num" id="gh-since">–</span><span class="k">on GitHub since</span></div>
-            </div>
-        </section>
+            </section>
 
-        <!-- ============ JOURNEY ============ -->
-        <section id="journey" class="container section reveal">
-            <div class="rule" aria-hidden="true"><span>✦</span></div>
-            <p class="label mono">CHAPTER V · THE PATH</p>
-            <h2>How the power grew</h2>
-            <div class="path-grid">
-                <div>
-                    <h3 class="col-title mono">// craft &amp; study</h3>
-                    <ol class="timeline">
-                        <li class="panel">
-                            <span class="when mono">JUL 2026 — NOW</span>
-                            <h3>Software Development Engineer Intern</h3>
-                            <p class="org mono">Somvanshi Technologies · internship extended</p>
-                            <p>Full-stack features, third-party integrations, role-based security with MFA, a
-                                security review, Docker-based cloud deployment, and QA fixes with growing test coverage.</p>
-                        </li>
-                        <li class="panel">
-                            <span class="when mono">INTERNSHIP</span>
-                            <h3>Frontend Development Intern</h3>
-                            <p class="org mono">PVN Digital · real estate clients</p>
-                            <p>Responsive Next.js landing pages for two real estate firms, deployed and tuned on Cloudflare.</p>
-                        </li>
-                        <li class="panel">
-                            <span class="when mono">2023 — 2027</span>
-                            <h3>B.Tech, Computer Science Engineering (Data Science)</h3>
-                            <p class="org mono">G.H. Raisoni College of Engineering and Management, Pune · 8.9 CGPA</p>
-                            <p>Data structures &amp; algorithms, OOP, DBMS, operating systems, computer networks.</p>
-                        </li>
-                    </ol>
-                </div>
-                <div>
-                    <h3 class="col-title mono">// leadership &amp; voice</h3>
-                    <ol class="timeline">
-                        <li class="panel">
-                            <span class="when mono">JUL 2026 — JUN 2027</span>
-                            <h3>Area Director, Area G3</h3>
-                            <p class="org mono">Toastmasters International · District 226</p>
-                            <p>Supporting officers and members across four clubs on engagement and educational progress.</p>
-                        </li>
-                        <li class="panel">
-                            <span class="when mono">OCT 2024 — APR 2026</span>
-                            <h3>President</h3>
-                            <p class="org mono">Young Inspirators Network · Sakal Media Group</p>
-                            <p>Organised student initiatives and coordinated teams and events.</p>
-                        </li>
-                        <li class="panel">
-                            <span class="when mono">FEB 2024 — JAN 2026</span>
-                            <h3>President &amp; Public Relations Manager</h3>
-                            <p class="org mono">Society of Cyber Security · ACM · Microsoft Learn Student Club</p>
-                            <p>Led technical community initiatives and student engagement.</p>
-                        </li>
-                        <li class="panel">
-                            <span class="when mono">FEB 2024 — FEB 2025</span>
-                            <h3>Vice President &amp; District Expansion Chair</h3>
-                            <p class="org mono">Toastmasters International · District 125</p>
-                            <p>Led district-wide public relations and expansion initiatives.</p>
-                        </li>
-                    </ol>
-                </div>
-            </div>
+            <footer class="footer">
+                <p>Built by hand with HTML, CSS and JavaScript · hosted on GitHub Pages · <a href="https://github.com/tejashvi09/portfolio-website" target="_blank" rel="noopener">source</a></p>
+                <p class="egg">Psst, press <kbd>/</kbd></p>
+            </footer>
+        </main>
+    </div>
 
-            <h3 class="col-title mono seals-title">// seals earned</h3>
-            <ul class="seals">
-                <li class="panel"><span class="seal-state mono accent">earned · elite</span>Fundamentals of Generative AI and Large Language Models<span class="seal-by mono">NPTEL · Nov 2026</span></li>
-                <li class="panel"><span class="seal-state mono accent">earned · elite + silver</span>Enhancing Soft Skills and Personality<span class="seal-by mono">NPTEL · May 2026</span></li>
-                <li class="panel"><span class="seal-state mono">in progress</span>OCI Foundations Associate<span class="seal-by mono">Oracle</span></li>
-                <li class="panel"><span class="seal-state mono">in progress</span>OCI AI Foundations Associate<span class="seal-by mono">Oracle</span></li>
-                <li class="panel"><span class="seal-state mono">in progress</span>OCI Agentic AI Foundations Associate<span class="seal-by mono">Oracle</span></li>
-                <li class="panel"><span class="seal-state mono">in progress</span>OCI Architect Associate<span class="seal-by mono">Oracle</span></li>
-            </ul>
-        </section>
-
-        <!-- ============ CONTACT ============ -->
-        <section id="contact" class="container section contact reveal">
-            <div class="rule" aria-hidden="true"><span>✦</span></div>
-            <p class="label mono">CHAPTER VI · THE SUMMONING</p>
-            <h2>Speak the words</h2>
-            <p class="lead">
-                Open to software engineering roles, internships and collaborations, especially in
-                product engineering, backend systems and secure, scalable platforms.
-                Send a message and I'll answer the call.
-            </p>
-            <a class="btn btn-primary mono" href="mailto:tejashviwork@gmail.com">summon me ✦</a>
-            <p class="contact-alt mono">tejashviwork@gmail.com · <a href="https://www.linkedin.com/in/tejashvitiwari" target="_blank" rel="noopener">linkedin ↗</a></p>
-        </section>
-    </main>
-
-    <footer class="footer container mono ui">
-        <span>© <span id="year"></span> Tejashvi Tiwari · woven by hand · <a href="https://github.com/tejashvi09/portfolio-website" target="_blank" rel="noopener">source ↗</a></span>
-        <a href="#top">[ return to the beginning ↑ ]</a>
-    </footer>
-
-    <!-- Trance mode overlay hint -->
-    <div class="zen-hint mono" aria-live="polite">trance · click to cast · <kbd>esc</kbd> to wake</div>
-
-    <!-- Grimoire terminal (opened with / or Ctrl+K) -->
+    <!-- Easter egg: terminal (press / or Ctrl+K) -->
     <div class="term-backdrop" hidden>
-        <div class="terminal" role="dialog" aria-modal="true" aria-label="Grimoire terminal">
-            <div class="term-bar mono">
+        <div class="terminal" role="dialog" aria-modal="true" aria-label="Terminal">
+            <div class="term-bar">
                 <span class="dots"><i></i><i></i><i></i></span>
-                <span>the grimoire</span>
+                <span>tejashvi@portfolio: ~</span>
                 <button class="term-close" aria-label="Close terminal">×</button>
             </div>
-            <div class="term-out mono" id="term-out"></div>
-            <form class="term-line mono" id="term-form" autocomplete="off">
-                <label for="term-in"><span class="accent">seeker@grimoire</span>:<span class="accent-2">~</span>$</label>
+            <div class="term-out" id="term-out"></div>
+            <form class="term-line" id="term-form" autocomplete="off">
+                <label for="term-in"><span class="accent">guest@portfolio</span>:~$</label>
                 <input id="term-in" type="text" spellcheck="false" autocapitalize="off">
             </form>
         </div>
     </div>
+    <div class="magic-hint" aria-live="polite">click to cast · <kbd>esc</kbd> to return</div>
 
     <script src="script.js"></script>
 </body>
