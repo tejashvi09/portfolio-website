@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>What I learned doing my first white-box security review · Tejashvi Tiwari</title>
-    <meta name="description" content="Lessons from reviewing a production full-stack codebase for security: scoping, following auth and permission paths, validation, secrets, dependencies, pairing code review with a dynamic scan, and writing findings people can act on.">
+    <meta name="description" content="Building a feature and reviewing it for security use different parts of your brain. Here&#x27;s how I approached my first white-box review, explained with everyday examples, and the habits I&#x27;d keep.">
     <meta name="theme-color" content="#06071a">
     <link rel="canonical" href="https://tejashvitiwari.com/blog/security-review.html">
     <link rel="icon" href="../favicon.svg" type="image/svg+xml">
     <link rel="alternate" type="application/rss+xml" title="Tejashvi Tiwari · Writing" href="https://tejashvitiwari.com/blog/feed.xml">
     <meta property="og:type" content="article">
     <meta property="og:title" content="What I learned doing my first white-box security review · Tejashvi Tiwari">
-    <meta property="og:description" content="Lessons from reviewing a production full-stack codebase for security: scoping, following auth and permission paths, validation, secrets, dependencies, pairing code review with a dynamic scan, and writing findings people can act on.">
+    <meta property="og:description" content="Building a feature and reviewing it for security use different parts of your brain. Here&#x27;s how I approached my first white-box review, explained with everyday examples, and the habits I&#x27;d keep.">
     <meta property="og:url" content="https://tejashvitiwari.com/blog/security-review.html">
     <meta property="og:image" content="https://tejashvitiwari.com/og.png">
     <meta name="twitter:card" content="summary_large_image">
@@ -41,148 +41,169 @@
         </div>
 
         <header class="cs-hero post-hero">
-            <p class="kicker"><time datetime="2026-12-27">Dec 2026</time> · 6 min read</p>
+            <p class="kicker"><time datetime="2026-12-27">Dec 2026</time> · 7 min read</p>
             <h1><span class="name-grad">What I learned doing my first white-box security review</span></h1>
-            <p class="lede">Reading a production codebase looking for what could go wrong taught me more about how the system works than building features in it did. These are the methods and habits I'd keep.</p>
+            <p class="lede">Building a feature and reviewing it for security use different parts of your brain. Here's how I approached my first white-box review, explained with everyday examples, and the habits I'd keep.</p>
             <ul class="tags"><li>Security</li><li>Code review</li><li>OWASP</li></ul>
         </header>
 
         <article class="prose">
 <p>
-    During my internship I worked on a multi-role web and mobile platform built with TypeScript, Fastify,
-    React and PostgreSQL. Alongside feature work, I carried out a white-box security review of the
-    codebase. White-box means I had the full source, the configuration and the deployment files, rather
-    than probing the system from outside. I then followed it with a dynamic scan using OWASP ZAP.
+    Building a feature and reviewing it for security use two different parts of your brain. When you
+    build, you ask "how do I make this work?" When you review, you ask "how could someone make this do
+    something it shouldn't?" I got to practise the second question properly during my internship, and it
+    changed how I write code.
 </p>
 <p>
-    I won't describe anything specific to that system here. What follows is the process: what I'd do the
-    same way again, and what I'd tell someone doing their first review.
+    The project was a multi-role web and mobile platform built with TypeScript, Fastify, React and
+    PostgreSQL. Alongside feature work, I did a <strong>white-box security review</strong> of the
+    codebase. "White-box" just means I could see everything: the full source, the configuration and the
+    deployment files. Compare it to a home inspector who gets the keys and the blueprints, rather than a
+    burglar trying the windows from the street. Afterwards I also ran a dynamic scan with OWASP ZAP, which
+    is closer to trying the windows.
+</p>
+<p>
+    I won't describe anything specific to that system. This post is about the process: what worked, what
+    I'd do again, and what I'd tell a friend doing their first review.
 </p>
 
-<h2>1. Scope before you search</h2>
+<h2>1. Draw the map before you go hunting</h2>
 <p>
-    The first temptation is to open the repository and start reading files. That produces a pile of
-    observations with no sense of priority. What worked better was spending the first stretch writing a
-    short map of the system:
+    My first instinct was to open the repository and start reading files. That's like searching a city
+    for a lost wallet by walking down random streets. You see a lot, but you have no idea where to look
+    hardest.
 </p>
+<p>What worked much better was spending the first stretch writing a short map of the system:</p>
 <ul>
-    <li>Which applications exist: the API, the web console, the mobile apps, background jobs.</li>
-    <li>Who the users are and what each role is allowed to do.</li>
-    <li>Where data enters the system: forms, file uploads, webhooks from outside services, mobile clients.</li>
-    <li>What is worth protecting: personal data, money movement, admin actions, credentials.</li>
+    <li><strong>What exists:</strong> the API, the web console, the mobile apps, background jobs.</li>
+    <li><strong>Who uses it:</strong> every role, and what each one is allowed to do.</li>
+    <li><strong>Where data comes in:</strong> forms, file uploads, webhooks from outside services, mobile clients.</li>
+    <li><strong>What's worth protecting:</strong> personal data, money movement, admin actions, passwords and keys.</li>
 </ul>
 <p>
-    That map turns "review the code" into a list of concrete questions, such as "can a user in role A
+    The map turns a vague job ("review the code") into concrete questions, like "can someone in role A
     reach an action meant for role B?". It also tells you where to spend your time. An internal report
-    page and a payment callback are not equally important.
+    page and the endpoint that confirms a payment are not equally important, and your hours shouldn't be
+    split equally between them either.
 </p>
 
-<h2>2. Follow requests, not files</h2>
+<h2>2. Follow one request from door to database</h2>
 <p>
-    The most useful technique I found was tracing a single request end to end. Pick an important
-    endpoint and follow it from the route definition through every middleware, the handler, the database
-    query and the response. At each step ask:
+    The single most useful technique I found was tracing <em>one request</em> all the way through,
+    instead of reading files one by one. Think of following a parcel from the moment it's dropped at the
+    counter until it reaches the shelf. You pick an important endpoint and follow it from the route,
+    through every middleware, into the handler, down to the database query and back out as a response.
+    At each stop, ask four questions:
 </p>
 <ul>
-    <li>Is the caller authenticated here, and how is that checked?</li>
-    <li>Is the caller <em>authorised</em> for this specific record, not just for this kind of action?</li>
-    <li>Is the input validated before it is used, and against what?</li>
-    <li>Does the response return more data than the caller should see?</li>
+    <li>Is the caller logged in, and how exactly is that checked?</li>
+    <li>Is the caller allowed to touch <em>this specific record</em>, not just this kind of action?</li>
+    <li>Is the input checked before it's used, and against what rules?</li>
+    <li>Does the response send back more than this caller should see?</li>
 </ul>
 <p>
-    The difference between the second question and "is the user logged in" is where many real-world
-    issues live. Broken object-level authorisation, where a user can read or change another user's record
-    by changing an ID, is at the top of the OWASP API Security Top 10 for a reason. Role checks at the
-    route level are necessary, but they are not the same as checking ownership of the record being
-    touched.
+    The second question is the one that catches real bugs. Imagine a hotel where your keycard is checked
+    at the lift ("yes, you're a guest") but not at the room door. Any guest could open room 205 just by
+    walking to it. In an API, that's a user changing <code>/orders/1041</code> to
+    <code>/orders/1042</code> in the URL and seeing someone else's order. It has a formal name,
+    <strong>broken object-level authorisation</strong>, and it sits at number one on the OWASP API
+    Security Top 10. Checking someone's role at the route is necessary, but it isn't the same as checking
+    that the record they're touching is theirs.
 </p>
 
-<h2>3. Read the permission model as its own document</h2>
+<h2>3. Write the permission rules down as a table</h2>
 <p>
-    In a system with many roles, I found it worth listing every role against every sensitive action in a
-    simple table, then checking the code against the table. Gaps tend to show up at the edges: an action
-    added late, an endpoint shared by two roles, or an internal tool that skipped the usual middleware.
-    The table is also useful after the review, because it gives the team a reference for what the
-    permissions are supposed to be.
+    In a system with many roles, I listed every role against every sensitive action in a simple table:
+    roles down the side, actions across the top, a tick where it's allowed. Then I checked the code
+    against the table, square by square.
+</p>
+<p>
+    It feels slow, but problems show up at the edges: an action added late in a hurry, an endpoint shared
+    by two roles, an internal tool that skipped the usual checks. The table stays useful after the
+    review, too. When someone asks "should support staff be able to do this?", there's finally one place
+    with the answer.
 </p>
 
-<h2>4. Validation, secrets and dependencies</h2>
-<h3>Validation</h3>
+<h2>4. The everyday hygiene: input, secrets and dependencies</h2>
+<h3>Checking input</h3>
 <p>
-    Schema validation at the edge, with a library like Zod, is one of the most effective controls a
-    TypeScript backend can have. The questions are whether it is applied <em>everywhere</em> input arrives,
-    including webhooks and file uploads, and whether it is strict, rejecting unknown fields rather than
-    passing them through. Parameterised queries make SQL injection unlikely, but I still checked anywhere
-    a query was built dynamically.
+    A bouncer with a guest list works only if <em>every</em> door has one. Schema validation at the edge,
+    with a library like Zod, is one of the most effective protections a TypeScript backend can have. The
+    questions are whether it's applied everywhere data arrives, including webhooks and file uploads, and
+    whether it's strict: rejecting fields it doesn't recognise rather than quietly letting them through.
+    Parameterised queries make SQL injection unlikely, but I still looked closely anywhere a query was
+    built from pieces.
 </p>
 <h3>Secrets</h3>
 <p>
-    I looked at how keys and passwords move from development to production. Are they read from the
-    environment, or committed anywhere? Are example config files free of real values? Do logs or error
-    responses ever print them? Can a key be rotated without a code change? This is less about clever
-    attacks and more about everyday hygiene, which is exactly why it gets neglected.
+    Leaving a password in the code is like hiding the house key under the doormat: it's the first place
+    anyone looks. I traced how keys and passwords travel from a developer's laptop to production. Are
+    they read from the environment, or written into a file somewhere? Are example config files free of
+    real values? Do logs or error messages ever print them? Can a key be changed without changing code?
+    None of this is clever hacking. It's everyday hygiene, which is exactly why it gets forgotten.
 </p>
 <h3>Dependencies</h3>
 <p>
-    Running the package manager's audit is the easy part. The useful part is triage: deciding which
-    advisories affect code paths that actually run in production, and which are in development-only
-    tooling. A raw list of every warning is rarely actionable.
+    Running the package manager's audit command is the easy part. It often hands you a long list of
+    warnings. The useful part is triage: which of those affect code that actually runs in production,
+    and which live in tools only developers use? A list of fifty warnings that nobody reads protects no
+    one. Five that matter, clearly explained, get fixed.
 </p>
 
-<h2>5. Pair static review with a dynamic scan</h2>
+<h2>5. Read the code, then also poke the running app</h2>
 <p>
-    Reading code tells you what the system is meant to do. Running it tells you what it actually does.
-    After the code review I ran OWASP ZAP against a local copy of the application. Its passive and active
-    scans are good at the categories that are tedious to check by hand: missing security headers, cookie
-    flags, verbose error pages, and reflected input.
+    Reading code tells you what the system is <em>supposed</em> to do. Running it tells you what it
+    <em>actually</em> does. After the code review I pointed OWASP ZAP at a local copy of the application.
+    Scanners are great at the boring checks that are easy to miss by hand: missing security headers,
+    cookies without the right flags, error pages that say too much, and input that gets echoed back.
 </p>
 <p>
-    The two approaches cover each other's blind spots. The scanner knows nothing about business rules, so
-    it won't notice that one role can approve its own request. The code review can miss how the deployed
-    stack actually behaves, such as headers added or removed by a reverse proxy. Every scanner finding
-    still needs manual confirmation. A good share of raw scanner output turns out to be noise, or to
-    describe one root cause many times over.
+    The two approaches cover each other's blind spots, like a doctor who both reads your history and
+    actually examines you. A scanner knows nothing about your business rules, so it will never notice
+    that a user can approve their own request. A code review can miss what the deployed setup really
+    does, such as a reverse proxy adding or removing headers. And every scanner result needs checking by a
+    human: plenty of it is noise, or the same root cause reported twenty times.
 </p>
 
-<h2>6. Write findings people can act on</h2>
+<h2>6. Write findings a busy engineer can fix alone</h2>
 <p>
-    A finding is only useful if someone can fix it without asking you what you meant. I settled on the
-    same structure for each one:
+    A finding only helps if someone can fix it without coming back to ask what you meant. Think of a
+    good bug report as a recipe, not a riddle. I used the same structure for every one:
 </p>
 <ul>
-    <li><strong>What:</strong> a one-line description of the weakness.</li>
-    <li><strong>Where:</strong> the file, endpoint or configuration involved.</li>
-    <li><strong>Impact:</strong> what an attacker could realistically do, stated plainly and not inflated.</li>
-    <li><strong>Severity:</strong> rated consistently, so "high" means the same thing every time.</li>
-    <li><strong>Fix:</strong> a concrete recommendation, ideally pointing to an existing pattern in the codebase.</li>
-    <li><strong>How to verify:</strong> the steps that show it is fixed.</li>
+    <li><strong>What:</strong> one line describing the weakness.</li>
+    <li><strong>Where:</strong> the file, endpoint or setting involved.</li>
+    <li><strong>Impact:</strong> what an attacker could realistically do, said plainly and not exaggerated.</li>
+    <li><strong>Severity:</strong> rated the same way every time, so "high" always means the same thing.</li>
+    <li><strong>Fix:</strong> a concrete suggestion, ideally pointing at a pattern the codebase already uses.</li>
+    <li><strong>How to check it's fixed:</strong> the exact steps to confirm.</li>
 </ul>
 <p>
-    Tone matters as much as format. The code was written by colleagues under real deadlines. Describing
-    issues neutrally, as properties of the system rather than mistakes by people, made the findings easier
-    to accept and faster to fix.
+    Tone mattered as much as format. The code was written by colleagues working to real deadlines.
+    Describing issues as facts about the system ("this endpoint doesn't check ownership") rather than as
+    someone's mistake made the findings easier to hear and quicker to fix.
 </p>
 
-<h2>7. Track fixes, not just findings</h2>
+<h2>7. A finding isn't done until it's fixed and re-checked</h2>
 <p>
-    A report that nobody follows up on changes nothing. Each finding went into a tracker with an ID, an
-    owner and a status, and I re-tested items as they were fixed. That loop is what turns a review into
-    actual risk reduction. It also showed me which kinds of issues came back, which is a signal to add a
-    check to code review or CI rather than relying on the next audit.
+    A report that sits in a folder changes nothing. Each finding went into a tracker with an ID, an owner
+    and a status, and I re-tested each one as it was fixed. That loop is what actually makes the system
+    safer. It also showed me which kinds of problems kept coming back. That's a sign to add an automatic
+    check to code review or CI, instead of hoping the next review catches it.
 </p>
 
-<h2>What I'd tell someone doing their first one</h2>
+<h2>What I'd tell a friend doing their first review</h2>
 <ul>
-    <li>Spend the first hours understanding the system, not hunting for bugs.</li>
-    <li>Trace real requests end to end. Authorisation on specific records is where to look hardest.</li>
-    <li>Use a scanner, but treat its output as leads to confirm, not findings to forward.</li>
-    <li>Write every finding so a busy engineer can fix and verify it alone.</li>
-    <li>Be precise about impact. Credibility is what gets issues fixed.</li>
+    <li>Spend the first hours understanding the system. Don't start bug-hunting on minute one.</li>
+    <li>Follow real requests end to end, and look hardest at "is this record really theirs?".</li>
+    <li>Use a scanner, but treat what it finds as leads to confirm, not results to forward.</li>
+    <li>Write every finding so a busy engineer could fix and verify it without you.</li>
+    <li>Be honest about impact. Credibility is what gets things fixed.</li>
 </ul>
 <p>
-    The biggest benefit surprised me. Reading code with the question "how could this go wrong?" made me
-    a more careful engineer in my own feature work. I now think about authorisation and validation while
-    writing an endpoint, not after.
+    The biggest change was in me, not the codebase. Reading code while asking "how could this go wrong?"
+    made me a more careful engineer. I now think about who's allowed to do what, and what the input could
+    contain, while I'm writing an endpoint, not weeks later in a review.
 </p>
         </article>
 
