@@ -22,8 +22,8 @@ const school = [];   // the koi (see the pond below); the background brightens a
 
 // ---------- Live halftone background ----------
 // A grid of dots whose size comes from a per-theme "shape" field, a soft moving texture and the
-// cursor. Each theme has its own centerpiece: a flower, the old scarlet sigil, aurora ribbons,
-// sun rings or a spiral galaxy. Throttled to ~30 fps and paused when the tab is hidden.
+// cursor. Blossom has a flower and Midnight the old scarlet sigil; Cosmos keeps it to faint star-dust.
+// Throttled to ~30 fps and paused when the tab is hidden.
 const bg = (function () {
     const canvas = $("#bg");
     if (!canvas) return { setTheme() {} };
@@ -54,29 +54,9 @@ const bg = (function () {
         if (r < .08) I = 1;
         return I;
     };
-    const rings = (u, v, r, a, t) => {
-        if (r > 1.4) return 0;
-        const ring = Math.pow(Math.max(0, Math.cos((r * 5 - t * .6) * Math.PI)), 6) * (1 - r / 1.4);
-        return Math.max(ring, r < .28 ? 1 - (r / .28) * .5 : 0);
-    };
-    const spiral = (u, v, r, a, t) => {
-        if (r > 1.5) return 0;
-        const arm = .5 + .5 * Math.cos(2 * (a - 2.4 * Math.log(r + .05)) - t * .3);
-        return clamp(Math.pow(arm, 3) * Math.exp(-r * 1.5) * 1.5 + Math.exp(-r * 10));
-    };
-    const ribbons = (x, y, t) => {    // full-screen, in 0..1 screen coordinates
-        let I = 0;
-        for (let i = 0; i < 3; i++) {
-            const c = .28 + .2 * i + .07 * Math.sin(x * 3 + t * .4 + i * 2) + .035 * Math.sin(x * 7 - t * .3);
-            I += Math.exp(-((y - c) ** 2) / .0022) * (.55 + .45 * Math.sin(x * 2.3 + i + t * .2));
-        }
-        return clamp(I);
-    };
     const PRESETS = {
         blossom:  { shape: bloom,  cx: .2,  cy: .86, r: .36, spin: .05, alpha: .5,  base: .13 },
         midnight: { shape: sigil,  cx: .2,  cy: .84, r: .32,  spin: .03, alpha: .55, base: .1 },
-        aurora:   { screen: ribbons,                                     alpha: .3,  base: .1 },
-        ember:    { shape: rings,  cx: .2,  cy: .9,  r: .42, spin: 0,   alpha: .65,  base: .1 },
         cosmos:   { screen: () => 0, alpha: .45, base: .07 },   // just a faint star-dust of dots; the solar system lives on #life
     };
 
@@ -170,12 +150,55 @@ const bg = (function () {
 // The halftone background reads `school` to brighten a wake around each fish.
 const pond = (function () {
     const canvas = $("#life");
-    if (!canvas || reduceMotion) return { setTheme() {} };
+    if (!canvas || reduceMotion) return { setTheme() {}, shower() {} };
     const ctx = canvas.getContext("2d");
     const SEG = 5.2, PROFILE = [6.2, 8.4, 9.4, 9.6, 9.2, 8.3, 7, 5.6, 4.2, 3, 2.1, 1.5];
     let w = 0, h = 0, dpr = 1, colors = {}, glow = false, last = 0, bodyAlpha = .6, scene = "koi";
     const food = [], ripples = [];
     const pointer = { x: -1e4, y: -1e4, speed: 0, t: 0 };
+    const wisps = [], sparks = [], pops = [];
+    let wispKind = "midnight", lastSolar = null;
+    // A 30-second catching game in every theme: click the theme's creature to start
+    const GAMES = {
+        koi:      { name: "Koi catch",    noun: "koi",            hint: "Click a koi to play a game · click the water to feed them" },
+        solar:    { name: "Command stars", noun: "correct", hint: "Click a planet or a shooting star to play Command stars, a guess-the-command game", secs: 120, quiz: true },
+        midnight: { name: "Firefly hunt", noun: "fireflies", hint: "Click a glowing firefly to play a game" },
+    };
+    const game = { on: false, score: 0, end: 0, left: 0, key: "koi", nextSpawn: 0 };
+    // Command stars: a task appears, four shooting stars fly past with a command each; click the right one
+    const QUESTIONS = [
+        ["Undo the last commit but keep its changes staged", "git reset --soft HEAD~1", "git revert HEAD", "git reset --hard HEAD~1", "git checkout HEAD~1"],
+        ["Show unstaged changes line by line", "git diff", "git diff --staged", "git show", "git log --oneline"],
+        ["Create a new branch and switch to it", "git switch -c feature", "git branch -d feature", "git merge feature", "git checkout feature"],
+        ["Put uncommitted work aside for later", "git stash", "git commit --amend", "git clean -fd", "git reset"],
+        ["Show the commit history, one line each", "git log --oneline", "git show", "git blame", "git status"],
+        ["See who last changed each line of a file", "git blame app.js", "git log app.js", "git diff app.js", "git show app.js"],
+        ["Throw away local edits to one file", "git restore app.js", "git rm app.js", "git add app.js", "git stash pop"],
+        ["Copy one commit from another branch onto this one", "git cherry-pick a1b2c3", "git merge a1b2c3", "git rebase a1b2c3", "git revert a1b2c3"],
+        ["Fix the message of the last commit", "git commit --amend", "git rebase --continue", "git reset HEAD", "git tag -a"],
+        ["Find what is listening on port 3000", "lsof -i :3000", "ps aux", "kill -9 3000", "netstat -r"],
+        ["Watch a log file as new lines arrive", "tail -f app.log", "cat app.log", "head -n 20 app.log", "wc -l app.log"],
+        ["Search every file below here for \"TODO\"", "grep -r \"TODO\" .", "find . -name TODO", "locate TODO", "cat * TODO"],
+        ["Make a script executable", "chmod +x deploy.sh", "chown deploy.sh", "export deploy.sh", "sudo deploy.sh"],
+        ["How much disk space a folder uses", "du -sh logs/", "df -h", "ls -l logs/", "free -h"],
+        ["Copy a file to a server over SSH", "scp build.zip me@host:/srv", "cp build.zip me@host:/srv", "ssh me@host build.zip", "ping host"],
+        ["Stop the process with PID 4821", "kill 4821", "ps 4821", "bg 4821", "top 4821"],
+        ["Fetch only the response headers of a URL", "curl -I https://api.dev", "curl -O https://api.dev", "ping api.dev", "wget -q api.dev"],
+        ["Count the lines in a file", "wc -l data.csv", "head data.csv", "sort data.csv", "uniq data.csv"],
+        ["Print the PATH variable", "echo $PATH", "export PATH", "cat PATH", "set PATH="],
+        ["List only the running containers", "docker ps", "docker ps -a", "docker images", "docker run"],
+        ["Open a shell inside a running container", "docker exec -it api sh", "docker run -it api sh", "docker logs api", "docker start api"],
+        ["Rebuild and start every service in the background", "docker compose up -d --build", "docker compose down", "docker compose ps", "docker compose logs -f"],
+        ["Install exact versions from the lockfile in CI", "npm ci", "npm install", "npm update", "npm audit fix"],
+        ["Create a Python virtual environment", "python -m venv .venv", "pip install venv", "pip freeze", "python -m http.server"],
+        ["Open a Postgres shell on the loans database", "psql -U admin -d loans", "pg_dump loans", "createdb loans", "docker ps loans"],
+    ];
+    const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const QUIZ_LEN = 8;
+    const quiz = { qs: [], i: 0, stars: [], state: "ask", until: 0 };
+    const coarse = matchMedia("(pointer: coarse)").matches;
+    const hintFor = (k) => coarse ? GAMES[k].hint.replace(/Click/g, "Tap").replace(/click/g, "tap") : GAMES[k].hint;
+    const gameKey = () => scene === "wisps" ? wispKind : scene;
     const rand = (a, b) => a + Math.random() * (b - a);
 
     function resize() {
@@ -221,7 +244,7 @@ const pond = (function () {
         let want = Math.atan2(ty - head.y, tx - head.x) - f.a;
         want = Math.atan2(Math.sin(want), Math.cos(want));       // shortest turn
         f.a += Math.max(-.06, Math.min(.06, want * .08)) * (boost > 1 ? 1.6 : 1);
-        f.speed += ((boost * (.75 + .25 * Math.sin(now / 900 + f.phase))) - f.speed) * .05;
+        f.speed += ((boost * (game.on ? 1.8 : 1) * (.75 + .25 * Math.sin(now / 900 + f.phase))) - f.speed) * .05;
     }
 
     function move(f, dt) {
@@ -392,18 +415,28 @@ const pond = (function () {
         ctx.shadowBlur = 0;
         pos.filter((q) => q.depth >= 0).sort((a, b) => a.depth - b.depth).forEach(drawPlanet);
 
-        // Shooting stars: one every so often, plus one per click
-        if (now > nextComet) { launch(rand(.3, 1) * w, rand(0, .4) * h); nextComet = now + rand(5000, 11000); }
+        lastSolar = { pos, cx, cy, sr };
+        // Shooting stars: every few seconds, the odd shower, one per click, and a stream of slow ones to catch in the game
+        if (game.on) {
+            quizScene(dt, now);
+        } else if (now > nextComet) {
+            if (Math.random() < .18) shower(); else launch(rand(.3, 1) * w, rand(0, .4) * h);
+            nextComet = now + rand(2500, 6000);
+        }
         ctx.lineCap = "round";
         for (let i = comets.length - 1; i >= 0; i--) {
             const c = comets[i];
             c.x += c.vx * dt; c.y += c.vy * dt; c.life -= dt;
-            if (c.life <= 0) { comets.splice(i, 1); continue; }
-            const a = Math.min(1, c.life / 30);
-            const tg = ctx.createLinearGradient(c.x, c.y, c.x - c.vx * 14, c.y - c.vy * 14);
-            tg.addColorStop(0, "rgba(255,255,255," + a + ")"); tg.addColorStop(1, "rgba(255,255,255,0)");
-            ctx.globalAlpha = 1; ctx.strokeStyle = tg; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(c.x - c.vx * 14, c.y - c.vy * 14); ctx.stroke();
+            if (c.life <= 0 || c.x < -200 || c.y > h + 200) { comets.splice(i, 1); continue; }
+            const a = Math.min(1, c.life / 30), L = c.tail;
+            const tg = ctx.createLinearGradient(c.x, c.y, c.x - c.vx * L, c.y - c.vy * L);
+            tg.addColorStop(0, `rgba(${c.col},${a})`); tg.addColorStop(1, `rgba(${c.col},0)`);
+            ctx.globalAlpha = 1; ctx.strokeStyle = tg; ctx.lineWidth = c.w;
+            ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(c.x - c.vx * L, c.y - c.vy * L); ctx.stroke();
+            // A bright head
+            ctx.globalAlpha = a; ctx.fillStyle = `rgb(${c.col})`; ctx.shadowColor = `rgb(${c.col})`; ctx.shadowBlur = c.target ? 16 : 8;
+            ctx.beginPath(); ctx.arc(c.x, c.y, c.w * .9, 0, Math.PI * 2); ctx.fill();
+            ctx.shadowBlur = 0;
         }
         // Hover a planet: name + a short fact
         const hit = pos.find((q) => Math.hypot(pointer.x - q.x, pointer.y - q.y) < (q.rad || 4) + 10);
@@ -419,18 +452,230 @@ const pond = (function () {
         }
         ctx.globalAlpha = 1;
     }
-    function launch(x, y) {
-        const a = rand(2.3, 2.8), sp = rand(7, 11);     // heading down and to the left
-        comets.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rand(40, 70) });
+    function launch(x, y, o = {}) {
+        const a = o.a ?? rand(2.3, 2.8), sp = o.sp ?? rand(7, 11);     // heading down and to the left
+        const col = Math.random() < .35 ? "255,222,160" : Math.random() < .2 ? "170,200,255" : "255,255,255";
+        comets.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: o.life ?? rand(40, 70), w: o.w ?? 2,
+                      tail: o.target ? 22 : o.tail ?? 14, col, target: !!o.target });
+    }
+    function shower() {
+        const n = 5 + Math.floor(Math.random() * 4), x0 = rand(.55, 1) * w, y0 = rand(0, .25) * h, a = rand(2.4, 2.7);
+        for (let i = 0; i < n; i++) setTimeout(() => launch(x0 + rand(-160, 160), y0 + rand(-60, 60), { a: a + rand(-.05, .05), sp: rand(9, 13) }), i * rand(120, 260));
+    }
+    // A long shooting star as each section scrolls into view, and one across the top when the page opens
+    function sectionStar(el) {
+        if (scene !== "solar" || game.on) return;
+        const r = el.getBoundingClientRect(), y = Math.max(24, Math.min(h * .5, r.top - 30));
+        launch(rand(.65, 1) * w, y, { a: rand(2.6, 2.8), sp: rand(12, 15), life: 75, w: 2.6, tail: 18 });
     }
 
-    function frame(now) {
-        requestAnimationFrame(frame);
-        if (document.hidden || document.body.classList.contains("magic")) { last = now; return; }
-        const dt = Math.min(3, (now - (last || now)) / 16.7); last = now;
-        ctx.clearRect(0, 0, w, h);
-        if (scene === "solar") return solar(dt, now);
-        if (scene !== "koi") return;
+    function quizRound() {
+        const q = quiz.qs[quiz.i];
+        if (!q) return endGame();
+        const lanes = shuffle(w < 700 ? [.3, .44, .58, .72] : [.28, .42, .56, .7]);
+        const frames = (w < 700 ? 10 : 12) * 60;
+        quiz.stars = shuffle([q[1], q[2], q[3], q[4]]).map((t, k) => ({
+            t, ok: t === q[1], x: w + 40 + k * rand(40, 110), y: lanes[k] * h, vx: -(w + 520) / frames, vy: .06, state: "fly" }));
+        quiz.state = "ask";
+        setQuestion(`Q${quiz.i + 1}/${quiz.qs.length} · ${q[0]}`);
+    }
+    function quizNext(now, delay, msg, cls) {
+        quiz.state = "reveal"; quiz.until = now + delay;
+        if (msg) setQuestion(msg, cls);
+    }
+    function quizScene(dt, now) {
+        if (quiz.state === "reveal" && now > quiz.until) { quiz.i++; return quizRound(); }
+        let onScreen = false;
+        ctx.font = (w < 700 ? "600 13px" : "600 14.5px") + " 'JetBrains Mono', monospace";
+        ctx.lineCap = "round";
+        for (const s of quiz.stars) {
+            if (s.state === "fly" || s.state === "show") { s.x += s.vx * dt; s.y += s.vy * dt; }
+            if (s.x > -40) onScreen = true;
+            const fade = s.state === "gone" ? 0 : quiz.state === "reveal" && s.state === "fly" ? .25 : 1;
+            if (!fade) continue;
+            const col = s.state === "wrong" ? "248,113,113" : s.state === "show" || s.state === "hit" ? "74,222,128" : "255,226,160";
+            // Tail and head
+            const tg = ctx.createLinearGradient(s.x, s.y, s.x - s.vx * 40, s.y - s.vy * 40);
+            tg.addColorStop(0, `rgba(${col},${.9 * fade})`); tg.addColorStop(1, `rgba(${col},0)`);
+            ctx.globalAlpha = 1; ctx.strokeStyle = tg; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * 40, s.y - s.vy * 40); ctx.stroke();
+            ctx.globalAlpha = fade; ctx.fillStyle = `rgb(${col})`; ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = 16;
+            ctx.beginPath(); ctx.arc(s.x, s.y, 4, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+            // Command label in a pill just above the head
+            const tw = ctx.measureText(s.t).width, px = s.x - 12, py = s.y - 38, pw = tw + 22, ph = 28;
+            s.box = { x: px, y: py, w: pw, h: ph };
+            ctx.globalAlpha = .92 * fade; ctx.fillStyle = colors.bg2;
+            ctx.beginPath(); ctx.roundRect ? ctx.roundRect(px, py, pw, ph, 8) : ctx.rect(px, py, pw, ph); ctx.fill();
+            ctx.globalAlpha = fade; ctx.strokeStyle = `rgba(${col},.7)`; ctx.lineWidth = 1; ctx.stroke();
+            ctx.fillStyle = `rgb(${col})`; ctx.fillText(s.t, px + 11, py + 19);
+        }
+        ctx.globalAlpha = 1;
+        if (quiz.state === "ask" && !onScreen) {
+            const q = quiz.qs[quiz.i];
+            quizNext(now, 2200, `⌛ Too slow · it was  ${q[1]}`, "miss");
+        }
+    }
+    function quizAnswer(s, now) {
+        if (quiz.state !== "ask") return;
+        const q = quiz.qs[quiz.i];
+        if (s.ok) {
+            game.score++; s.state = "hit"; burst(s.x, s.y, "#4ade80");
+            quizNext(now, 1100, `✓ Correct · ${q[1]}`, "ok");
+        } else {
+            s.state = "wrong"; burst(s.x, s.y, "#f87171"); pops.pop();
+            quiz.stars.forEach((o) => { if (o.ok) o.state = "show"; });
+            quizNext(now, 2400, `✗ It was  ${q[1]}`, "bad");
+        }
+        hudRender();
+    }
+
+    // ----- Wisps: the fireflies of the Midnight theme -----
+    function makeWisp(anywhere) {
+        return { x: rand(0, w), y: rand(0, h), vx: rand(-.5, .5), vy: rand(-.5, .5),
+                 r: rand(2.2, 3.8), ph: rand(0, 6) };
+    }
+    function wispScene(dt, now) {
+        const t = now / 1000, fast = game.on ? 2.3 : 1, max = .7 * fast;
+        ctx.fillStyle = colors.accent;
+        for (const p of wisps) {
+            p.ph += .02 * dt;
+            p.vx += rand(-.06, .06); p.vy += rand(-.06, .06);
+            const v = Math.hypot(p.vx, p.vy); if (v > max) { p.vx *= max / v; p.vy *= max / v; }
+            p.x += p.vx * dt * fast; p.y += p.vy * dt * fast;
+            if (p.x < -20) p.x = w + 20; else if (p.x > w + 20) p.x = -20;
+            if (p.y < -20) p.y = h + 20; else if (p.y > h + 20) p.y = -20;
+            const glowA = .35 + .65 * Math.max(0, Math.sin(t * 1.7 + p.ph * 3));
+            ctx.globalAlpha = glowA * .22;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.4, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = glowA * .9; ctx.shadowColor = colors.accent; ctx.shadowBlur = 12;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    // ----- The game -----
+    const near = (x, y, px, py, r) => Math.hypot(x - px, y - py) < r;
+    function hitTest(x, y) {
+        if (scene === "koi") return school.find((f) => f.spine.some((p, i) => near(x, y, p.x, p.y, PROFILE[i] * f.size + 9)));
+        if (scene === "wisps") return wisps.find((p) => near(x, y, p.x, p.y, p.r + 16));
+        if (scene === "solar") {
+            if (game.on) return quiz.stars.find((s) => s.state === "fly" && (near(x, y, s.x, s.y, 24) ||
+                (s.box && x >= s.box.x - 6 && x <= s.box.x + s.box.w + 6 && y >= s.box.y - 6 && y <= s.box.y + s.box.h + 6)));
+            const c = comets.find((c) => near(x, y, c.x, c.y, 30) || near(x, y, c.x - c.vx * 4, c.y - c.vy * 4, 22));
+            if (c) return c;
+            if (!lastSolar) return null;
+            if (near(x, y, lastSolar.cx, lastSolar.cy, lastSolar.sr * 1.3)) return "sun";
+            return lastSolar.pos.find((q) => near(x, y, q.x, q.y, (q.rad || 4) + 12));
+        }
+        return null;
+    }
+    function burst(x, y, color) {
+        for (let i = 0; i < 14; i++) {
+            const a = rand(0, Math.PI * 2), v = rand(1.2, 3.6);
+            sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(24, 42), color });
+        }
+        pops.push({ x, y, age: 0 });
+    }
+    function respawnEdge(f) {
+        const n = spawn(), side = Math.random() < .5;
+        const x = side ? (Math.random() < .5 ? -60 : w + 60) : rand(0, w), y = side ? rand(0, h) : (Math.random() < .5 ? -60 : h + 60);
+        n.a = Math.atan2(h / 2 - y, w / 2 - x);
+        n.spine.forEach((p, i) => { p.x = x - Math.cos(n.a) * i * SEG * n.size; p.y = y - Math.sin(n.a) * i * SEG * n.size; });
+        Object.assign(f, n);
+    }
+    function catchIt(target, x, y) {
+        if (scene === "solar") return quizAnswer(target, performance.now());
+        game.score++;
+        if (scene === "koi") { burst(x, y, colors.accent); ripples.push({ x, y, r: 3, a: .8 }); respawnEdge(target); }
+        else if (scene === "wisps") { burst(target.x, target.y, colors.accent); Object.assign(target, makeWisp(false)); target.x = Math.random() < .5 ? -20 : w + 20; }
+        hudRender();
+    }
+    function effects(dt) {
+        for (let i = sparks.length - 1; i >= 0; i--) {
+            const p = sparks[i];
+            p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .95; p.vy *= .95; p.life -= dt;
+            if (p.life <= 0) { sparks.splice(i, 1); continue; }
+            ctx.globalAlpha = Math.min(1, p.life / 20); ctx.fillStyle = p.color;
+            ctx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3);
+        }
+        ctx.font = "700 15px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
+        for (let i = pops.length - 1; i >= 0; i--) {
+            const p = pops[i];
+            p.age += dt;
+            if (p.age > 50) { pops.splice(i, 1); continue; }
+            ctx.globalAlpha = 1 - p.age / 50; ctx.fillStyle = colors.accent2;
+            ctx.fillText(p.txt || "+1", p.x, p.y - 14 - p.age * .6);
+        }
+        ctx.textAlign = "start"; ctx.globalAlpha = 1;
+    }
+
+    const hud = document.createElement("div");
+    hud.className = "game-hud"; hud.hidden = true; hud.setAttribute("role", "status");
+    hud.innerHTML = `<b class="g-name"></b><span class="g-score"></span><span class="g-time"></span><span class="g-best"></span>` +
+        `<button class="g-again" type="button" hidden>Play again</button><button class="g-x" type="button" aria-label="Close the game">✕</button>`;
+    document.body.appendChild(hud);
+    const qline = document.createElement("div");
+    qline.className = "game-q"; qline.hidden = true; qline.setAttribute("aria-live", "polite");
+    document.body.appendChild(qline);
+    function setQuestion(text, cls) { qline.textContent = text; qline.className = "game-q" + (cls ? " " + cls : ""); qline.hidden = false; }
+    const chip = document.createElement("button");
+    chip.type = "button"; chip.className = "game-chip"; chip.hidden = true;
+    document.body.appendChild(chip);
+    const bestOf = (k) => { try { return +localStorage.getItem("game-best-" + k) || 0; } catch { return 0; } };
+    function hudRender(over) {
+        const g = GAMES[game.key], best = bestOf(game.key);
+        hud.querySelector(".g-name").textContent = over ? (g.quiz && quiz.i >= quiz.qs.length ? "Done!" : "Time!") : g.name;
+        hud.querySelector(".g-score").textContent = g.quiz ? `${game.score}/${quiz.qs.length} ${g.noun}` : `${game.score} ${g.noun}`;
+        hud.querySelector(".g-time").textContent = over ? "" : `${Math.floor(game.left / 60)}:${String(game.left % 60).padStart(2, "0")}`;
+        hud.querySelector(".g-best").textContent = over && game.score > 0 && game.score >= best ? "new best!" : `best ${best}`;
+    }
+    let hideTimer = 0, tickTimer = 0;
+    function startGame() {
+        clearTimeout(hideTimer); clearInterval(tickTimer);
+        tickTimer = setInterval(() => gameTick(performance.now()), 250);
+        game.key = gameKey();
+        const secs = GAMES[game.key].secs || 30;
+        Object.assign(game, { on: true, score: 0, end: performance.now() + secs * 1000, left: secs, nextSpawn: 0 });
+        qline.hidden = true;
+        if (GAMES[game.key].quiz) { quiz.qs = shuffle(QUESTIONS.slice()).slice(0, QUIZ_LEN); quiz.i = 0; comets.length = 0; quizRound(); }
+        food.length = 0;
+        hud.hidden = false; hud.classList.remove("over"); hud.querySelector(".g-again").hidden = true;
+        document.body.classList.add("playing");
+        chip.hidden = true;
+        try { localStorage.setItem("game-seen", "1"); } catch { /* private mode */ }
+        hudRender();
+    }
+    function endGame() {
+        game.on = false; clearInterval(tickTimer);
+        document.body.classList.remove("playing");
+        const best = bestOf(game.key);
+        if (game.score > best) try { localStorage.setItem("game-best-" + game.key, String(game.score)); } catch { /* private mode */ }
+        hudRender(true);
+        if (game.score > best) hud.querySelector(".g-best").textContent = "new best!";
+        hud.classList.add("over"); hud.querySelector(".g-again").hidden = false;
+        if (GAMES[game.key].quiz) setQuestion(game.score === quiz.qs.length ? "Perfect run. Every command right." : game.score >= quiz.qs.length / 2 ? "Nice. You know your way around a terminal." : "Keep shipping. Try another round?");
+        quiz.stars = [];
+        setTimeout(() => { if (!game.on) qline.hidden = true; }, 5000);
+        hideTimer = setTimeout(() => { hud.hidden = true; }, 12000);
+    }
+    function quitGame() {
+        game.on = false; clearTimeout(hideTimer); clearInterval(tickTimer);
+        document.body.classList.remove("playing");
+        hud.hidden = true; qline.hidden = true; quiz.stars = [];
+    }
+    function gameTick(now) {
+        const left = Math.max(0, Math.ceil((game.end - now) / 1000));
+        if (left !== game.left) { game.left = left; hudRender(); }
+        if (game.on && now >= game.end) endGame();
+    }
+    hud.querySelector(".g-again").addEventListener("click", startGame);
+    hud.querySelector(".g-x").addEventListener("click", quitGame);
+    chip.addEventListener("click", () => { chip.hidden = true; if (scene !== "none") startGame(); });
+    document.addEventListener("click", (e) => { if (e.target.closest(".egg-play")) { e.preventDefault(); startGame(); } });
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && (game.on || !hud.hidden)) quitGame(); });
+
+    function koiScene(dt, now) {
         if (glow) { ctx.shadowColor = colors.accent; ctx.shadowBlur = 12; } else ctx.shadowBlur = 0;
         for (const f of school) { steer(f, now); move(f, dt); drawFish(f); }
         ctx.shadowBlur = 0;
@@ -456,25 +701,72 @@ const pond = (function () {
         }
         ctx.globalAlpha = 1;
     }
+    function frame(now) {
+        requestAnimationFrame(frame);
+        if (document.hidden || document.body.classList.contains("magic")) { last = now; return; }
+        const dt = Math.min(3, (now - (last || now)) / 16.7); last = now;
+        ctx.clearRect(0, 0, w, h);
+        if (scene === "solar") solar(dt, now);
+        else if (scene === "koi") koiScene(dt, now);
+        else if (scene === "wisps") wispScene(dt, now);
+        effects(dt);
+    }
 
     addEventListener("resize", resize);
     addEventListener("pointermove", (e) => {
         const now = performance.now();
         pointer.speed = Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y);
         pointer.x = e.clientX; pointer.y = e.clientY; pointer.t = now;
+        // A pointer cursor over a creature you can click
+        const can = !game.on && e.pointerType === "mouse" && !e.target.closest("a, button, input, " + TEXTY) && !!hitTest(e.clientX, e.clientY);
+        document.body.classList.toggle("can-play", can);
     }, { passive: true });
-    // Click or tap on empty space (not a link, button, card text you may be selecting) to feed the fish
+    // Click a creature to start the game; during the game, click them to catch them.
+    // Otherwise a click or tap on empty space (not a link, button or text you may be selecting) feeds the fish.
+    const TEXTY = "p, li, h1, h2, h3, h4, dd, dt, pre";
     addEventListener("pointerdown", (e) => {
-        if (e.button !== 0 || e.target.closest("a, button, input, .terminal, .quest, .theme-menu, p, li, h1, h2, h3, h4, dd, dt, pre")) return;
+        if (e.button !== 0 || e.target.closest("a, button, input, .terminal, .quest, .theme-menu, .game-hud, .quest-toast, .game-q")) return;
+        const hit = hitTest(e.clientX, e.clientY);
+        if (game.on) { if (hit) catchIt(hit, e.clientX, e.clientY); else if (scene === "koi") ripples.push({ x: e.clientX, y: e.clientY, r: 2, a: .35 }); return; }
+        if (e.pointerType !== "mouse") { if (!hit && !e.target.closest(TEXTY)) feedOrLaunch(e); return; }
+        if (e.target.closest(TEXTY)) return;
+        if (hit) return startGame();
+        feedOrLaunch(e);
+    });
+    addEventListener("click", (e) => {
+        if (game.on || !lastTouch || e.target.closest("a, button, input, .terminal, .quest, .theme-menu, .game-hud, .quest-toast, .game-q")) return;
+        if (hitTest(e.clientX, e.clientY)) startGame();
+    });
+    let lastTouch = false;
+    addEventListener("pointerdown", (e) => { lastTouch = e.pointerType !== "mouse"; }, true);
+    function feedOrLaunch(e) {
         if (scene === "solar") return launch(e.clientX, e.clientY);
         if (scene !== "koi") return;
         for (let i = 0; i < 3; i++) food.push({ x: e.clientX + rand(-14, 14), y: e.clientY + rand(-10, 10), age: 0 });
         ripples.push({ x: e.clientX, y: e.clientY, r: 2, a: .7 });
         if (food.length > 18) food.splice(0, food.length - 18);
-    });
+    }
     resize();
     for (let i = 0; i < (innerWidth < 700 ? 4 : 7); i++) school.push(spawn());
     requestAnimationFrame(frame);
+    const seenSections = new WeakSet();
+    const secIO = new IntersectionObserver((entries) => entries.forEach((en) => {
+        if (!en.isIntersecting || seenSections.has(en.target)) return;
+        seenSections.add(en.target);
+        sectionStar(en.target);
+    }), { threshold: .2 });
+    setTimeout(() => {
+        $$("main section").forEach((el) => secIO.observe(el));
+        if (scene === "solar") launch(w * .95, h * .06, { a: 2.72, sp: 14, life: 90, w: 2.8, tail: 20 });
+    }, 1200);
+    setTimeout(() => {
+        let seen = false;
+        try { seen = !!localStorage.getItem("game-seen"); } catch { /* private mode */ }
+        if (seen || game.on || scene === "none") return;
+        chip.textContent = "🎮 " + hintFor(gameKey()) + (coarse ? " · or tap here" : " · or click here");
+        chip.hidden = false;
+        setTimeout(() => { chip.hidden = true; }, 9000);
+    }, 6000);
 
     return {
         setTheme(name) {
@@ -484,22 +776,31 @@ const pond = (function () {
             glow = name !== "blossom";
             bodyAlpha = glow ? .62 : .55;
             colors.bg2 = s.getPropertyValue("--bg-2").trim();
-            // Each theme's living scene: koi in Blossom, the solar system in Cosmos, none elsewhere
-            scene = name === "blossom" ? "koi" : name === "cosmos" ? "solar" : "none";
+            // Each theme's living scene: koi in Blossom, the solar system in Cosmos, wisps elsewhere
+            if (game.on) quitGame();
+            scene = name === "blossom" ? "koi" : name === "cosmos" ? "solar" : name === "midnight" ? "wisps" : "none";
             school.active = scene === "koi";
+            wispKind = name;
+            wisps.length = 0;
+            if (scene === "wisps") for (let i = 0; i < (innerWidth < 700 ? 7 : 11); i++) wisps.push(makeWisp(true));
+            const egg = $(".egg");
+            if (egg) egg.innerHTML = `${hintFor(gameKey())} · <button class="egg-play" type="button">play now</button>` + (coarse ? "" : ` · press <kbd>/</kbd> for something else`);
         },
+        shower() { if (scene === "solar") shower(); },
     };
 })();
 
 // ---------- Themes: a picker with previews; the new theme grows as a circle from the click ----------
-const THEMES = ["blossom", "midnight", "aurora", "ember", "cosmos"];
+const THEMES = ["blossom", "midnight", "cosmos"];
 const root = document.documentElement;
-function currentTheme() { return THEMES.includes(root.dataset.theme) ? root.dataset.theme : "cosmos"; }
+// A theme saved before Aurora and Ember were retired falls back to the default
+function allowed(name) { return THEMES.includes(name); }
+function currentTheme() { return allowed(root.dataset.theme) ? root.dataset.theme : "cosmos"; }
 function applyTheme(name, save) {
     root.dataset.theme = name;
     // Only remember a theme the visitor picked, so the default can change later
     if (save) try { localStorage.setItem("theme-choice", name); } catch { /* private mode */ }
-    $$(".theme-opt").forEach((o) => o.setAttribute("aria-checked", String(o.dataset.setTheme === name)));
+    $$(".theme-opt[data-set-theme]").forEach((o) => o.setAttribute("aria-checked", String(o.dataset.setTheme === name)));
     $$(".theme-name").forEach((el) => { el.textContent = name[0].toUpperCase() + name.slice(1); });
     const meta = $('meta[name="theme-color"]');
     if (meta) meta.content = getComputedStyle(root).getPropertyValue("--bg").trim();
@@ -507,7 +808,7 @@ function applyTheme(name, save) {
     pond.setTheme(name);
 }
 function setTheme(name, from) {
-    if (!THEMES.includes(name) || name === currentTheme()) return;
+    if (!allowed(name) || name === currentTheme()) return;
     if (!document.startViewTransition || reduceMotion) return applyTheme(name, true);
     const x = from ? from.x : innerWidth / 2, y = from ? from.y : innerHeight / 2;
     const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
@@ -588,6 +889,7 @@ const themeMenu = (function () {
     }
     function celebrate() {
         toast.hidden = false;
+        pond.shower();
         const r = toast.getBoundingClientRect(), s = getComputedStyle(root);
         const palette = ["--accent", "--accent-2", "--glow-2"].map((v) => s.getPropertyValue(v).trim());
         if (!reduceMotion) for (let i = 0; i < 36; i++) {
