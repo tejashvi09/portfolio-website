@@ -370,6 +370,31 @@ main section { padding-bottom: 6rem; scroll-margin-top: 1.5rem; }
 @keyframes hd-a { 0%, 66% { opacity: 0; } 72%, 93% { opacity: 1; } 98%, 100% { opacity: 0; } }
 .hd-cap { fill: var(--muted); font-size: 11px; text-anchor: middle; letter-spacing: .08em; text-transform: uppercase; }
 
+/* #002 JWT X-ray: a beam sweeps the token, its three parts decode into panels, each gets a finding (9s loop) */
+.jx text { font-family: var(--mono); }
+.jx-token { fill: var(--bg-2); stroke: color-mix(in srgb, var(--accent) 30%, var(--line)); stroke-width: 1.5; }
+.jx-t { font-size: 13px; font-weight: 500; }
+.jx-h { fill: var(--accent); }
+.jx-p { fill: var(--glow-2); }
+.jx-s { fill: var(--muted); }
+.jx-dot { fill: var(--text); font-size: 15px; font-weight: 700; }
+.jx-beam { fill: color-mix(in srgb, var(--accent) 22%, transparent); stroke: var(--accent); stroke-width: 1; opacity: 0; filter: drop-shadow(0 0 10px var(--accent)); animation: jx-beam 9s var(--ease) infinite; }
+@keyframes jx-beam { 0% { opacity: 0; transform: translateX(0); } 3% { opacity: 1; } 36% { opacity: 1; transform: translateX(534px); } 40%, 100% { opacity: 0; transform: translateX(534px); } }
+.jx-box { fill: var(--bg-2); stroke: var(--line); stroke-width: 1.5; }
+.jx-box-h { stroke: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.jx-box-p { stroke: color-mix(in srgb, var(--glow-2) 55%, var(--line)); }
+.jx-title { fill: var(--muted); font-size: 10.5px; font-weight: 600; letter-spacing: .14em; }
+.jx-line { fill: var(--text); font-size: 12px; white-space: pre; }
+.jx-panel { opacity: 0; animation: jx-in 9s var(--ease) infinite; animation-delay: calc(var(--i) * 1.05s + .3s); }
+@keyframes jx-in { 0% { opacity: 0; transform: translateY(8px); } 5% { opacity: 1; transform: none; } 80% { opacity: 1; transform: none; } 86%, 100% { opacity: 0; transform: none; } }
+.jx-chip { opacity: 0; transform-box: fill-box; transform-origin: center; animation: jx-chip 9s var(--ease) infinite; animation-delay: calc(var(--i) * 1.05s + .3s); }
+.jx-chip text { font-size: 11px; font-weight: 600; text-anchor: middle; }
+.jx-chip.warn rect { fill: color-mix(in srgb, var(--accent) 18%, var(--bg-2)); stroke: var(--accent); }
+.jx-chip.warn text { fill: var(--accent); }
+.jx-chip.bad rect { fill: color-mix(in srgb, #e5484d 18%, var(--bg-2)); stroke: #e5484d; }
+.jx-chip.bad text { fill: #ff8a8f; }
+@keyframes jx-chip { 0%, 30% { opacity: 0; transform: scale(.6); } 35% { opacity: 1; transform: none; } 80% { opacity: 1; transform: none; } 86%, 100% { opacity: 0; transform: none; } }
+
 /* CLI Calculator: a terminal replaying real output */
 .cover-term { padding: 1.25rem; }
 .mini-term { position: relative; z-index: 1; width: 100%; max-width: 420px; border-radius: 10px; overflow: hidden; background: #0b0e14; border: 1px solid #262c38; box-shadow: 0 20px 40px -20px rgba(0, 0, 0, .6); }
@@ -733,6 +758,7 @@ body::after {
     .js .reveal { opacity: 1; transform: none; }
     .doc .hl { opacity: .22; } .doc .chip { opacity: 1; } .radar .responder { opacity: .9; }
     .hd-mark.ok, .hd-mark.fix, .hd-a { opacity: 1; } .hd-arc { stroke-dashoffset: 4; }   /* Header Doctor: show the finished, fixed state */
+    .jx-panel, .jx-chip { opacity: 1; }   /* JWT X-ray: decoded panels and findings */
 }
 /* ---------- Background game ---------- */
 body.can-play { cursor: pointer; }

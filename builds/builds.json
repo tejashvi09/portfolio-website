@@ -10,8 +10,22 @@
       "areas": [
         "Security"
       ],
+      "status": "shipped",
+      "cover": "header-doctor",
+      "date": "28 Dec",
+      "repo": "https://github.com/tejashvi09/header-doctor",
+      "demo": "https://tejashvi09.github.io/header-doctor/"
+    },
+    {
+      "n": 2,
+      "name": "JWT X-ray",
+      "desc": "Decodes and verifies JSON Web Tokens, detects `alg: none`, algorithm confusion and expiry problems, and tests HS256 secrets against a wordlist of weak ones.",
+      "stack": "TypeScript",
+      "areas": [
+        "Security"
+      ],
       "status": "next",
-      "cover": "header-doctor"
+      "cover": "jwt-x-ray"
     }
   ]
 }

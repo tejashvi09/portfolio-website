@@ -1,0 +1,35 @@
+<svg viewBox="0 0 600 250" class="jx" aria-hidden="true">
+    <!-- Build #002 JWT X-ray: a beam sweeps the token, the three parts decode into panels, then each gets a finding -->
+    <rect class="jx-token" x="20" y="14" width="560" height="36" rx="9"/>
+    <text class="jx-t jx-h" x="38" y="37">eyJhbGciOiJIUzI1NiJ9</text>
+    <text class="jx-dot" x="200" y="37">.</text>
+    <text class="jx-t jx-p" x="212" y="37">eyJzdWIiOiIxMDQxIn0</text>
+    <text class="jx-dot" x="366" y="37">.</text>
+    <text class="jx-t jx-s" x="378" y="37">SflKxwRJSMeKKF2QT4fw</text>
+    <rect class="jx-beam" x="20" y="10" width="26" height="44" rx="6"/>
+
+    <g class="jx-panel" style="--i:0">
+        <rect class="jx-box jx-box-h" x="20" y="72" width="176" height="160" rx="10"/>
+        <text class="jx-title" x="36" y="96">HEADER</text>
+        <text class="jx-line" x="36" y="124">"alg": "HS256"</text>
+        <text class="jx-line" x="36" y="146">"typ": "JWT"</text>
+    </g>
+    <g class="jx-panel" style="--i:1">
+        <rect class="jx-box jx-box-p" x="212" y="72" width="176" height="160" rx="10"/>
+        <text class="jx-title" x="228" y="96">PAYLOAD</text>
+        <text class="jx-line" x="228" y="124">"sub": "1041"</text>
+        <text class="jx-line" x="228" y="146">"role": "admin"</text>
+        <text class="jx-line" x="228" y="168">"exp": 1735…</text>
+    </g>
+    <g class="jx-panel" style="--i:2">
+        <rect class="jx-box jx-box-s" x="404" y="72" width="176" height="160" rx="10"/>
+        <text class="jx-title" x="420" y="96">SIGNATURE</text>
+        <text class="jx-line" x="420" y="124">HMAC-SHA256(</text>
+        <text class="jx-line" x="420" y="146">  header.payload,</text>
+        <text class="jx-line" x="420" y="168">  secret )</text>
+    </g>
+
+    <g class="jx-chip warn" style="--i:0"><rect x="36" y="190" width="120" height="24" rx="12"/><text x="96" y="206">weak secret?</text></g>
+    <g class="jx-chip bad" style="--i:1"><rect x="228" y="190" width="94" height="24" rx="12"/><text x="275" y="206">expired</text></g>
+    <g class="jx-chip bad" style="--i:2"><rect x="420" y="190" width="146" height="24" rx="12"/><text x="493" y="206">cracked: secret123</text></g>
+</svg>
