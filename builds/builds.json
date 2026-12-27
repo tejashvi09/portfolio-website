@@ -12,9 +12,12 @@
       ],
       "status": "shipped",
       "cover": "header-doctor",
-      "date": "28 Dec",
+      "date": "2026-12-28",
+      "hard": "Reading a CSP the way a browser does. `'unsafe-inline'` is fatal on its own but ignored once a nonce or hash is present, so the rule has to weigh the whole directive, not search for one word.",
+      "learned": "Where you host decides which headers you can have. GitHub Pages can't set any, and a `<meta>` tag can't deliver HSTS or `frame-ancestors`.",
       "repo": "https://github.com/tejashvi09/header-doctor",
-      "demo": "https://tejashvi09.github.io/header-doctor/"
+      "demo": "https://tejashvi09.github.io/header-doctor/",
+      "ci": "test.yml"
     },
     {
       "n": 2,
