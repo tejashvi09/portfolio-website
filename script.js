@@ -157,7 +157,7 @@ const bg = (function () {
         setTheme(name) {
             const s = getComputedStyle(document.documentElement);
             colors = { a: hex(s.getPropertyValue("--accent").trim()), b: hex(s.getPropertyValue("--accent-2").trim()) };
-            preset = PRESETS[name] || PRESETS.blossom;
+            preset = PRESETS[name] || PRESETS.cosmos;
             if (reduceMotion) redraw();
             else if (!raf) raf = requestAnimationFrame(loop);
         },
@@ -494,10 +494,11 @@ const pond = (function () {
 // ---------- Themes: a picker with previews; the new theme grows as a circle from the click ----------
 const THEMES = ["blossom", "midnight", "aurora", "ember", "cosmos"];
 const root = document.documentElement;
-function currentTheme() { return THEMES.includes(root.dataset.theme) ? root.dataset.theme : "blossom"; }
-function applyTheme(name) {
+function currentTheme() { return THEMES.includes(root.dataset.theme) ? root.dataset.theme : "cosmos"; }
+function applyTheme(name, save) {
     root.dataset.theme = name;
-    try { localStorage.setItem("theme", name); } catch { /* private mode */ }
+    // Only remember a theme the visitor picked, so the default can change later
+    if (save) try { localStorage.setItem("theme-choice", name); } catch { /* private mode */ }
     $$(".theme-opt").forEach((o) => o.setAttribute("aria-checked", String(o.dataset.setTheme === name)));
     $$(".theme-name").forEach((el) => { el.textContent = name[0].toUpperCase() + name.slice(1); });
     const meta = $('meta[name="theme-color"]');
@@ -507,10 +508,10 @@ function applyTheme(name) {
 }
 function setTheme(name, from) {
     if (!THEMES.includes(name) || name === currentTheme()) return;
-    if (!document.startViewTransition || reduceMotion) return applyTheme(name);
+    if (!document.startViewTransition || reduceMotion) return applyTheme(name, true);
     const x = from ? from.x : innerWidth / 2, y = from ? from.y : innerHeight / 2;
     const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    document.startViewTransition(() => applyTheme(name)).ready.then(() => {
+    document.startViewTransition(() => applyTheme(name, true)).ready.then(() => {
         root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
                      { duration: 700, easing: "cubic-bezier(.2,.7,.2,1)", pseudoElement: "::view-transition-new(root)" });
     });
