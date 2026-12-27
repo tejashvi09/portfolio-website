@@ -1,0 +1,17 @@
+{
+  "start": "2026-12-28",
+  "total": 100,
+  "builds": [
+    {
+      "n": 1,
+      "name": "Header Doctor",
+      "desc": "Grades a site's HTTP security headers, explains each problem in plain English, and writes the exact fix for nginx, Express or Netlify. Includes a CLI that can fail a CI pipeline below a minimum grade.",
+      "stack": "JavaScript, Node",
+      "areas": [
+        "Security"
+      ],
+      "status": "next",
+      "cover": "header-doctor"
+    }
+  ]
+}

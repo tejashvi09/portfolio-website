@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cosmos">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Writing a math expression parser in pure Python · Tejashvi Tiwari</title>
+    <meta name="description" content="How my dependency-free CLI calculator turns text like 2 + 3(4 - 1)^2 into a syntax tree, and why keeping the tree makes solving, plotting, calculus and step-by-step working possible.">
+    <meta name="theme-color" content="#06071a">
+    <link rel="canonical" href="https://tejashvitiwari.com/blog/calculator-parser.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="alternate" type="application/rss+xml" title="Tejashvi Tiwari · Writing" href="https://tejashvitiwari.com/blog/feed.xml">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Writing a math expression parser in pure Python · Tejashvi Tiwari">
+    <meta property="og:description" content="How my dependency-free CLI calculator turns text like 2 + 3(4 - 1)^2 into a syntax tree, and why keeping the tree makes solving, plotting, calculus and step-by-step working possible.">
+    <meta property="og:url" content="https://tejashvitiwari.com/blog/calculator-parser.html">
+    <meta property="og:image" content="https://tejashvitiwari.com/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script>document.documentElement.classList.add("js"); try { var t = localStorage.getItem("theme-choice"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <canvas id="bg" aria-hidden="true"></canvas>
+    <canvas id="life" aria-hidden="true"></canvas>
+    <div class="spotlight" aria-hidden="true"></div>
+
+    <main class="page">
+        <div class="page-top">
+            <a class="back" href="./">← All writing</a>
+            <div class="theme-picker down">
+                <button class="theme-btn" aria-expanded="false" aria-haspopup="true">Theme · <b class="theme-name">Cosmos</b><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <div class="theme-menu" role="menu" aria-label="Colour theme" hidden>
+                    <button class="theme-opt" role="menuitemradio" data-set-theme="blossom"><span class="prev prev-blossom"></span>Blossom</button>
+                    <button class="theme-opt" role="menuitemradio" data-set-theme="midnight"><span class="prev prev-midnight"></span>Midnight</button>
+                    <button class="theme-opt" role="menuitemradio" data-set-theme="cosmos"><span class="prev prev-cosmos"></span>Cosmos</button>
+                </div>
+            </div>
+        </div>
+
+        <header class="cs-hero post-hero">
+            <p class="kicker"><time datetime="2026-12-27">Dec 2026</time> · 7 min read</p>
+            <h1><span class="name-grad">Writing a math expression parser in pure Python</span></h1>
+            <p class="lede">How my command-line calculator turns a line of text into a small syntax tree, and why keeping that tree, instead of computing as it reads, is what makes solving, plotting and step-by-step working possible.</p>
+            <ul class="tags"><li>Python</li><li>Parsing</li><li>Algorithms</li></ul>
+        </header>
+
+        <article class="prose">
+<p>
+    <a href="https://github.com/tejashvi09/Cli-Calculator">CLI Calculator</a> is a command-line calculator
+    I wrote in Python with no third-party dependencies. It does ordinary arithmetic, but it also solves
+    equations, draws graphs in the terminal, integrates and differentiates, shows its working one step at a
+    time, and recognises the exact value behind a decimal. Every one of those features rests on the same
+    small piece of code: the part that reads what you typed. This post walks through how that works.
+</p>
+
+<h2>Step one: turning text into tokens</h2>
+<p>
+    The lexer reads the input one character at a time and produces a flat list of tokens: numbers, names
+    and operators. Each token remembers where it started and ended in the original text. That position is
+    used later for two things: pointing at the exact spot of an error, and telling <code>2x</code> apart
+    from <code>2 x</code>.
+</p>
+<pre><code>@dataclass
+class Token:
+    kind: str
+    value: object
+    pos: int
+    end: int = -1  # index just past the token, used to spot '2x'</code></pre>
+<p>
+    A few details matter more than they look. Operators are matched longest first, so <code>**</code>
+    wins over <code>*</code> and <code>//</code> over <code>/</code>. Numbers can be written as
+    <code>1_000</code>, <code>1e-3</code> or <code>.5</code>, and base-prefixed integers like
+    <code>0x1F</code> and <code>0b1010</code> are read directly. Whole numbers stay Python
+    <code>int</code>s rather than becoming floats, so large exact results stay exact.
+</p>
+
+<h2>Step two: a recursive descent parser</h2>
+<p>
+    The parser is a hand-written recursive descent parser. Each level of operator precedence gets its own
+    method, and each method calls the next tighter one. The grammar, from lowest to highest precedence,
+    is written at the top of the file:
+</p>
+<pre><code>expr      := term (('+' | '-') term)*
+term      := unary (('*' | '/' | '//' | '%') unary | implicit)*
+unary     := ('+' | '-') unary | power
+power     := postfix (('^' | '**') unary)?      right-associative
+postfix   := primary '!'*
+primary   := NUMBER | NAME '(' args ')' | NAME | '(' expr ')'</code></pre>
+<p>
+    I chose recursive descent over a table-driven approach such as the shunting-yard algorithm because the
+    code maps one-to-one onto the grammar. When something parses wrongly, you can find the method
+    responsible by reading the rule. Addition, for example, is just a loop:
+</p>
+<pre><code>def expr(self):
+    node = self.term()
+    while True:
+        tok = self.peek()
+        op = self.match("+", "-")
+        if op is None:
+            return node
+        node = Binary(op, node, self.term(), tok.pos)</code></pre>
+
+<h3>Getting the maths conventions right</h3>
+<p>
+    The trickiest rules are about the power operator. In standard notation, <code>-2^2</code> is
+    <code>-4</code>, not <code>4</code>, because the minus sign applies after the power.
+    <code>2^3^2</code> is <code>2^9 = 512</code>, because powers group from the right. And
+    <code>2^-1</code> should be allowed and equal <code>0.5</code>.
+</p>
+<p>
+    All three fall out of where the methods sit in the grammar. Unary minus sits below power, so it
+    wraps the whole power expression. And the right-hand side of <code>^</code> is parsed with
+    <code>unary()</code> rather than <code>postfix()</code>, which gives right associativity and allows
+    a negative exponent:
+</p>
+<pre><code>def power(self):
+    base = self.postfix()
+    tok = self.peek()
+    if self.match("^", "**"):
+        return Binary("^", base, self.unary(), tok.pos)
+    return base</code></pre>
+<p>These conventions are pinned down by tests, so they can't drift unnoticed:</p>
+<pre><code>self.assertEqual(self.ev("2 ^ 3 ^ 2"), 512)  # right-associative
+self.assertEqual(self.ev("-2 ^ 2"), -4)  # unary minus binds looser than ^
+self.assertEqual(self.ev("2 ^ -1"), 0.5)</code></pre>
+
+<h3>Implicit multiplication</h3>
+<p>
+    People write <code>2x</code>, <code>3(x + 1)</code> and <code>(a + b)(a - b)</code>, so the
+    calculator should accept them. The rule I settled on: a value written <em>directly</em> against a name
+    or an opening bracket, with no space, multiplies. This is where the token's <code>end</code> position
+    earns its place:
+</p>
+<pre><code>prev_ends_value = prev.kind == NUMBER or (prev.kind == OP and prev.value in (")", "!"))
+starts_value = tok.kind == IDENT or (tok.kind == OP and tok.value == "(")
+return prev_ends_value and starts_value and prev.end == tok.pos</code></pre>
+<p>
+    Requiring no space keeps the rule predictable. <code>2x</code> means two times x, while
+    <code>2 x</code> is reported as an error rather than silently guessed at. Implicit multiplication is
+    handled inside <code>term</code>, so it has the same precedence as <code>*</code>.
+</p>
+
+<h2>Why keep a tree at all?</h2>
+<p>
+    A simple calculator can compute while it parses and never build anything. I deliberately didn't. The
+    parser produces a small tree of dataclasses (<code>Num</code>, <code>Name</code>,
+    <code>Binary</code>, <code>Unary</code>, <code>Call</code>, <code>Group</code> and so on), and a
+    separate evaluator walks it. The module's docstring gives the reason:
+</p>
+<blockquote>
+    Keeping the tree (instead of computing while parsing) lets the same expression be evaluated many times
+    for plotting, solving and calculus, and lets 'explain' show the working one step at a time.
+</blockquote>
+<p>That one decision is what the rest of the features are built on.</p>
+<ul>
+    <li>
+        <strong>Plotting</strong> evaluates the same tree at many x positions. A text renderer turns the
+        results into a character grid, and when it picks the vertical range it ignores the spikes next to
+        poles (like <code>tan</code> near pi/2), so one huge value doesn't flatten the whole graph.
+    </li>
+    <li>
+        <strong>Solving</strong> evaluates the left side minus the right side across a grid of points. By
+        default the grid is dense between -10 and 10 and coarser out to ±1000. Wherever the sign changes,
+        bisection narrows in on the root. A sign change across a pole is rejected, because there the value
+        doesn't actually reach zero. Roots that touch zero without crossing it, like <code>x^2 = 0</code>,
+        are found with a golden-section search instead. A final "polish" step prefers a simpler number
+        that is at least as good a root, so <code>1.9999999</code> is reported as <code>2</code>.
+    </li>
+    <li>
+        <strong>Derivatives</strong> use central differences with Richardson extrapolation.
+        <strong>Integrals</strong> use an adaptive 15-point Gauss–Kronrod rule. Infinite ranges are mapped
+        onto finite ones first, which is how <code>integrate exp(-x^2) from -inf to inf</code> returns
+        <code>sqrt(pi)</code>.
+    </li>
+    <li>
+        <strong>Step-by-step working</strong> repeatedly finds the leftmost operation whose inputs are
+        already plain numbers, evaluates just that one, and prints the tree again with a note about what
+        happened.
+    </li>
+</ul>
+<pre><code>calc&gt; explain 2 + 3 * (4 - 1)^2
+  2 + 3 * (4 - 1)^2
+= 2 + 3 * 3^2         subtract: 4 - 1 = 3
+= 2 + 3 * 9           power: 3^2 = 9
+= 2 + 27              multiply: 3 * 9 = 27
+= 29                  add: 2 + 27 = 29</code></pre>
+
+<h2>Recognising exact values</h2>
+<p>
+    Floating-point answers such as <code>0.7071067811865476</code> are correct but not very readable. The
+    exact-value module tries a series of forms, simplest first: fractions, rational multiples of pi and
+    e, rational multiples of a square root, and sums like <code>a + b·sqrt(m)</code>. It accepts a match
+    only when it agrees with the decimal to a relative tolerance of 1e-9. Fractions come from Python's
+    <code>fractions.Fraction.limit_denominator</code>. Every form is printed so that it can be typed back
+    into the calculator:
+</p>
+<pre><code>calc&gt; exact 1.618033988749895
+1.61803398875 = (1 + sqrt(5))/2</code></pre>
+
+<h2>Errors are part of the design</h2>
+<p>
+    Because every token and tree node carries its position, errors can point at the exact character, and
+    unknown names get a suggestion from <code>difflib.get_close_matches</code>:
+</p>
+<pre><code>  sni(2)
+  ^
+Error: unknown function 'sni' (did you mean 'sin'?)</code></pre>
+<p>
+    There are also guard rails for input that would otherwise hang or exhaust memory. The size of an
+    integer power is estimated before it is computed, so something like <code>9^9^9</code> fails fast.
+    User-defined functions that call one another are limited in depth.
+</p>
+
+<h2>What I'd take away</h2>
+<ul>
+    <li>
+        <strong>Write the grammar down first.</strong> With precedence and associativity on paper, the
+        parser methods almost write themselves, and the tricky cases turn into tests.
+    </li>
+    <li>
+        <strong>Separate parsing from evaluation.</strong> It costs a few dataclasses. In return, one
+        parsed expression can be plotted, solved, differentiated and explained.
+    </li>
+    <li>
+        <strong>Keep positions on everything.</strong> They make error messages useful, and here they also
+        settle the <code>2x</code> versus <code>2 x</code> question.
+    </li>
+    <li>
+        <strong>Test the conventions, not just the arithmetic.</strong> The project's 81 unit tests run
+        with the standard library's <code>unittest</code>, in keeping with the no-dependency rule.
+    </li>
+</ul>
+<p>
+    The full source is on <a href="https://github.com/tejashvi09/Cli-Calculator">GitHub</a>. The parser
+    and evaluator together are under 500 lines, and they are the best place to start reading.
+</p>
+        </article>
+
+        <footer class="page-foot">
+            <a class="back" href="./">← More writing</a>
+            <a class="cta" href="mailto:tejashviwork@gmail.com" style="margin-top:0">Reply by email<svg class="ic" aria-hidden="true"><use href="#i-right-cs"/></svg></a>
+        </footer>
+    </main>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-right-cs" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+    </svg>
+    <script src="../script.js"></script>
+</body>
+</html>

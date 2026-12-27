@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Tejashvi Tiwari · Writing</title>
+    <link>https://tejashvitiwari.com/blog/</link>
+    <description>Security, backend engineering and lessons from real projects.</description>
+    <language>en</language>
+    <item>
+      <title>What I learned doing my first white-box security review</title>
+      <link>https://tejashvitiwari.com/blog/security-review.html</link>
+      <guid>https://tejashvitiwari.com/blog/security-review.html</guid>
+      <pubDate>Sun, 27 Dec 2026 09:00:00 +0000</pubDate>
+      <description>Reading a production codebase looking for what could go wrong taught me more about how the system works than building features in it did. These are the methods and habits I&#x27;d keep.</description>
+    </item>
+    <item>
+      <title>How transactional SMS compliance works in India, from a developer&#x27;s view</title>
+      <link>https://tejashvitiwari.com/blog/sms-compliance-india.html</link>
+      <guid>https://tejashvitiwari.com/blog/sms-compliance-india.html</guid>
+      <pubDate>Sun, 27 Dec 2026 09:00:00 +0000</pubDate>
+      <description>In India you can&#x27;t just call an SMS API with any text you like. Every business message is checked against a registered template, and that rule should shape how you write the code.</description>
+    </item>
+    <item>
+      <title>Writing a math expression parser in pure Python</title>
+      <link>https://tejashvitiwari.com/blog/calculator-parser.html</link>
+      <guid>https://tejashvitiwari.com/blog/calculator-parser.html</guid>
+      <pubDate>Sun, 27 Dec 2026 09:00:00 +0000</pubDate>
+      <description>How my command-line calculator turns a line of text into a small syntax tree, and why keeping that tree, instead of computing as it reads, is what makes solving, plotting and step-by-step working possible.</description>
+    </item>
+  </channel>
+</rss>

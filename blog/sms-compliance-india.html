@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cosmos">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How transactional SMS compliance works in India, from a developer&#x27;s view · Tejashvi Tiwari</title>
+    <meta name="description" content="A developer&#x27;s guide to India&#x27;s DLT framework for business SMS: entity, header and template registration, message categories, the PE–TM chain, why messages get rejected, and how to design your code around it.">
+    <meta name="theme-color" content="#06071a">
+    <link rel="canonical" href="https://tejashvitiwari.com/blog/sms-compliance-india.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="alternate" type="application/rss+xml" title="Tejashvi Tiwari · Writing" href="https://tejashvitiwari.com/blog/feed.xml">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="How transactional SMS compliance works in India, from a developer&#x27;s view · Tejashvi Tiwari">
+    <meta property="og:description" content="A developer&#x27;s guide to India&#x27;s DLT framework for business SMS: entity, header and template registration, message categories, the PE–TM chain, why messages get rejected, and how to design your code around it.">
+    <meta property="og:url" content="https://tejashvitiwari.com/blog/sms-compliance-india.html">
+    <meta property="og:image" content="https://tejashvitiwari.com/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script>document.documentElement.classList.add("js"); try { var t = localStorage.getItem("theme-choice"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <canvas id="bg" aria-hidden="true"></canvas>
+    <canvas id="life" aria-hidden="true"></canvas>
+    <div class="spotlight" aria-hidden="true"></div>
+
+    <main class="page">
+        <div class="page-top">
+            <a class="back" href="./">← All writing</a>
+            <div class="theme-picker down">
+                <button class="theme-btn" aria-expanded="false" aria-haspopup="true">Theme · <b class="theme-name">Cosmos</b><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <div class="theme-menu" role="menu" aria-label="Colour theme" hidden>
+                    <button class="theme-opt" role="menuitemradio" data-set-theme="blossom"><span class="prev prev-blossom"></span>Blossom</button>
+                    <button class="theme-opt" role="menuitemradio" data-set-theme="midnight"><span class="prev prev-midnight"></span>Midnight</button>
+                    <button class="theme-opt" role="menuitemradio" data-set-theme="cosmos"><span class="prev prev-cosmos"></span>Cosmos</button>
+                </div>
+            </div>
+        </div>
+
+        <header class="cs-hero post-hero">
+            <p class="kicker"><time datetime="2026-12-27">Dec 2026</time> · 7 min read</p>
+            <h1><span class="name-grad">How transactional SMS compliance works in India, from a developer's view</span></h1>
+            <p class="lede">In India you can't just call an SMS API with any text you like. Every business message is checked against a registered template, and that rule should shape how you write the code.</p>
+            <ul class="tags"><li>Backend</li><li>Compliance</li><li>Messaging</li></ul>
+        </header>
+
+        <article class="prose">
+<p>
+    I recently built the SMS layer for an application that sends one-time passwords and account updates
+    to users in India. I expected it to take an afternoon: pick a provider, call its API, done. Most of
+    the work turned out to be compliance, and the compliance rules ended up shaping the code more than the
+    provider's API did.
+</p>
+<p>
+    This post is the overview I wish I'd had at the start. It's written from a developer's point of view,
+    not a lawyer's. The rules change from time to time and differ in detail between operators, so treat it
+    as orientation and check the current requirements with your operator and SMS provider.
+</p>
+
+<h2>The framework: DLT</h2>
+<p>
+    Business SMS in India is governed by TRAI's Telecom Commercial Communications Customer Preference
+    Regulations, 2018 (TCCCPR). Under them, telecom operators run registries on a distributed ledger
+    technology (DLT) platform. Before a business can send a message, several things must be registered
+    there, and every message sent is checked against those registrations before it reaches a phone.
+</p>
+<p>The key parties are:</p>
+<ul>
+    <li><strong>Principal Entity (PE):</strong> the business that sends the messages, which is you or your client.</li>
+    <li><strong>Telemarketer (TM):</strong> the SMS provider or aggregator that actually delivers messages on the PE's behalf.</li>
+    <li><strong>Operators:</strong> the telecom companies running the DLT platforms. Registering on one operator's platform is generally recognised across the others.</li>
+</ul>
+
+<h2>What you register</h2>
+<h3>1. The entity</h3>
+<p>
+    The business registers as a Principal Entity with its legal details and documents, and receives a PE
+    ID. Everything else hangs off this ID.
+</p>
+<h3>2. The header (sender ID)</h3>
+<p>
+    The header is the short name that appears as the sender on the user's phone. It is registered against
+    the entity and tied to a message category. Recent rules also add a suffix to headers that indicates
+    the category, so users can tell a service message from a promotion. Check the current format with your
+    provider.
+</p>
+<h3>3. Content templates</h3>
+<p>
+    This is the part that affects developers most. Every message you send must match a pre-approved
+    template exactly, apart from marked variable slots. A template looks something like this:
+</p>
+<pre><code>Your OTP to log in to the Example app is {#var#}. It is valid for 10 minutes. Do not share it with anyone.</code></pre>
+<p>
+    The variable syntax isn't the same on every operator platform. Some use a generic
+    <code>{#var#}</code>. Others offer typed tags, such as one that accepts only digits and one that
+    accepts letters and digits, with a maximum length. Typed tags are stricter than they look. On the
+    platform I used, a space or symbol counts as a separator, so a single variable can't contain one. That
+    meant amounts without commas, dates written as one token, and reference numbers without hyphens.
+</p>
+<h3>4. Consent, where required</h3>
+<p>
+    Messages fall into categories. Broadly these are promotional, transactional and service messages, and
+    service messages are further split into "implicit" (or inferred) and "explicit". Promotional and
+    explicit-consent service messages require recorded consent and respect the user's Do Not Disturb
+    preferences. Messages the user triggered themselves, such as an OTP for a login they started,
+    generally fall under the implicit or inferred service category. The exact lines between categories,
+    and which one fits a given message, are worth confirming with your provider. The category also decides
+    which header you can use.
+</p>
+<h3>5. The PE–TM chain</h3>
+<p>
+    A newer requirement is that the delivery path is declared too. The Principal Entity binds itself to
+    the specific telemarketer, or chain of telemarketers, allowed to carry its traffic. Messages arriving
+    through an undeclared path are rejected. If you switch or add an SMS provider, updating this chain is
+    part of the migration.
+</p>
+
+<h2>Why messages get rejected</h2>
+<p>
+    Each message is "scrubbed" against the registry on its way through. In my experience, rejections almost
+    always came down to one of these:
+</p>
+<ul>
+    <li>The fixed text didn't match the approved template exactly: a changed word, extra space, different punctuation, or a currency symbol where the template had plain text.</li>
+    <li>A variable value broke the slot's rules: too long, the wrong character type, or containing a separator.</li>
+    <li>The template ID, header and PE ID sent with the message didn't belong together.</li>
+    <li>The PE–TM chain didn't include the provider sending the message.</li>
+    <li>The message included a link or phone number that hadn't been whitelisted.</li>
+</ul>
+<p>
+    Templates themselves can also be rejected at approval time, for things like a missing brand name or
+    too many variables. Writing templates is part of the engineering work, not an afterthought.
+</p>
+
+<h2>Designing the code around it</h2>
+<p>These are the decisions I'd make again.</p>
+
+<h3>Treat templates as code</h3>
+<p>
+    Keep every template's exact approved text, its template ID and its variable list in one module. The
+    code that sends a message picks a template by name and supplies named values. It never builds message
+    text with string concatenation scattered across the codebase.
+</p>
+<pre><code>const TEMPLATES = {
+  LOGIN_OTP: {
+    id: process.env.SMS_TPL_LOGIN_OTP,   // DLT template ID from config
+    text: "Your OTP to log in to the Example app is {otp}. It is valid for 10 minutes. Do not share it with anyone.",
+    vars: { otp: { type: "digits", max: 8 } },
+  },
+};</code></pre>
+<p>
+    Template IDs belong in configuration, not in code. They differ between environments and change when a
+    template is re-approved.
+</p>
+
+<h3>Validate variables before sending</h3>
+<p>
+    Check each value against its slot's type and length, and normalise it (strip commas from amounts,
+    format dates as one token) <em>before</em> calling the provider. A rejected SMS is a silent failure
+    from the user's point of view. Catching it in your own code gives you a clear error and a test case.
+</p>
+
+<h3>Keep the copy in sync</h3>
+<p>
+    If the approved text lives in your code, a test can check the rendered message against it. When
+    someone edits a sentence in code, the test fails and reminds them that the template needs
+    re-approval first. Fixed values baked into the text, like "valid for 10 minutes", should be tied to the
+    matching configuration so the two can't drift apart.
+</p>
+
+<h3>Mock mode locally</h3>
+<p>
+    Developers and test environments shouldn't send real SMS. A provider interface with a mock
+    implementation that logs the rendered message keeps local development free, avoids messaging real
+    numbers, and still exercises the template and validation code. The real provider is switched on by
+    configuration in production only.
+</p>
+
+<h3>Handle delivery reports</h3>
+<p>
+    Accepting a message is not the same as delivering it. Most providers can call a webhook with a
+    delivery report (DLR) for each message. Store the provider's message ID when you send, update the status
+    when the report arrives, and treat the webhook like any other external input: authenticate it and
+    validate its payload. Delivery data is also how you notice a template or chain problem early, before
+    users start reporting missing OTPs.
+</p>
+
+<h2>Takeaways</h2>
+<ul>
+    <li>Start DLT registration early. Entity, header and template approvals take time and sit on the critical path.</li>
+    <li>Write templates with the variable rules in mind: few variables, no separators inside values, the brand name present.</li>
+    <li>Keep approved template text and IDs in one place, and test against them.</li>
+    <li>Validate variables before sending, mock locally, and use delivery reports to know what actually arrived.</li>
+</ul>
+<p>
+    None of this is difficult once you know it's there. The surprise is only that, in India, the
+    regulatory layer sits directly in your code path.
+</p>
+        </article>
+
+        <footer class="page-foot">
+            <a class="back" href="./">← More writing</a>
+            <a class="cta" href="mailto:tejashviwork@gmail.com" style="margin-top:0">Reply by email<svg class="ic" aria-hidden="true"><use href="#i-right-cs"/></svg></a>
+        </footer>
+    </main>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-right-cs" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+    </svg>
+    <script src="../script.js"></script>
+</body>
+</html>

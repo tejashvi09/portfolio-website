@@ -941,6 +941,20 @@ const themeMenu = (function () {
     items.forEach((el) => io.observe(el));
 })();
 
+// ---------- 100 Builds page: filter shipped builds by area ----------
+(function buildFilters() {
+    const buttons = $$(".b-filter");
+    if (!buttons.length) return;
+    const apply = (area) => {
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.area === area)));
+        $$(".b-grid .b-card").forEach((row) => {
+            row.hidden = !!area && !row.dataset.areas.split(" ").includes(area);
+            if (!row.hidden) row.classList.add("in");   // skip the fade-in for rows a filter brings back
+        });
+    };
+    buttons.forEach((b) => b.addEventListener("click", () => apply(b.dataset.area)));
+})();
+
 // ---------- Cursor spotlight + card glow that follows the pointer ----------
 (function pointerLight() {
     if (!matchMedia("(hover: hover)").matches) return;
@@ -960,6 +974,27 @@ const themeMenu = (function () {
         card.style.setProperty("--mx", e.clientX - r.left + "px");
         card.style.setProperty("--my", e.clientY - r.top + "px");
     }, { passive: true }));
+
+    // 3D tilt on project cards (the ones with animated covers) and the bento tiles at the top: the card
+    // leans toward the pointer and its art drifts the other way, so it reads as sitting deeper inside.
+    // Not on cards full of links or hover targets (heatmap, writing list, contact), where moving targets get in the way.
+    if (reduceMotion) return;
+    $$(".project, .bento .card").forEach((card) => {
+        const max = card.classList.contains("project") ? (card.offsetWidth > 700 ? 4 : 7) : 5;   // wide cards and tiles tilt less
+        card.addEventListener("pointermove", (e) => {
+            const r = card.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;   // -0.5 … 0.5
+            card.style.setProperty("--ry", (x * max * 2).toFixed(2) + "deg");
+            card.style.setProperty("--rx", (-y * max * 2).toFixed(2) + "deg");
+            card.style.setProperty("--px", (-x * 14).toFixed(1) + "px");
+            card.style.setProperty("--py", (-y * 10).toFixed(1) + "px");
+            card.classList.add("tilting");
+        }, { passive: true });
+        card.addEventListener("pointerleave", () => {
+            card.classList.remove("tilting");
+            ["--rx", "--ry", "--px", "--py"].forEach((p) => card.style.removeProperty(p));
+        });
+    });
 })();
 
 // ---------- Count-up numbers in the bento ----------

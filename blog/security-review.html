@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cosmos">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What I learned doing my first white-box security review · Tejashvi Tiwari</title>
+    <meta name="description" content="Lessons from reviewing a production full-stack codebase for security: scoping, following auth and permission paths, validation, secrets, dependencies, pairing code review with a dynamic scan, and writing findings people can act on.">
+    <meta name="theme-color" content="#06071a">
+    <link rel="canonical" href="https://tejashvitiwari.com/blog/security-review.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="alternate" type="application/rss+xml" title="Tejashvi Tiwari · Writing" href="https://tejashvitiwari.com/blog/feed.xml">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="What I learned doing my first white-box security review · Tejashvi Tiwari">
+    <meta property="og:description" content="Lessons from reviewing a production full-stack codebase for security: scoping, following auth and permission paths, validation, secrets, dependencies, pairing code review with a dynamic scan, and writing findings people can act on.">
+    <meta property="og:url" content="https://tejashvitiwari.com/blog/security-review.html">
+    <meta property="og:image" content="https://tejashvitiwari.com/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script>document.documentElement.classList.add("js"); try { var t = localStorage.getItem("theme-choice"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <canvas id="bg" aria-hidden="true"></canvas>
+    <canvas id="life" aria-hidden="true"></canvas>
+    <div class="spotlight" aria-hidden="true"></div>
+
+    <main class="page">
+        <div class="page-top">
+            <a class="back" href="./">← All writing</a>
+            <div class="theme-picker down">
+                <button class="theme-btn" aria-expanded="false" aria-haspopup="true">Theme · <b class="theme-name">Cosmos</b><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <div class="theme-menu" role="menu" aria-label="Colour theme" hidden>
+                    <button class="theme-opt" role="menuitemradio" data-set-theme="blossom"><span class="prev prev-blossom"></span>Blossom</button>
+                    <button class="theme-opt" role="menuitemradio" data-set-theme="midnight"><span class="prev prev-midnight"></span>Midnight</button>
+                    <button class="theme-opt" role="menuitemradio" data-set-theme="cosmos"><span class="prev prev-cosmos"></span>Cosmos</button>
+                </div>
+            </div>
+        </div>
+
+        <header class="cs-hero post-hero">
+            <p class="kicker"><time datetime="2026-12-27">Dec 2026</time> · 6 min read</p>
+            <h1><span class="name-grad">What I learned doing my first white-box security review</span></h1>
+            <p class="lede">Reading a production codebase looking for what could go wrong taught me more about how the system works than building features in it did. These are the methods and habits I'd keep.</p>
+            <ul class="tags"><li>Security</li><li>Code review</li><li>OWASP</li></ul>
+        </header>
+
+        <article class="prose">
+<p>
+    During my internship I worked on a multi-role web and mobile platform built with TypeScript, Fastify,
+    React and PostgreSQL. Alongside feature work, I carried out a white-box security review of the
+    codebase. White-box means I had the full source, the configuration and the deployment files, rather
+    than probing the system from outside. I then followed it with a dynamic scan using OWASP ZAP.
+</p>
+<p>
+    I won't describe anything specific to that system here. What follows is the process: what I'd do the
+    same way again, and what I'd tell someone doing their first review.
+</p>
+
+<h2>1. Scope before you search</h2>
+<p>
+    The first temptation is to open the repository and start reading files. That produces a pile of
+    observations with no sense of priority. What worked better was spending the first stretch writing a
+    short map of the system:
+</p>
+<ul>
+    <li>Which applications exist: the API, the web console, the mobile apps, background jobs.</li>
+    <li>Who the users are and what each role is allowed to do.</li>
+    <li>Where data enters the system: forms, file uploads, webhooks from outside services, mobile clients.</li>
+    <li>What is worth protecting: personal data, money movement, admin actions, credentials.</li>
+</ul>
+<p>
+    That map turns "review the code" into a list of concrete questions, such as "can a user in role A
+    reach an action meant for role B?". It also tells you where to spend your time. An internal report
+    page and a payment callback are not equally important.
+</p>
+
+<h2>2. Follow requests, not files</h2>
+<p>
+    The most useful technique I found was tracing a single request end to end. Pick an important
+    endpoint and follow it from the route definition through every middleware, the handler, the database
+    query and the response. At each step ask:
+</p>
+<ul>
+    <li>Is the caller authenticated here, and how is that checked?</li>
+    <li>Is the caller <em>authorised</em> for this specific record, not just for this kind of action?</li>
+    <li>Is the input validated before it is used, and against what?</li>
+    <li>Does the response return more data than the caller should see?</li>
+</ul>
+<p>
+    The difference between the second question and "is the user logged in" is where many real-world
+    issues live. Broken object-level authorisation, where a user can read or change another user's record
+    by changing an ID, is at the top of the OWASP API Security Top 10 for a reason. Role checks at the
+    route level are necessary, but they are not the same as checking ownership of the record being
+    touched.
+</p>
+
+<h2>3. Read the permission model as its own document</h2>
+<p>
+    In a system with many roles, I found it worth listing every role against every sensitive action in a
+    simple table, then checking the code against the table. Gaps tend to show up at the edges: an action
+    added late, an endpoint shared by two roles, or an internal tool that skipped the usual middleware.
+    The table is also useful after the review, because it gives the team a reference for what the
+    permissions are supposed to be.
+</p>
+
+<h2>4. Validation, secrets and dependencies</h2>
+<h3>Validation</h3>
+<p>
+    Schema validation at the edge, with a library like Zod, is one of the most effective controls a
+    TypeScript backend can have. The questions are whether it is applied <em>everywhere</em> input arrives,
+    including webhooks and file uploads, and whether it is strict, rejecting unknown fields rather than
+    passing them through. Parameterised queries make SQL injection unlikely, but I still checked anywhere
+    a query was built dynamically.
+</p>
+<h3>Secrets</h3>
+<p>
+    I looked at how keys and passwords move from development to production. Are they read from the
+    environment, or committed anywhere? Are example config files free of real values? Do logs or error
+    responses ever print them? Can a key be rotated without a code change? This is less about clever
+    attacks and more about everyday hygiene, which is exactly why it gets neglected.
+</p>
+<h3>Dependencies</h3>
+<p>
+    Running the package manager's audit is the easy part. The useful part is triage: deciding which
+    advisories affect code paths that actually run in production, and which are in development-only
+    tooling. A raw list of every warning is rarely actionable.
+</p>
+
+<h2>5. Pair static review with a dynamic scan</h2>
+<p>
+    Reading code tells you what the system is meant to do. Running it tells you what it actually does.
+    After the code review I ran OWASP ZAP against a local copy of the application. Its passive and active
+    scans are good at the categories that are tedious to check by hand: missing security headers, cookie
+    flags, verbose error pages, and reflected input.
+</p>
+<p>
+    The two approaches cover each other's blind spots. The scanner knows nothing about business rules, so
+    it won't notice that one role can approve its own request. The code review can miss how the deployed
+    stack actually behaves, such as headers added or removed by a reverse proxy. Every scanner finding
+    still needs manual confirmation. A good share of raw scanner output turns out to be noise, or to
+    describe one root cause many times over.
+</p>
+
+<h2>6. Write findings people can act on</h2>
+<p>
+    A finding is only useful if someone can fix it without asking you what you meant. I settled on the
+    same structure for each one:
+</p>
+<ul>
+    <li><strong>What:</strong> a one-line description of the weakness.</li>
+    <li><strong>Where:</strong> the file, endpoint or configuration involved.</li>
+    <li><strong>Impact:</strong> what an attacker could realistically do, stated plainly and not inflated.</li>
+    <li><strong>Severity:</strong> rated consistently, so "high" means the same thing every time.</li>
+    <li><strong>Fix:</strong> a concrete recommendation, ideally pointing to an existing pattern in the codebase.</li>
+    <li><strong>How to verify:</strong> the steps that show it is fixed.</li>
+</ul>
+<p>
+    Tone matters as much as format. The code was written by colleagues under real deadlines. Describing
+    issues neutrally, as properties of the system rather than mistakes by people, made the findings easier
+    to accept and faster to fix.
+</p>
+
+<h2>7. Track fixes, not just findings</h2>
+<p>
+    A report that nobody follows up on changes nothing. Each finding went into a tracker with an ID, an
+    owner and a status, and I re-tested items as they were fixed. That loop is what turns a review into
+    actual risk reduction. It also showed me which kinds of issues came back, which is a signal to add a
+    check to code review or CI rather than relying on the next audit.
+</p>
+
+<h2>What I'd tell someone doing their first one</h2>
+<ul>
+    <li>Spend the first hours understanding the system, not hunting for bugs.</li>
+    <li>Trace real requests end to end. Authorisation on specific records is where to look hardest.</li>
+    <li>Use a scanner, but treat its output as leads to confirm, not findings to forward.</li>
+    <li>Write every finding so a busy engineer can fix and verify it alone.</li>
+    <li>Be precise about impact. Credibility is what gets issues fixed.</li>
+</ul>
+<p>
+    The biggest benefit surprised me. Reading code with the question "how could this go wrong?" made me
+    a more careful engineer in my own feature work. I now think about authorisation and validation while
+    writing an endpoint, not after.
+</p>
+        </article>
+
+        <footer class="page-foot">
+            <a class="back" href="./">← More writing</a>
+            <a class="cta" href="mailto:tejashviwork@gmail.com" style="margin-top:0">Reply by email<svg class="ic" aria-hidden="true"><use href="#i-right-cs"/></svg></a>
+        </footer>
+    </main>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-right-cs" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+    </svg>
+    <script src="../script.js"></script>
+</body>
+</html>
