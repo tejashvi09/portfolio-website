@@ -338,44 +338,47 @@ x = 3
                 <!-- builds:teaser:start -->
                 <div class="card project wide builds-teaser reveal">
                     <div class="cover">
-                        <svg viewBox="0 0 600 250" class="hd" aria-hidden="true">
-                            <!-- Build #001 Header Doctor: a scan runs down the response headers, two problems are found and fixed, the grade climbs from D to A+ -->
-                            <rect class="hd-box" x="20" y="20" width="370" height="210" rx="12"/>
-                            <line class="hd-sep" x1="20" y1="50" x2="390" y2="50"/>
-                            <circle class="hd-dot" cx="40" cy="35" r="4"/><circle class="hd-dot" cx="54" cy="35" r="4"/><circle class="hd-dot" cx="68" cy="35" r="4"/>
-                            <text class="hd-status" x="86" y="39">HTTP/2 200 · response headers</text>
-                            <rect class="hd-scan" x="21" y="61" width="368" height="24" rx="4"/>
-                            <g class="hd-rows">
-                                <text x="40" y="78">strict-transport-security</text>
-                                <text x="40" y="104">content-security-policy</text>
-                                <text x="40" y="130">x-frame-options</text>
-                                <text x="40" y="156">x-content-type-options</text>
-                                <text x="40" y="182">referrer-policy</text>
-                                <text x="40" y="208">set-cookie · HttpOnly</text>
-                            </g>
-                            <g class="hd-mark ok" style="--i:0"><circle cx="362" cy="73" r="9"/><path d="M357.5 73 l3 3 l6 -6"/></g>
-                            <g class="hd-mark bad" style="--i:1"><circle cx="362" cy="99" r="9"/><path d="M358.5 95.5 l7 7 M365.5 95.5 l-7 7"/></g>
-                            <g class="hd-mark fix" style="--i:1"><circle cx="362" cy="99" r="9"/><path d="M357.5 99 l3 3 l6 -6"/></g>
-                            <g class="hd-mark ok" style="--i:2"><circle cx="362" cy="125" r="9"/><path d="M357.5 125 l3 3 l6 -6"/></g>
-                            <g class="hd-mark ok" style="--i:3"><circle cx="362" cy="151" r="9"/><path d="M357.5 151 l3 3 l6 -6"/></g>
-                            <g class="hd-mark bad" style="--i:4"><circle cx="362" cy="177" r="9"/><path d="M358.5 173.5 l7 7 M365.5 173.5 l-7 7"/></g>
-                            <g class="hd-mark fix" style="--i:4"><circle cx="362" cy="177" r="9"/><path d="M357.5 177 l3 3 l6 -6"/></g>
-                            <g class="hd-mark ok" style="--i:5"><circle cx="362" cy="203" r="9"/><path d="M357.5 203 l3 3 l6 -6"/></g>
+                        <svg viewBox="0 0 600 250" class="jx" aria-hidden="true">
+                            <!-- Build #002 JWT X-ray: a beam sweeps the token, the three parts decode into panels, then each gets a finding -->
+                            <rect class="jx-token" x="20" y="14" width="560" height="36" rx="9"/>
+                            <text class="jx-t jx-h" x="38" y="37">eyJhbGciOiJIUzI1NiJ9</text>
+                            <text class="jx-dot" x="200" y="37">.</text>
+                            <text class="jx-t jx-p" x="212" y="37">eyJzdWIiOiIxMDQxIn0</text>
+                            <text class="jx-dot" x="366" y="37">.</text>
+                            <text class="jx-t jx-s" x="378" y="37">SflKxwRJSMeKKF2QT4fw</text>
+                            <rect class="jx-beam" x="20" y="10" width="26" height="44" rx="6"/>
                         
-                            <g transform="translate(495 118)">
-                                <circle class="hd-track" r="62"/>
-                                <circle class="hd-arc" r="62" transform="rotate(-90)" pathLength="100"/>
-                                <text class="hd-letter hd-d" y="16">D</text>
-                                <text class="hd-letter hd-a" y="16">A+</text>
-                                <text class="hd-cap" y="96">security grade</text>
+                            <g class="jx-panel" style="--i:0">
+                                <rect class="jx-box jx-box-h" x="20" y="72" width="176" height="160" rx="10"/>
+                                <text class="jx-title" x="36" y="96">HEADER</text>
+                                <text class="jx-line" x="36" y="124">"alg": "HS256"</text>
+                                <text class="jx-line" x="36" y="146">"typ": "JWT"</text>
                             </g>
+                            <g class="jx-panel" style="--i:1">
+                                <rect class="jx-box jx-box-p" x="212" y="72" width="176" height="160" rx="10"/>
+                                <text class="jx-title" x="228" y="96">PAYLOAD</text>
+                                <text class="jx-line" x="228" y="124">"sub": "1041"</text>
+                                <text class="jx-line" x="228" y="146">"role": "admin"</text>
+                                <text class="jx-line" x="228" y="168">"exp": 1735…</text>
+                            </g>
+                            <g class="jx-panel" style="--i:2">
+                                <rect class="jx-box jx-box-s" x="404" y="72" width="176" height="160" rx="10"/>
+                                <text class="jx-title" x="420" y="96">SIGNATURE</text>
+                                <text class="jx-line" x="420" y="124">HMAC-SHA256(</text>
+                                <text class="jx-line" x="420" y="146">  header.payload,</text>
+                                <text class="jx-line" x="420" y="168">  secret )</text>
+                            </g>
+                        
+                            <g class="jx-chip warn" style="--i:0"><rect x="36" y="190" width="120" height="24" rx="12"/><text x="96" y="206">weak secret?</text></g>
+                            <g class="jx-chip bad" style="--i:1"><rect x="228" y="190" width="94" height="24" rx="12"/><text x="275" y="206">expired</text></g>
+                            <g class="jx-chip bad" style="--i:2"><rect x="420" y="190" width="146" height="24" rx="12"/><text x="493" y="206">cracked: secret123</text></g>
                         </svg>
                     </div>
                     <div class="project-body">
-                        <p class="kicker">Series · one project every weekday · 0 of 100 shipped</p>
-                        <h4><a href="builds/">Up next: #001 Header Doctor</a></h4>
-                        <p>Grades a site&#x27;s HTTP security headers, explains each problem in plain English, and writes the exact fix for nginx, Express or Netlify. Includes a CLI that can fail a CI pipeline below a minimum grade.</p>
-                        <div class="b-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                        <p class="kicker">Series · one project every weekday · 1 of 100 shipped</p>
+                        <h4><a href="builds/">Up next: #002 JWT X-ray</a></h4>
+                        <p>Decodes and verifies JSON Web Tokens, detects <code>alg: none</code>, algorithm confusion and expiry problems, and tests HS256 secrets against a wordlist of weak ones.</p>
+                        <div class="b-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                         <a class="cta" href="builds/">Follow the builds<svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></a>
                     </div>
                 </div>
