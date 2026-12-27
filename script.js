@@ -941,6 +941,36 @@ const themeMenu = (function () {
     items.forEach((el) => io.observe(el));
 })();
 
+// ---------- 100 Builds page: mark today on the calendar, count down to the next reveal ----------
+(function buildsCalendar() {
+    const cells = $$(".b-cal-grid .d");
+    const count = $(".b-countdown[data-reveal]");
+    if (!cells.length && !count) return;
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const today = iso(new Date());
+    cells.forEach((c) => {
+        if (c.dataset.d === today) c.classList.add("today");
+        else if (c.dataset.d < today && !c.classList.contains("on")) c.classList.add("past");
+    });
+    if (!count) return;
+    const [y, m, d] = count.dataset.reveal.split("-").map(Number);
+    const at = new Date(y, m - 1, d);   // midnight, the viewer's time
+    const tick = () => {
+        const ms = at - Date.now();
+        if (ms <= 0) { count.textContent = "Unlocking today"; return; }
+        const h = Math.floor(ms / 3.6e6), min = Math.floor((ms % 3.6e6) / 6e4);
+        count.textContent = "Unlocks in " + (h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h` : h ? `${h}h ${min}m` : `${min}m`);
+        setTimeout(tick, 30000);
+    };
+    tick();
+})();
+
+// ---------- 100 Builds page: hide a test badge that can't load (new repo, workflow not run yet) ----------
+$$(".b-ci img").forEach((img) => {
+    const hide = () => { img.parentElement.hidden = true; };
+    if (img.complete && !img.naturalWidth) hide(); else img.addEventListener("error", hide);
+});
+
 // ---------- 100 Builds page: filter shipped builds by area ----------
 (function buildFilters() {
     const buttons = $$(".b-filter");
