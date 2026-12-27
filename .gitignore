@@ -5,3 +5,6 @@ _*.html
 
 # Unpublished blog drafts (review before publishing)
 _drafts/
+
+# Python bytecode from _tools scripts
+__pycache__/

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cosmos">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Writing · Tejashvi Tiwari</title>
+    <meta name="description" content="Notes on security, backend engineering and the things I build: what worked, what didn&#x27;t and what I learned.">
+    <meta name="theme-color" content="#06071a">
+    <link rel="canonical" href="https://tejashvitiwari.com/blog/">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="alternate" type="application/rss+xml" title="Tejashvi Tiwari · Writing" href="https://tejashvitiwari.com/blog/feed.xml">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Writing · Tejashvi Tiwari">
+    <meta property="og:description" content="Notes on security, backend engineering and the things I build: what worked, what didn&#x27;t and what I learned.">
+    <meta property="og:url" content="https://tejashvitiwari.com/blog/">
+    <meta property="og:image" content="https://tejashvitiwari.com/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script>document.documentElement.classList.add("js"); try { var t = localStorage.getItem("theme-choice"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <canvas id="bg" aria-hidden="true"></canvas>
+    <canvas id="life" aria-hidden="true"></canvas>
+    <div class="spotlight" aria-hidden="true"></div>
+
+    <main class="page">
+        <div class="page-top">
+            <a class="back" href="../">← Tejashvi Tiwari</a>
+            <div class="theme-picker down">
+                <button class="theme-btn" aria-expanded="false" aria-haspopup="true">Theme · <b class="theme-name">Cosmos</b><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <div class="theme-menu" role="menu" aria-label="Colour theme" hidden>
+                    <button class="theme-opt" role="menuitemradio" data-set-theme="blossom"><span class="prev prev-blossom"></span>Blossom</button>
+                    <button class="theme-opt" role="menuitemradio" data-set-theme="midnight"><span class="prev prev-midnight"></span>Midnight</button>
+                    <button class="theme-opt" role="menuitemradio" data-set-theme="cosmos"><span class="prev prev-cosmos"></span>Cosmos</button>
+                </div>
+            </div>
+        </div>
+
+        <header class="cs-hero">
+            <p class="kicker">Writing</p>
+            <h1><span class="name-grad">Notes from building things</span></h1>
+            <p class="lede">Security, backend engineering and lessons from real projects. Subscribe with <a class="inline-link" href="feed.xml">RSS</a>.</p>
+        </header>
+
+        <div class="post-list">
+            <article class="card post-card reveal">
+                <p class="kicker"><time datetime="2026-12-27">Dec 2026</time> · 7 min read</p>
+                <h2><a href="security-review.html">What I learned doing my first white-box security review</a></h2>
+                <p>Building a feature and reviewing it for security use different parts of your brain. Here's how I approached my first white-box review, explained with everyday examples, and the habits I'd keep.</p>
+                <ul class="tags"><li>Security</li><li>Code review</li><li>OWASP</li></ul>
+            </article>
+            <article class="card post-card reveal">
+                <p class="kicker"><time datetime="2026-12-27">Dec 2026</time> · 7 min read</p>
+                <h2><a href="sms-compliance-india.html">How transactional SMS compliance works in India, from a developer's view</a></h2>
+                <p>Every OTP you receive in India has already passed a strict check against a pre-approved template. Here's how that system works, explained with everyday examples, and how it should shape your code.</p>
+                <ul class="tags"><li>Backend</li><li>Compliance</li><li>Messaging</li></ul>
+            </article>
+            <article class="card post-card reveal">
+                <p class="kicker"><time datetime="2026-12-27">Dec 2026</time> · 8 min read</p>
+                <h2><a href="calculator-parser.html">Writing a math expression parser in pure Python</a></h2>
+                <p>How I taught my command-line calculator BODMAS: turning a line of text into a small tree, and why keeping that tree is what makes solving, plotting and step-by-step working possible.</p>
+                <ul class="tags"><li>Python</li><li>Parsing</li><li>Algorithms</li></ul>
+            </article>
+        </div>
+
+        <footer class="page-foot">
+            <a class="back" href="../">← Back to the portfolio</a>
+            <a class="cta" href="feed.xml" style="margin-top:0">Subscribe with RSS<svg class="ic" aria-hidden="true"><use href="#i-right-cs"/></svg></a>
+        </footer>
+    </main>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-right-cs" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+    </svg>
+    <script src="../script.js"></script>
+</body>
+</html>

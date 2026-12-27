@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Tejashvi Tiwari · Writing</title>
+    <link>https://tejashvitiwari.com/blog/</link>
+    <description>Security, backend engineering and lessons from real projects.</description>
+    <language>en</language>
+    <item>
+      <title>What I learned doing my first white-box security review</title>
+      <link>https://tejashvitiwari.com/blog/security-review.html</link>
+      <guid>https://tejashvitiwari.com/blog/security-review.html</guid>
+      <pubDate>Sun, 27 Dec 2026 09:00:00 +0000</pubDate>
+      <description>Building a feature and reviewing it for security use different parts of your brain. Here&#x27;s how I approached my first white-box review, explained with everyday examples, and the habits I&#x27;d keep.</description>
+    </item>
+    <item>
+      <title>How transactional SMS compliance works in India, from a developer&#x27;s view</title>
+      <link>https://tejashvitiwari.com/blog/sms-compliance-india.html</link>
+      <guid>https://tejashvitiwari.com/blog/sms-compliance-india.html</guid>
+      <pubDate>Sun, 27 Dec 2026 09:00:00 +0000</pubDate>
+      <description>Every OTP you receive in India has already passed a strict check against a pre-approved template. Here&#x27;s how that system works, explained with everyday examples, and how it should shape your code.</description>
+    </item>
+    <item>
+      <title>Writing a math expression parser in pure Python</title>
+      <link>https://tejashvitiwari.com/blog/calculator-parser.html</link>
+      <guid>https://tejashvitiwari.com/blog/calculator-parser.html</guid>
+      <pubDate>Sun, 27 Dec 2026 09:00:00 +0000</pubDate>
+      <description>How I taught my command-line calculator BODMAS: turning a line of text into a small tree, and why keeping that tree is what makes solving, plotting and step-by-step working possible.</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cosmos">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How transactional SMS compliance works in India, from a developer&#x27;s view · Tejashvi Tiwari</title>
+    <meta name="description" content="Every OTP you receive in India has already passed a strict check against a pre-approved template. Here&#x27;s how that system works, explained with everyday examples, and how it should shape your code.">
+    <meta name="theme-color" content="#06071a">
+    <link rel="canonical" href="https://tejashvitiwari.com/blog/sms-compliance-india.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="alternate" type="application/rss+xml" title="Tejashvi Tiwari · Writing" href="https://tejashvitiwari.com/blog/feed.xml">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="How transactional SMS compliance works in India, from a developer&#x27;s view · Tejashvi Tiwari">
+    <meta property="og:description" content="Every OTP you receive in India has already passed a strict check against a pre-approved template. Here&#x27;s how that system works, explained with everyday examples, and how it should shape your code.">
+    <meta property="og:url" content="https://tejashvitiwari.com/blog/sms-compliance-india.html">
+    <meta property="og:image" content="https://tejashvitiwari.com/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script>document.documentElement.classList.add("js"); try { var t = localStorage.getItem("theme-choice"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <canvas id="bg" aria-hidden="true"></canvas>
+    <canvas id="life" aria-hidden="true"></canvas>
+    <div class="spotlight" aria-hidden="true"></div>
+
+    <main class="page">
+        <div class="page-top">
+            <a class="back" href="./">← All writing</a>
+            <div class="theme-picker down">
+                <button class="theme-btn" aria-expanded="false" aria-haspopup="true">Theme · <b class="theme-name">Cosmos</b><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <div class="theme-menu" role="menu" aria-label="Colour theme" hidden>
+                    <button class="theme-opt" role="menuitemradio" data-set-theme="blossom"><span class="prev prev-blossom"></span>Blossom</button>
+                    <button class="theme-opt" role="menuitemradio" data-set-theme="midnight"><span class="prev prev-midnight"></span>Midnight</button>
+                    <button class="theme-opt" role="menuitemradio" data-set-theme="cosmos"><span class="prev prev-cosmos"></span>Cosmos</button>
+                </div>
+            </div>
+        </div>
+
+        <header class="cs-hero post-hero">
+            <p class="kicker"><time datetime="2026-12-27">Dec 2026</time> · 7 min read</p>
+            <h1><span class="name-grad">How transactional SMS compliance works in India, from a developer's view</span></h1>
+            <p class="lede">Every OTP you receive in India has already passed a strict check against a pre-approved template. Here's how that system works, explained with everyday examples, and how it should shape your code.</p>
+            <ul class="tags"><li>Backend</li><li>Compliance</li><li>Messaging</li></ul>
+        </header>
+
+        <article class="prose">
+<p>
+    Every time you log in to an app and an OTP lands on your phone a few seconds later, a surprising
+    amount of paperwork has already happened behind it. I found that out when I built the SMS layer for
+    an application that sends one-time passwords and account updates to users in India.
+</p>
+<p>
+    I expected it to take an afternoon: pick a provider, call its API, done. Most of the work turned out
+    to be compliance, and those rules ended up shaping the code more than the provider's API did. This is
+    the overview I wish I'd had on day one, written from a developer's point of view, not a lawyer's. The
+    rules change from time to time and differ in detail between operators, so treat this as a map, and
+    confirm the current requirements with your operator and SMS provider.
+</p>
+
+<h2>The big idea: every message is checked against a guest list</h2>
+<p>
+    Think of a wedding where security at the gate has a printed guest list. If your name isn't on it,
+    exactly as written, you don't get in, no matter how nicely you ask. Business SMS in India works the
+    same way.
+</p>
+<p>
+    The rules come from TRAI's Telecom Commercial Communications Customer Preference Regulations, 2018
+    (TCCCPR). Under them, telecom operators keep registries on a <strong>distributed ledger technology
+    (DLT)</strong> platform. Before a business sends anything, several things must be registered there,
+    and every single message is checked against those registrations before it reaches a phone. The point
+    is to stop spam and fraud: only known businesses, sending pre-approved kinds of messages, through
+    declared routes.
+</p>
+<p>Three parties are involved:</p>
+<ul>
+    <li><strong>Principal Entity (PE):</strong> the business sending the messages. That's you, or your client.</li>
+    <li><strong>Telemarketer (TM):</strong> the SMS provider or aggregator that actually delivers them on the business's behalf.</li>
+    <li><strong>Operators:</strong> the telecom companies running the DLT platforms. Registering on one operator's platform is generally recognised by the others.</li>
+</ul>
+
+<h2>What gets registered</h2>
+<h3>1. The business itself</h3>
+<p>
+    The business registers as a Principal Entity with its legal details and documents, and gets a PE ID.
+    Everything else hangs off this ID, the way everything at a bank hangs off your account number.
+</p>
+<h3>2. The sender name (header)</h3>
+<p>
+    The header is the short name you see as the sender, instead of a phone number. It's registered to the
+    business and tied to a category of message. Recent rules also add a suffix to headers that shows the
+    category, so you can tell a service message from a promotion at a glance. Check the current format
+    with your provider.
+</p>
+<h3>3. Message templates</h3>
+<p>
+    This is the part that affects developers most. Every message must match a pre-approved
+    <strong>template</strong> exactly, except for marked blanks. It's like a printed form where only the
+    boxes can be filled in. You can't cross out a line or add a sentence in the margin. A template looks
+    something like this:
+</p>
+<pre><code>Your OTP to log in to the Example app is {#var#}. It is valid for 10 minutes. Do not share it with anyone.</code></pre>
+<p>
+    The blank syntax isn't the same on every operator platform. Some use a generic <code>{#var#}</code>.
+    Others offer typed blanks, such as one that accepts only digits and one that accepts letters and
+    digits, each with a maximum length.
+</p>
+<p>
+    Typed blanks are stricter than they look. On the platform I used, a space or symbol counts as a
+    separator, so a single blank can't contain one. Picture a form where each box takes exactly one word.
+    In practice that meant writing an amount as <code>15000</code> instead of <code>15,000</code>, a date
+    as a single token, and a reference number without hyphens.
+</p>
+<h3>4. Consent, where it's needed</h3>
+<p>
+    Messages fall into categories, broadly promotional, transactional and service. Service messages are
+    split again into "implicit" (or inferred) and "explicit". Here's an everyday way to think about it:
+</p>
+<ul>
+    <li>An OTP for a login <em>you just started</em> is expected. You asked for it, so it generally falls under implicit or inferred service messages.</li>
+    <li>A "50% off this weekend" message is something nobody asked for in that moment. Promotional and explicit-consent service messages need recorded consent and must respect the user's Do Not Disturb settings.</li>
+</ul>
+<p>
+    The exact lines between categories, and which one fits a given message, are worth confirming with
+    your provider. The category also decides which sender name you're allowed to use.
+</p>
+<h3>5. The delivery chain (PE–TM chain)</h3>
+<p>
+    A newer rule is that the delivery route must be declared too. Imagine authorising one specific courier
+    company to deliver parcels in your name. If a parcel shows up with a different courier, it's refused
+    at the door. In the same way, the business binds itself to the exact telemarketer, or chain of
+    telemarketers, allowed to carry its messages. Anything arriving by an undeclared route is rejected.
+    If you switch or add an SMS provider, updating this chain is part of the move.
+</p>
+
+<h2>Why messages get rejected</h2>
+<p>
+    Every message is "scrubbed", meaning checked against the registry, on its way through. Think of
+    airport security: one wrong item and the bag doesn't fly. In my experience, rejections almost always
+    came down to one of these:
+</p>
+<ul>
+    <li><strong>The fixed text didn't match exactly:</strong> one changed word, an extra space, different punctuation, or a ₹ symbol where the approved template had plain text.</li>
+    <li><strong>A filled-in value broke its box's rules:</strong> too long, the wrong type of character, or containing a separator.</li>
+    <li><strong>The IDs didn't belong together:</strong> the template ID, sender name and PE ID sent with the message weren't registered as a set.</li>
+    <li><strong>The route wasn't declared:</strong> the PE–TM chain didn't include the provider sending the message.</li>
+    <li><strong>An unapproved link or phone number</strong> appeared in the message.</li>
+</ul>
+<p>
+    Templates can also be rejected when you submit them, for things like a missing brand name or too many
+    blanks. So writing templates is real engineering work, not an afterthought you hand to someone else at
+    the end.
+</p>
+
+<h2>How I'd shape the code around it</h2>
+<p>These are the decisions I'd make again.</p>
+
+<h3>Treat templates like code</h3>
+<p>
+    Keep every template's exact approved text, its template ID and its list of blanks in one module.
+    The code that sends a message picks a template by name and fills in named values. It never glues
+    message text together from strings scattered around the codebase. If templates are pre-printed forms,
+    this module is the one drawer where all the forms are kept.
+</p>
+<pre><code>const TEMPLATES = {
+  LOGIN_OTP: {
+    id: process.env.SMS_TPL_LOGIN_OTP,   // DLT template ID from config
+    text: "Your OTP to log in to the Example app is {otp}. It is valid for 10 minutes. Do not share it with anyone.",
+    vars: { otp: { type: "digits", max: 8 } },
+  },
+};</code></pre>
+<p>
+    Template IDs belong in configuration, not in code. They differ between environments and change
+    whenever a template is re-approved.
+</p>
+
+<h3>Check the values before you send</h3>
+<p>
+    Check each value against its blank's type and length, and tidy it up (remove commas from amounts,
+    write dates as one token) <em>before</em> calling the provider. From the user's side, a rejected SMS is
+    silent: they just never get their OTP and assume your app is broken. Catching the problem in your own
+    code gives you a clear error message and something you can write a test for.
+</p>
+
+<h3>Keep the text in sync</h3>
+<p>
+    If the approved text lives in your code, a test can compare every rendered message against it. When
+    someone edits a sentence in code, the test fails and reminds them that the template needs approval
+    first. Fixed values written into the text, like "valid for 10 minutes", should be tied to the matching
+    setting. Otherwise one day the OTP expires in 5 minutes while the message still promises 10.
+</p>
+
+<h3>Use a mock locally</h3>
+<p>
+    Developers and test environments shouldn't send real SMS. A provider interface with a mock version
+    that just logs the finished message keeps local development free, avoids texting real people by
+    accident, and still runs all the template and validation code. The real provider is switched on by
+    configuration, in production only.
+</p>
+
+<h3>Listen for delivery reports</h3>
+<p>
+    "The provider accepted my message" is not the same as "the user received it", just as handing a parcel
+    to a courier isn't the same as it arriving. Most providers can call a webhook with a
+    <strong>delivery report (DLR)</strong> for each message. Save the provider's message ID when you send,
+    update the status when the report arrives, and treat that webhook like any other outside input:
+    authenticate it and validate what it sends. Delivery data is also how you spot a template or chain
+    problem early, before users start saying "I never got the OTP".
+</p>
+
+<h2>Takeaways</h2>
+<ul>
+    <li>Start DLT registration early. Business, sender name and template approvals take time and can hold up your launch.</li>
+    <li>Write templates with the blank rules in mind: few blanks, no separators inside values, and the brand name included.</li>
+    <li>Keep approved template text and IDs in one place, and test against them.</li>
+    <li>Check values before sending, use a mock locally, and use delivery reports to know what actually arrived.</li>
+</ul>
+<p>
+    None of this is hard once you know it's there. The only surprise is that in India, the regulator's
+    rules sit right in the middle of your code path, between your <code>send()</code> call and the
+    user's phone.
+</p>
+        </article>
+
+        <footer class="page-foot">
+            <a class="back" href="./">← More writing</a>
+            <a class="cta" href="mailto:tejashviwork@gmail.com" style="margin-top:0">Reply by email<svg class="ic" aria-hidden="true"><use href="#i-right-cs"/></svg></a>
+        </footer>
+    </main>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-right-cs" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+    </svg>
+    <script src="../script.js"></script>
+</body>
+</html>
