@@ -1,0 +1,22 @@
+<svg viewBox="0 0 600 250" class="cp" aria-hidden="true">
+    <!-- Expression parser: "2 + 3 * 4" splits into tokens, grows into a tree that respects BODMAS, and evaluates to 14 (not 20). -->
+    <g class="cp-tokens">
+        <g class="cp-tok" style="--i:0"><rect x="30" y="28" width="34" height="34" rx="8"/><text x="47" y="51">2</text></g>
+        <g class="cp-tok" style="--i:1"><rect x="72" y="28" width="34" height="34" rx="8"/><text x="89" y="51">+</text></g>
+        <g class="cp-tok" style="--i:2"><rect x="114" y="28" width="34" height="34" rx="8"/><text x="131" y="51">3</text></g>
+        <g class="cp-tok" style="--i:3"><rect x="156" y="28" width="34" height="34" rx="8"/><text x="173" y="51">*</text></g>
+        <g class="cp-tok" style="--i:4"><rect x="198" y="28" width="34" height="34" rx="8"/><text x="215" y="51">4</text></g>
+    </g>
+    <text class="cp-cap" x="131" y="86">tokens</text>
+    <path class="cp-arrow" d="M250 45 C 300 45, 300 70, 330 70"/>
+    <line class="cp-edge" style="--i:0" x1="400" y1="70" x2="345" y2="140" pathLength="100"/>
+    <line class="cp-edge" style="--i:1" x1="400" y1="70" x2="460" y2="140" pathLength="100"/>
+    <line class="cp-edge" style="--i:2" x1="460" y1="140" x2="420" y2="208" pathLength="100"/>
+    <line class="cp-edge" style="--i:3" x1="460" y1="140" x2="500" y2="208" pathLength="100"/>
+    <g class="cp-node op" style="--i:0"><circle cx="400" cy="70" r="19"/><text x="400" y="76">+</text></g>
+    <g class="cp-node" style="--i:1"><circle cx="345" cy="140" r="19"/><text x="345" y="146">2</text></g>
+    <g class="cp-node op" style="--i:1"><circle cx="460" cy="140" r="19"/><text x="460" y="146">*</text></g>
+    <g class="cp-node" style="--i:2"><circle cx="420" cy="208" r="19"/><text x="420" y="214">3</text></g>
+    <g class="cp-node" style="--i:3"><circle cx="500" cy="208" r="19"/><text x="500" y="214">4</text></g>
+    <g class="cp-result"><text class="cp-eq" x="60" y="170">= 14</text><text class="cp-not" x="62" y="208">not 20</text><line class="cp-strike" x1="60" y1="202" x2="146" y2="202"/></g>
+</svg>

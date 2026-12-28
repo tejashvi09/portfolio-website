@@ -1083,6 +1083,70 @@ const themeMenu = (function () {
     items.forEach((el) => io.observe(el));
 })();
 
+// ---------- Writing: reading progress, the current section in "On this page", copy buttons on code ----------
+(function reading() {
+    const article = $(".prose");
+    if (!article) return;
+    const bar = $(".read-progress i");
+    const links = $$(".post-toc li a");
+    const heads = links.map((a) => document.getElementById(a.getAttribute("href").slice(1))).filter(Boolean);
+    let ticking = false;
+    const update = () => {
+        ticking = false;
+        const r = article.getBoundingClientRect(), total = r.height - innerHeight * .6;
+        if (bar) bar.style.width = Math.max(0, Math.min(100, (-r.top / Math.max(1, total)) * 100)) + "%";
+        let cur = -1;
+        heads.forEach((h, i) => { if (h.getBoundingClientRect().top < innerHeight * .35) cur = i; });
+        links.forEach((a, i) => a.classList.toggle("on", i === cur));
+    };
+    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener("resize", update);
+    update();
+    $$(".prose pre").forEach((pre) => {
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "copy-btn"; btn.textContent = "Copy";
+        btn.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText((pre.querySelector("code") || pre).innerText);
+                btn.textContent = "Copied"; btn.classList.add("done");
+            } catch { btn.textContent = "Press Ctrl+C"; }
+            setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("done"); }, 1800);
+        });
+        pre.appendChild(btn);
+    });
+    // "Check yourself" quiz: one try per question, the why appears after every answer
+    const quiz = $(".post-quiz");
+    if (!quiz) return;
+    const in_ = (root, sel) => [...root.querySelectorAll(sel)];   // the page-wide $ / $$ helpers take no root
+    const qs = in_(quiz, ".quiz-q"), score = quiz.querySelector(".quiz-score"), retry = quiz.querySelector(".quiz-retry");
+    let got = 0, done = 0;
+    qs.forEach((q) => q.addEventListener("click", (ev) => {
+        const pick = ev.target.closest(".quiz-opt");
+        if (!pick || q.classList.contains("answered")) return;
+        q.classList.add("answered");
+        const ok = pick.hasAttribute("data-ok");
+        in_(q, ".quiz-opt").forEach((b) => { b.disabled = true; if (b.hasAttribute("data-ok")) b.classList.add("right"); });
+        if (!ok) pick.classList.add("wrong");
+        const why = q.querySelector(".quiz-why");
+        why.dataset.verdict = ok ? "Right." : "Not quite.";
+        why.hidden = false;
+        got += ok; done++;
+        if (done === qs.length) {
+            score.textContent = `${got} / ${qs.length}. ` + (got === qs.length ? "Every one. That stuck." : got ? "Nearly there. The why under each answer fills the gap." : "Worth another read, then try again.");
+            retry.hidden = false;
+        }
+    }));
+    retry.addEventListener("click", () => {
+        got = done = 0; score.textContent = ""; retry.hidden = true;
+        qs.forEach((q) => {
+            q.classList.remove("answered");
+            in_(q, ".quiz-opt").forEach((b) => { b.disabled = false; b.classList.remove("right", "wrong"); });
+            q.querySelector(".quiz-why").hidden = true;
+        });
+        quiz.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+})();
+
 // ---------- 100 Builds page: mark today on the calendar, count down to the next reveal ----------
 (function buildsCalendar() {
     const cells = $$(".b-cal-grid .d");

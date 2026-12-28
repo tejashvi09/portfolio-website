@@ -26,6 +26,9 @@
     <canvas id="life" aria-hidden="true"></canvas>
     <div class="spotlight" aria-hidden="true"></div>
 
+<!-- blog:progress -->
+    <div class="read-progress" aria-hidden="true"><i></i></div>
+<!-- /blog:progress -->
     <main class="page">
         <div class="page-top">
             <a class="back" href="./">← All writing</a>
@@ -46,6 +49,39 @@
             <ul class="tags"><li>Backend</li><li>Compliance</li><li>Messaging</li></ul>
         </header>
 
+<!-- blog:cover -->
+        <figure class="card post-cover" aria-hidden="true">
+            <div class="cover">
+                <svg viewBox="0 0 600 250" class="sm" aria-hidden="true">
+                    <!-- SMS compliance: a message leaves send(), is matched against its pre-approved template at the operator's gate, then lands on the phone. -->
+                    <rect class="sm-box" x="22" y="92" width="128" height="64" rx="10"/>
+                    <text class="sm-code" x="86" y="120">sms.send(</text>
+                    <text class="sm-code" x="86" y="138">otp, user)</text>
+                    <rect class="sm-gate" x="214" y="34" width="190" height="182" rx="12"/>
+                    <text class="sm-gate-t" x="309" y="58">template check</text>
+                    <rect class="sm-tpl" x="230" y="72" width="158" height="62" rx="8"/>
+                    <text class="sm-tpl-t" x="240" y="94">Your OTP is</text>
+                    <rect class="sm-slot" x="322" y="81" width="58" height="18" rx="4"/>
+                    <text class="sm-slot-t" x="351" y="94">{#var#}</text>
+                    <text class="sm-tpl-t" x="240" y="122">Valid 10 min. -BRAND</text>
+                    <g class="sm-verdict"><circle cx="309" cy="176" r="17"/><path d="M301 176 l6 6 l11 -12"/></g>
+                    <text class="sm-verdict-t" x="309" y="208">matches · approved</text>
+                    <g class="sm-msg"><rect x="156" y="110" width="52" height="28" rx="8"/><text x="182" y="129">OTP</text></g>
+                    <rect class="sm-phone" x="462" y="26" width="112" height="198" rx="18"/>
+                    <rect class="sm-notch" x="500" y="36" width="36" height="6" rx="3"/>
+                    <g class="sm-bubble"><rect x="474" y="96" width="90" height="56" rx="10"/><text x="484" y="116">Your OTP is</text><text class="sm-bubble-n" x="484" y="136">482913</text></g>
+                    <text class="sm-delivered" x="518" y="176">✓ delivered</text>
+                </svg>
+            </div>
+        </figure>
+<!-- /blog:cover -->
+<!-- blog:toc -->
+        <nav class="card post-toc" aria-label="On this page">
+            <p class="post-toc-title">On this page · 7 min read</p>
+            <ol><li><a href="#the-big-idea-every-message-is-checked-against-a-">The big idea: every message is checked against a guest list</a></li><li><a href="#what-gets-registered">What gets registered</a></li><li><a href="#why-messages-get-rejected">Why messages get rejected</a></li><li><a href="#how-i-d-shape-the-code-around-it">How I'd shape the code around it</a></li><li><a href="#takeaways">Takeaways</a></li></ol>
+            <a class="post-toc-skip" href="#takeaways">Short on time? Jump to the takeaways ↓</a>
+        </nav>
+<!-- /blog:toc -->
         <article class="prose">
 <p>
     Every time you log in to an app and an OTP lands on your phone a few seconds later, a surprising
@@ -60,7 +96,7 @@
     confirm the current requirements with your operator and SMS provider.
 </p>
 
-<h2>The big idea: every message is checked against a guest list</h2>
+<h2 id="the-big-idea-every-message-is-checked-against-a-">The big idea: every message is checked against a guest list</h2>
 <p>
     Think of a wedding where security at the gate has a printed guest list. If your name isn't on it,
     exactly as written, you don't get in, no matter how nicely you ask. Business SMS in India works the
@@ -81,7 +117,7 @@
     <li><strong>Operators:</strong> the telecom companies running the DLT platforms. Registering on one operator's platform is generally recognised by the others.</li>
 </ul>
 
-<h2>What gets registered</h2>
+<h2 id="what-gets-registered">What gets registered</h2>
 <h3>1. The business itself</h3>
 <p>
     The business registers as a Principal Entity with its legal details and documents, and gets a PE ID.
@@ -135,7 +171,7 @@
     If you switch or add an SMS provider, updating this chain is part of the move.
 </p>
 
-<h2>Why messages get rejected</h2>
+<h2 id="why-messages-get-rejected">Why messages get rejected</h2>
 <p>
     Every message is "scrubbed", meaning checked against the registry, on its way through. Think of
     airport security: one wrong item and the bag doesn't fly. In my experience, rejections almost always
@@ -154,7 +190,7 @@
     the end.
 </p>
 
-<h2>How I'd shape the code around it</h2>
+<h2 id="how-i-d-shape-the-code-around-it">How I'd shape the code around it</h2>
 <p>These are the decisions I'd make again.</p>
 
 <h3>Treat templates like code</h3>
@@ -210,7 +246,7 @@
     problem early, before users start saying "I never got the OTP".
 </p>
 
-<h2>Takeaways</h2>
+<h2 id="takeaways">Takeaways</h2>
 <ul>
     <li>Start DLT registration early. Business, sender name and template approvals take time and can hold up your launch.</li>
     <li>Write templates with the blank rules in mind: few blanks, no separators inside values, and the brand name included.</li>
@@ -224,6 +260,84 @@
 </p>
         </article>
 
+<!-- blog:quiz -->
+        <section class="card post-quiz" aria-labelledby="quiz-title">
+            <p class="post-toc-title">Check yourself · 3 questions</p>
+            <h2 id="quiz-title" class="quiz-title">Did it stick?</h2>
+            <ol class="quiz-list">
+                <li class="quiz-q">
+                    <p class="quiz-ask">An OTP template has a digits-only blank, and your code fills it with &quot;15,000&quot;. What happens?</p>
+                    <div class="quiz-opts"><button type="button" class="quiz-opt">It&#x27;s delivered exactly as typed</button><button type="button" class="quiz-opt">The operator quietly removes the comma</button><button type="button" class="quiz-opt" data-ok>The message is rejected, because the comma counts as a separator</button></div>
+                    <p class="quiz-why" hidden>Typed blanks are stricter than they look: each box takes one token. Clean values in your own code, before calling the provider.</p>
+                </li>
+                <li class="quiz-q">
+                    <p class="quiz-ask">You switch to a new SMS provider and every message starts getting rejected. What&#x27;s the likely cause?</p>
+                    <div class="quiz-opts"><button type="button" class="quiz-opt">OTPs suddenly need explicit consent</button><button type="button" class="quiz-opt" data-ok>The PE–TM delivery chain wasn&#x27;t updated to include the new provider</button><button type="button" class="quiz-opt">The sender name has to be registered again for every message</button></div>
+                    <p class="quiz-why" hidden>Messages arriving by an undeclared route are refused at the door, like a parcel from a courier you never authorised.</p>
+                </li>
+                <li class="quiz-q">
+                    <p class="quiz-ask">Where should DLT template IDs live in your code?</p>
+                    <div class="quiz-opts"><button type="button" class="quiz-opt" data-ok>In configuration, set per environment</button><button type="button" class="quiz-opt">Hard-coded next to each message string</button><button type="button" class="quiz-opt">Inside the message text itself</button></div>
+                    <p class="quiz-why" hidden>Template IDs differ between environments and change whenever a template is re-approved, so they belong in config.</p>
+                </li>
+            </ol>
+            <div class="quiz-end"><p class="quiz-score" aria-live="polite"></p><button type="button" class="quiz-retry" hidden>Try again</button></div>
+        </section>
+<!-- /blog:quiz -->
+<!-- blog:next -->
+        <section class="read-next" aria-label="Read next">
+            <h2 class="b-section-title">Read next</h2>
+            <div class="read-next-grid">
+                <article class="card post-card has-cover">
+                    <div class="cover">
+                        <svg viewBox="0 0 600 250" class="hl" aria-hidden="true">
+                            <!-- Header Doctor lessons: a CSP's 'unsafe-inline' is flagged as dangerous, then a nonce appears beside it and the browser ignores it. -->
+                            <rect class="hl-box" x="24" y="34" width="552" height="70" rx="12"/>
+                            <text class="hl-key" x="44" y="76">script-src</text>
+                            <text class="hl-src" x="160" y="76">'self'</text>
+                            <g class="hl-unsafe"><rect x="222" y="54" width="150" height="32" rx="7"/><text x="297" y="76">'unsafe-inline'</text></g>
+                            <line class="hl-strike" x1="230" y1="70" x2="364" y2="70"/>
+                            <g class="hl-nonce"><rect x="384" y="54" width="170" height="32" rx="7"/><text x="469" y="76">'nonce-r4nd0m'</text></g>
+                            <g class="hl-verdict bad"><circle cx="60" cy="160" r="18"/><path d="M53 153 l14 14 M67 153 l-14 14"/><text x="92" y="157">injected inline scripts can run</text><text class="hl-sub" x="92" y="177">CSP grade drops · fix suggested</text></g>
+                            <g class="hl-verdict ok"><circle cx="60" cy="160" r="18"/><path d="M51 160 l6 6 l12 -13"/><text x="92" y="157">nonce present, so 'unsafe-inline' is ignored</text><text class="hl-sub" x="92" y="177">only scripts carrying tonight's stamp run</text></g>
+                            <g class="hl-grade"><rect x="470" y="140" width="106" height="70" rx="12"/><text class="hl-g bad" x="523" y="187">C</text><text class="hl-g ok" x="523" y="187">A+</text></g>
+                        </svg>
+                    </div>
+                    <div class="post-body">
+                        <p class="kicker"><time datetime="2026-12-28">Dec 2026</time> · 9 min read</p>
+                        <h3><a href="every-website-starts-in-1999.html">Every website still starts in 1999</a></h3>
+                    </div>
+                </article>
+                <article class="card post-card has-cover">
+                    <div class="cover">
+                        <svg viewBox="0 0 600 250" class="sr" aria-hidden="true">
+                            <!-- White-box review: one request is followed from the door to the database. The "is it theirs?" check fails, then is fixed. -->
+                            <rect class="sr-req" x="190" y="22" width="220" height="34" rx="17"/>
+                            <text class="sr-req-t" x="300" y="44">GET /orders/1042</text>
+                            <line class="sr-track" x1="70" y1="128" x2="530" y2="128"/>
+                            <line class="sr-trail" x1="70" y1="128" x2="530" y2="128" pathLength="100"/>
+                            <g class="sr-node" style="--i:0"><circle cx="70" cy="128" r="22"/><text x="70" y="176">route</text></g>
+                            <g class="sr-node" style="--i:1"><circle cx="223" cy="128" r="22"/><text x="223" y="176">logged in?</text></g>
+                            <g class="sr-node" style="--i:2"><circle cx="377" cy="128" r="22"/><text x="377" y="176">is it theirs?</text></g>
+                            <g class="sr-node" style="--i:3"><circle cx="530" cy="128" r="22"/><text x="530" y="176">database</text></g>
+                            <g class="sr-mark m0"><path d="M62 128 l6 6 l11 -12"/></g>
+                            <g class="sr-mark m1"><path d="M215 128 l6 6 l11 -12"/></g>
+                            <g class="sr-mark bad"><path d="M369 120 l16 16 M385 120 l-16 16"/></g>
+                            <g class="sr-mark fix"><path d="M369 128 l6 6 l11 -12"/></g>
+                            <g class="sr-mark m3"><path d="M522 128 l6 6 l11 -12"/></g>
+                            <circle class="sr-packet" cx="70" cy="128" r="7"/>
+                            <g class="sr-chip bad-chip"><rect x="292" y="196" width="170" height="30" rx="15"/><text x="377" y="216">someone else's order!</text></g>
+                            <g class="sr-chip fix-chip"><rect x="292" y="196" width="170" height="30" rx="15"/><text x="377" y="216">fixed · 403 for others</text></g>
+                        </svg>
+                    </div>
+                    <div class="post-body">
+                        <p class="kicker"><time datetime="2026-12-27">Dec 2026</time> · 7 min read</p>
+                        <h3><a href="security-review.html">What I learned doing my first white-box security review</a></h3>
+                    </div>
+                </article>
+            </div>
+        </section>
+<!-- /blog:next -->
         <footer class="page-foot">
             <a class="back" href="./">← More writing</a>
             <a class="cta" href="mailto:tejashviwork@gmail.com" style="margin-top:0">Reply by email<svg class="ic" aria-hidden="true"><use href="#i-right-cs"/></svg></a>

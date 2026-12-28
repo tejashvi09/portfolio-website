@@ -1,0 +1,20 @@
+<svg viewBox="0 0 600 250" class="sm" aria-hidden="true">
+    <!-- SMS compliance: a message leaves send(), is matched against its pre-approved template at the operator's gate, then lands on the phone. -->
+    <rect class="sm-box" x="22" y="92" width="128" height="64" rx="10"/>
+    <text class="sm-code" x="86" y="120">sms.send(</text>
+    <text class="sm-code" x="86" y="138">otp, user)</text>
+    <rect class="sm-gate" x="214" y="34" width="190" height="182" rx="12"/>
+    <text class="sm-gate-t" x="309" y="58">template check</text>
+    <rect class="sm-tpl" x="230" y="72" width="158" height="62" rx="8"/>
+    <text class="sm-tpl-t" x="240" y="94">Your OTP is</text>
+    <rect class="sm-slot" x="322" y="81" width="58" height="18" rx="4"/>
+    <text class="sm-slot-t" x="351" y="94">{#var#}</text>
+    <text class="sm-tpl-t" x="240" y="122">Valid 10 min. -BRAND</text>
+    <g class="sm-verdict"><circle cx="309" cy="176" r="17"/><path d="M301 176 l6 6 l11 -12"/></g>
+    <text class="sm-verdict-t" x="309" y="208">matches · approved</text>
+    <g class="sm-msg"><rect x="156" y="110" width="52" height="28" rx="8"/><text x="182" y="129">OTP</text></g>
+    <rect class="sm-phone" x="462" y="26" width="112" height="198" rx="18"/>
+    <rect class="sm-notch" x="500" y="36" width="36" height="6" rx="3"/>
+    <g class="sm-bubble"><rect x="474" y="96" width="90" height="56" rx="10"/><text x="484" y="116">Your OTP is</text><text class="sm-bubble-n" x="484" y="136">482913</text></g>
+    <text class="sm-delivered" x="518" y="176">✓ delivered</text>
+</svg>
