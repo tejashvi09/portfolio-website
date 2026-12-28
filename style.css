@@ -861,6 +861,130 @@ body::after {
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 /* ---------- Motion + print ---------- */
+/* ---------- Writing covers (blog/covers/*.svg, inlined by _tools/blog.py). 9-second loops. ---------- */
+.sr text, .sm text, .cp text { font-family: var(--mono); }
+/* White-box review: follow one request */
+.sr-req { fill: var(--bg-2); stroke: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.sr-req-t { fill: var(--accent-2); font-size: 14px; font-weight: 600; text-anchor: middle; }
+.sr-track { stroke: var(--line); stroke-width: 3; }
+.sr-trail { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 100; stroke-dashoffset: 100; filter: drop-shadow(0 0 4px var(--accent)); animation: sr-trail 9s linear infinite; }
+@keyframes sr-trail { 0%, 3% { stroke-dashoffset: 100; opacity: 1; } 14% { stroke-dashoffset: 66.7; } 26%, 46% { stroke-dashoffset: 33.3; } 60%, 88% { stroke-dashoffset: 0; opacity: 1; } 92%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+.sr-node circle { fill: var(--bg-2); stroke: color-mix(in srgb, var(--accent) 35%, var(--line)); stroke-width: 2; }
+.sr-node text { fill: var(--muted); font-size: 12px; text-anchor: middle; }
+.sr-packet { fill: var(--accent-2); filter: drop-shadow(0 0 8px var(--accent)); animation: sr-packet 9s var(--ease) infinite; }
+@keyframes sr-packet { 0% { transform: translateX(0); opacity: 0; } 3% { transform: translateX(0); opacity: 1; } 14% { transform: translateX(153px); } 26%, 46% { transform: translateX(307px); } 60%, 86% { transform: translateX(460px); opacity: 1; } 90%, 100% { transform: translateX(460px); opacity: 0; } }
+.sr-mark path { fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.sr-mark { opacity: 0; }
+.sr-mark.m0, .sr-mark.m1, .sr-mark.m3, .sr-mark.fix { stroke: var(--accent); }
+.sr-mark.bad { stroke: #e5484d; }
+.sr-mark.m0 { animation: sr-m0 9s infinite; } .sr-mark.m1 { animation: sr-m1 9s infinite; } .sr-mark.m3 { animation: sr-m3 9s infinite; }
+.sr-mark.bad, .sr-chip.bad-chip { animation: sr-bad 9s infinite; }
+.sr-mark.fix, .sr-chip.fix-chip { animation: sr-fix 9s infinite; }
+@keyframes sr-m0 { 0%, 3% { opacity: 0; } 5%, 88% { opacity: 1; } 92%, 100% { opacity: 0; } }
+@keyframes sr-m1 { 0%, 14% { opacity: 0; } 16%, 88% { opacity: 1; } 92%, 100% { opacity: 0; } }
+@keyframes sr-m3 { 0%, 60% { opacity: 0; } 62%, 88% { opacity: 1; } 92%, 100% { opacity: 0; } }
+@keyframes sr-bad { 0%, 26% { opacity: 0; } 28%, 42% { opacity: 1; } 45%, 100% { opacity: 0; } }
+@keyframes sr-fix { 0%, 45% { opacity: 0; } 47%, 88% { opacity: 1; } 92%, 100% { opacity: 0; } }
+.sr-chip { opacity: 0; }
+.sr-chip text { font-size: 11.5px; font-weight: 600; text-anchor: middle; }
+.sr-chip.bad-chip rect { fill: color-mix(in srgb, #e5484d 18%, var(--bg-2)); stroke: #e5484d; }
+.sr-chip.bad-chip text { fill: #ff8a8d; }
+.sr-chip.fix-chip rect { fill: color-mix(in srgb, var(--accent) 16%, var(--bg-2)); stroke: var(--accent); }
+.sr-chip.fix-chip text { fill: var(--accent-2); }
+/* SMS compliance: send, template check, phone */
+.sm-box, .sm-gate, .sm-phone { fill: var(--bg-2); stroke: color-mix(in srgb, var(--accent) 30%, var(--line)); stroke-width: 1.5; }
+.sm-code { fill: var(--text); font-size: 12px; text-anchor: middle; }
+.sm-gate-t { fill: var(--muted); font-size: 11px; text-anchor: middle; letter-spacing: .08em; text-transform: uppercase; }
+.sm-tpl { fill: color-mix(in srgb, var(--bg) 60%, transparent); stroke: var(--line); }
+.sm-tpl-t { fill: var(--text); font-size: 11.5px; }
+.sm-slot { fill: color-mix(in srgb, var(--accent) 18%, transparent); stroke: var(--accent); animation: sm-slot 9s infinite; }
+.sm-slot-t { fill: var(--accent-2); font-size: 10.5px; text-anchor: middle; }
+@keyframes sm-slot { 0%, 20% { stroke-width: 1; } 24%, 32% { stroke-width: 2.5; filter: drop-shadow(0 0 6px var(--accent)); } 38%, 100% { stroke-width: 1; filter: none; } }
+.sm-verdict circle { fill: var(--accent); }
+.sm-verdict path { fill: none; stroke: var(--on-accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.sm-verdict, .sm-verdict-t { opacity: 0; animation: sm-verdict 9s infinite; transform-box: fill-box; transform-origin: center; }
+.sm-verdict-t { fill: var(--accent-2); font-size: 11px; text-anchor: middle; }
+@keyframes sm-verdict { 0%, 30% { opacity: 0; transform: scale(.5); } 33%, 88% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; } }
+.sm-msg rect { fill: var(--accent); }
+.sm-msg text { fill: var(--on-accent); font-size: 12px; font-weight: 700; text-anchor: middle; }
+.sm-msg { animation: sm-msg 9s var(--ease) infinite; }
+@keyframes sm-msg { 0% { transform: translateX(0); opacity: 0; } 4% { transform: translateX(0); opacity: 1; } 20%, 42% { transform: translateX(127px) translateY(-14px); opacity: 1; } 58% { transform: translateX(336px); opacity: 1; } 62%, 100% { transform: translateX(336px); opacity: 0; } }
+.sm-notch { fill: var(--line); }
+.sm-bubble rect { fill: color-mix(in srgb, var(--accent) 16%, var(--bg-2)); stroke: color-mix(in srgb, var(--accent) 50%, transparent); }
+.sm-bubble text { fill: var(--text); font-size: 10.5px; }
+.sm-bubble .sm-bubble-n { fill: var(--accent-2); font-size: 15px; font-weight: 700; letter-spacing: .08em; }
+.sm-bubble, .sm-delivered { opacity: 0; animation: sm-bubble 9s infinite; }
+.sm-delivered { fill: var(--accent); font-size: 11px; text-anchor: middle; animation-name: sm-delivered; }
+@keyframes sm-bubble { 0%, 58% { opacity: 0; transform: translateY(8px); } 62%, 88% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; } }
+@keyframes sm-delivered { 0%, 64% { opacity: 0; } 67%, 88% { opacity: 1; } 92%, 100% { opacity: 0; } }
+/* Expression parser: tokens, then a tree, then the answer */
+.cp-tok rect { fill: var(--bg-2); stroke: color-mix(in srgb, var(--accent) 40%, var(--line)); stroke-width: 1.5; }
+.cp-tok text { fill: var(--text); font-size: 17px; font-weight: 600; text-anchor: middle; }
+.cp-tok { opacity: 0; animation: cp-in 9s infinite; animation-delay: calc(var(--i) * .22s); }
+@keyframes cp-in { 0% { opacity: 0; transform: translateY(-6px); } 3% { opacity: 1; transform: none; } 82% { opacity: 1; } 86%, 100% { opacity: 0; } }
+.cp-cap { fill: var(--muted); font-size: 11px; text-anchor: middle; letter-spacing: .1em; text-transform: uppercase; }
+.cp-arrow { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.cp-edge { stroke: color-mix(in srgb, var(--accent) 60%, var(--line)); stroke-width: 2; stroke-dasharray: 100; stroke-dashoffset: 100; animation: cp-edge 9s infinite; animation-delay: calc(var(--i) * .4s); }
+@keyframes cp-edge { 0%, 22% { stroke-dashoffset: 100; opacity: 1; } 27%, 80% { stroke-dashoffset: 0; opacity: 1; } 84%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+.cp-node circle { fill: var(--bg-2); stroke: var(--accent-2); stroke-width: 1.8; }
+.cp-node.op circle { fill: var(--accent); stroke: var(--accent); }
+.cp-node text { fill: var(--text); font-size: 16px; font-weight: 700; text-anchor: middle; }
+.cp-node.op text { fill: var(--on-accent); }
+.cp-node { opacity: 0; transform-box: fill-box; transform-origin: center; animation: cp-node 9s infinite; animation-delay: calc(var(--i) * .4s); }
+@keyframes cp-node { 0%, 20% { opacity: 0; transform: scale(.4); } 24%, 80% { opacity: 1; transform: none; } 84%, 100% { opacity: 0; } }
+.cp-eq { fill: var(--accent); font-size: 40px; font-weight: 700; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 50%, transparent)); }
+.cp-not { fill: var(--muted); font-size: 17px; }
+.cp-strike { stroke: #e5484d; stroke-width: 2; }
+.cp-result { opacity: 0; animation: cp-result 9s infinite; }
+@keyframes cp-result { 0%, 56% { opacity: 0; transform: translateY(6px); } 60%, 84% { opacity: 1; transform: none; } 88%, 100% { opacity: 0; } }
+
+/* ---------- Writing pages: covers on cards, contents box, progress bar, copy buttons, read next ---------- */
+.post-card.has-cover { padding: 0; overflow: hidden; display: grid; }
+.post-card.has-cover .cover { border-bottom: 1px solid var(--line); }
+.post-card.has-cover .post-body { padding: 1.3rem 1.5rem 1.5rem; }
+@media (min-width: 760px) {
+    .post-card.has-cover { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); }
+    .post-card.has-cover .cover { border-bottom: 0; border-right: 1px solid var(--line); }
+    .post-card.has-cover .post-body { align-self: center; }
+}
+.post-card.has-cover .cover svg { max-height: 150px; }
+.post-cover { margin: 0 0 1.6rem; padding: 0; overflow: hidden; }
+.post-cover .cover { border-bottom: 0; padding: 1.4rem 1rem; }
+.post-cover .cover svg { max-height: 250px; }
+.post-toc { margin: 0 0 2.4rem; padding: 1.1rem 1.3rem 1.2rem; }
+.post-toc-title { margin: 0 0 .6rem; font: 700 .68rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.post-toc ol { margin: 0; padding: 0; list-style: none; counter-reset: toc; display: grid; gap: .1rem; }
+.post-toc li { counter-increment: toc; }
+.post-toc li a { display: flex; gap: .7rem; padding: .3rem .4rem; border-radius: 8px; color: var(--body); font-size: .92rem; transition: background .2s, color .2s; }
+.post-toc li a::before { content: counter(toc, decimal-leading-zero); font: .72rem var(--mono); color: var(--muted); padding-top: .2rem; }
+.post-toc li a:hover, .post-toc li a.on { background: var(--soft); color: var(--text); }
+.post-toc li a.on::before { color: var(--accent); }
+.post-toc-skip { display: inline-flex; margin-top: .7rem; font-size: .82rem; font-weight: 600; color: var(--accent); }
+.post-toc-skip:hover { text-decoration: underline; text-underline-offset: 3px; }
+.prose h2 { scroll-margin-top: 1.5rem; }
+@media (min-width: 1360px) {   /* wide screens: the contents box rides along beside the article */
+    .post-toc { position: fixed; top: 5.5rem; left: calc(50% + 410px + 1.5rem); width: min(16.5rem, calc(50vw - 410px - 3rem)); margin: 0; padding: 1rem 1.1rem; max-height: calc(100vh - 8rem); overflow: hidden auto; }
+    .post-toc li a { font-size: .82rem; padding: .28rem .35rem; }
+    body:has(.read-next:hover) .post-toc { opacity: .35; }
+}
+.read-progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 50; pointer-events: none; }
+.read-progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-2), var(--accent)); box-shadow: 0 0 10px var(--accent); transition: width .1s linear; }
+.prose pre { position: relative; }
+.copy-btn { position: absolute; top: .5rem; right: .5rem; padding: .2rem .6rem; border-radius: 6px; font: 600 .68rem var(--mono); color: #d4dae4; background: #1a2030; border: 1px solid #2c3446; opacity: 0; transition: opacity .2s, color .2s; cursor: pointer; }
+.prose pre:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
+.copy-btn.done { color: #4ade80; border-color: rgba(74, 222, 128, .5); opacity: 1; }
+@media (hover: none) { .copy-btn { opacity: .85; } }
+.read-next { margin-top: 3.5rem; }
+.read-next-grid { display: grid; gap: 1rem; }
+@media (min-width: 720px) { .read-next-grid { grid-template-columns: 1fr 1fr; } }
+.read-next .post-card.has-cover { grid-template-columns: 1fr; }
+.read-next .post-card.has-cover .cover { border-right: 0; border-bottom: 1px solid var(--line); }
+.read-next .post-card h3 { margin: .2rem 0 .4rem; font-size: 1.05rem; font-weight: 700; line-height: 1.35; }
+.read-next .post-card h3 a { color: var(--text); }
+.read-next .post-card h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.read-next .post-card h3 a:hover { color: var(--accent); }
+.read-next .post-card .cover svg { max-height: 130px; }
+
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -868,6 +992,8 @@ body::after {
     .doc .hl { opacity: .22; } .doc .chip { opacity: 1; } .radar .responder { opacity: .9; }
     .hd-mark.ok, .hd-mark.fix, .hd-a { opacity: 1; } .hd-arc { stroke-dashoffset: 4; }   /* Header Doctor: show the finished, fixed state */
     .jx-panel, .jx-chip { opacity: 1; }   /* JWT X-ray: decoded panels and findings */
+    .sr-mark.m0, .sr-mark.m1, .sr-mark.m3, .sr-mark.fix, .sr-chip.fix-chip, .sr-trail, .sm-verdict, .sm-verdict-t, .sm-bubble, .sm-delivered, .cp-tok, .cp-node, .cp-result { opacity: 1; }   /* Writing covers: finished state */
+    .sr-trail, .cp-edge { stroke-dashoffset: 0; } .sr-packet { transform: translateX(460px); } .sm-msg { opacity: 0; }
 }
 /* ---------- Background game ---------- */
 body.can-play { cursor: pointer; }

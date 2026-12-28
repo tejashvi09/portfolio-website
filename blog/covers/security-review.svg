@@ -1,0 +1,19 @@
+<svg viewBox="0 0 600 250" class="sr" aria-hidden="true">
+    <!-- White-box review: one request is followed from the door to the database. The "is it theirs?" check fails, then is fixed. -->
+    <rect class="sr-req" x="190" y="22" width="220" height="34" rx="17"/>
+    <text class="sr-req-t" x="300" y="44">GET /orders/1042</text>
+    <line class="sr-track" x1="70" y1="128" x2="530" y2="128"/>
+    <line class="sr-trail" x1="70" y1="128" x2="530" y2="128" pathLength="100"/>
+    <g class="sr-node" style="--i:0"><circle cx="70" cy="128" r="22"/><text x="70" y="176">route</text></g>
+    <g class="sr-node" style="--i:1"><circle cx="223" cy="128" r="22"/><text x="223" y="176">logged in?</text></g>
+    <g class="sr-node" style="--i:2"><circle cx="377" cy="128" r="22"/><text x="377" y="176">is it theirs?</text></g>
+    <g class="sr-node" style="--i:3"><circle cx="530" cy="128" r="22"/><text x="530" y="176">database</text></g>
+    <g class="sr-mark m0"><path d="M62 128 l6 6 l11 -12"/></g>
+    <g class="sr-mark m1"><path d="M215 128 l6 6 l11 -12"/></g>
+    <g class="sr-mark bad"><path d="M369 120 l16 16 M385 120 l-16 16"/></g>
+    <g class="sr-mark fix"><path d="M369 128 l6 6 l11 -12"/></g>
+    <g class="sr-mark m3"><path d="M522 128 l6 6 l11 -12"/></g>
+    <circle class="sr-packet" cx="70" cy="128" r="7"/>
+    <g class="sr-chip bad-chip"><rect x="292" y="196" width="170" height="30" rx="15"/><text x="377" y="216">someone else's order!</text></g>
+    <g class="sr-chip fix-chip"><rect x="292" y="196" width="170" height="30" rx="15"/><text x="377" y="216">fixed · 403 for others</text></g>
+</svg>

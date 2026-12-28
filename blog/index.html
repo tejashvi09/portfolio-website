@@ -46,24 +46,99 @@
         </header>
 
         <div class="post-list">
-            <article class="card post-card reveal">
-                <p class="kicker"><time datetime="2026-12-27">Dec 2026</time> · 7 min read</p>
-                <h2><a href="security-review.html">What I learned doing my first white-box security review</a></h2>
-                <p>Building a feature and reviewing it for security use different parts of your brain. Here's how I approached my first white-box review, explained with everyday examples, and the habits I'd keep.</p>
-                <ul class="tags"><li>Security</li><li>Code review</li><li class="tech"><svg class="ti" aria-hidden="true"><use href="/assets/tech.svg#t-owasp"/></svg>OWASP</li></ul>
+<!-- blog:list -->
+            <article class="card post-card has-cover reveal">
+                <div class="cover">
+                    <svg viewBox="0 0 600 250" class="sr" aria-hidden="true">
+                        <!-- White-box review: one request is followed from the door to the database. The "is it theirs?" check fails, then is fixed. -->
+                        <rect class="sr-req" x="190" y="22" width="220" height="34" rx="17"/>
+                        <text class="sr-req-t" x="300" y="44">GET /orders/1042</text>
+                        <line class="sr-track" x1="70" y1="128" x2="530" y2="128"/>
+                        <line class="sr-trail" x1="70" y1="128" x2="530" y2="128" pathLength="100"/>
+                        <g class="sr-node" style="--i:0"><circle cx="70" cy="128" r="22"/><text x="70" y="176">route</text></g>
+                        <g class="sr-node" style="--i:1"><circle cx="223" cy="128" r="22"/><text x="223" y="176">logged in?</text></g>
+                        <g class="sr-node" style="--i:2"><circle cx="377" cy="128" r="22"/><text x="377" y="176">is it theirs?</text></g>
+                        <g class="sr-node" style="--i:3"><circle cx="530" cy="128" r="22"/><text x="530" y="176">database</text></g>
+                        <g class="sr-mark m0"><path d="M62 128 l6 6 l11 -12"/></g>
+                        <g class="sr-mark m1"><path d="M215 128 l6 6 l11 -12"/></g>
+                        <g class="sr-mark bad"><path d="M369 120 l16 16 M385 120 l-16 16"/></g>
+                        <g class="sr-mark fix"><path d="M369 128 l6 6 l11 -12"/></g>
+                        <g class="sr-mark m3"><path d="M522 128 l6 6 l11 -12"/></g>
+                        <circle class="sr-packet" cx="70" cy="128" r="7"/>
+                        <g class="sr-chip bad-chip"><rect x="292" y="196" width="170" height="30" rx="15"/><text x="377" y="216">someone else's order!</text></g>
+                        <g class="sr-chip fix-chip"><rect x="292" y="196" width="170" height="30" rx="15"/><text x="377" y="216">fixed · 403 for others</text></g>
+                    </svg>
+                </div>
+                <div class="post-body">
+                    <p class="kicker"><time datetime="2026-12-27">Dec 2026</time> · 7 min read</p>
+                    <h2><a href="security-review.html">What I learned doing my first white-box security review</a></h2>
+                    <p>Building a feature and reviewing it for security use different parts of your brain. Here&#x27;s how I approached my first white-box review, explained with everyday examples, and the habits I&#x27;d keep.</p>
+                    <ul class="tags"><li>Security</li><li>Code review</li><li class="tech"><svg class="ti" aria-hidden="true"><use href="/assets/tech.svg#t-owasp"/></svg>OWASP</li></ul>
+                </div>
             </article>
-            <article class="card post-card reveal">
-                <p class="kicker"><time datetime="2026-12-27">Dec 2026</time> · 7 min read</p>
-                <h2><a href="sms-compliance-india.html">How transactional SMS compliance works in India, from a developer's view</a></h2>
-                <p>Every OTP you receive in India has already passed a strict check against a pre-approved template. Here's how that system works, explained with everyday examples, and how it should shape your code.</p>
-                <ul class="tags"><li>Backend</li><li>Compliance</li><li>Messaging</li></ul>
+            <article class="card post-card has-cover reveal">
+                <div class="cover">
+                    <svg viewBox="0 0 600 250" class="sm" aria-hidden="true">
+                        <!-- SMS compliance: a message leaves send(), is matched against its pre-approved template at the operator's gate, then lands on the phone. -->
+                        <rect class="sm-box" x="22" y="92" width="128" height="64" rx="10"/>
+                        <text class="sm-code" x="86" y="120">sms.send(</text>
+                        <text class="sm-code" x="86" y="138">otp, user)</text>
+                        <rect class="sm-gate" x="214" y="34" width="190" height="182" rx="12"/>
+                        <text class="sm-gate-t" x="309" y="58">template check</text>
+                        <rect class="sm-tpl" x="230" y="72" width="158" height="62" rx="8"/>
+                        <text class="sm-tpl-t" x="240" y="94">Your OTP is</text>
+                        <rect class="sm-slot" x="322" y="81" width="58" height="18" rx="4"/>
+                        <text class="sm-slot-t" x="351" y="94">{#var#}</text>
+                        <text class="sm-tpl-t" x="240" y="122">Valid 10 min. -BRAND</text>
+                        <g class="sm-verdict"><circle cx="309" cy="176" r="17"/><path d="M301 176 l6 6 l11 -12"/></g>
+                        <text class="sm-verdict-t" x="309" y="208">matches · approved</text>
+                        <g class="sm-msg"><rect x="156" y="110" width="52" height="28" rx="8"/><text x="182" y="129">OTP</text></g>
+                        <rect class="sm-phone" x="462" y="26" width="112" height="198" rx="18"/>
+                        <rect class="sm-notch" x="500" y="36" width="36" height="6" rx="3"/>
+                        <g class="sm-bubble"><rect x="474" y="96" width="90" height="56" rx="10"/><text x="484" y="116">Your OTP is</text><text class="sm-bubble-n" x="484" y="136">482913</text></g>
+                        <text class="sm-delivered" x="518" y="176">✓ delivered</text>
+                    </svg>
+                </div>
+                <div class="post-body">
+                    <p class="kicker"><time datetime="2026-12-27">Dec 2026</time> · 7 min read</p>
+                    <h2><a href="sms-compliance-india.html">How transactional SMS compliance works in India, from a developer&#x27;s view</a></h2>
+                    <p>Every OTP you receive in India has already passed a strict check against a pre-approved template. Here&#x27;s how that system works, explained with everyday examples, and how it should shape your code.</p>
+                    <ul class="tags"><li>Backend</li><li>Compliance</li><li>Messaging</li></ul>
+                </div>
             </article>
-            <article class="card post-card reveal">
-                <p class="kicker"><time datetime="2026-12-27">Dec 2026</time> · 8 min read</p>
-                <h2><a href="calculator-parser.html">Writing a math expression parser in pure Python</a></h2>
-                <p>How I taught my command-line calculator BODMAS: turning a line of text into a small tree, and why keeping that tree is what makes solving, plotting and step-by-step working possible.</p>
-                <ul class="tags"><li class="tech" style="--brand:#3776AB"><svg class="ti" aria-hidden="true"><use href="/assets/tech.svg#t-python"/></svg>Python</li><li>Parsing</li><li>Algorithms</li></ul>
+            <article class="card post-card has-cover reveal">
+                <div class="cover">
+                    <svg viewBox="0 0 600 250" class="cp" aria-hidden="true">
+                        <!-- Expression parser: "2 + 3 * 4" splits into tokens, grows into a tree that respects BODMAS, and evaluates to 14 (not 20). -->
+                        <g class="cp-tokens">
+                            <g class="cp-tok" style="--i:0"><rect x="30" y="28" width="34" height="34" rx="8"/><text x="47" y="51">2</text></g>
+                            <g class="cp-tok" style="--i:1"><rect x="72" y="28" width="34" height="34" rx="8"/><text x="89" y="51">+</text></g>
+                            <g class="cp-tok" style="--i:2"><rect x="114" y="28" width="34" height="34" rx="8"/><text x="131" y="51">3</text></g>
+                            <g class="cp-tok" style="--i:3"><rect x="156" y="28" width="34" height="34" rx="8"/><text x="173" y="51">*</text></g>
+                            <g class="cp-tok" style="--i:4"><rect x="198" y="28" width="34" height="34" rx="8"/><text x="215" y="51">4</text></g>
+                        </g>
+                        <text class="cp-cap" x="131" y="86">tokens</text>
+                        <path class="cp-arrow" d="M250 45 C 300 45, 300 70, 330 70"/>
+                        <line class="cp-edge" style="--i:0" x1="400" y1="70" x2="345" y2="140" pathLength="100"/>
+                        <line class="cp-edge" style="--i:1" x1="400" y1="70" x2="460" y2="140" pathLength="100"/>
+                        <line class="cp-edge" style="--i:2" x1="460" y1="140" x2="420" y2="208" pathLength="100"/>
+                        <line class="cp-edge" style="--i:3" x1="460" y1="140" x2="500" y2="208" pathLength="100"/>
+                        <g class="cp-node op" style="--i:0"><circle cx="400" cy="70" r="19"/><text x="400" y="76">+</text></g>
+                        <g class="cp-node" style="--i:1"><circle cx="345" cy="140" r="19"/><text x="345" y="146">2</text></g>
+                        <g class="cp-node op" style="--i:1"><circle cx="460" cy="140" r="19"/><text x="460" y="146">*</text></g>
+                        <g class="cp-node" style="--i:2"><circle cx="420" cy="208" r="19"/><text x="420" y="214">3</text></g>
+                        <g class="cp-node" style="--i:3"><circle cx="500" cy="208" r="19"/><text x="500" y="214">4</text></g>
+                        <g class="cp-result"><text class="cp-eq" x="60" y="170">= 14</text><text class="cp-not" x="62" y="208">not 20</text><line class="cp-strike" x1="60" y1="202" x2="146" y2="202"/></g>
+                    </svg>
+                </div>
+                <div class="post-body">
+                    <p class="kicker"><time datetime="2026-12-27">Dec 2026</time> · 8 min read</p>
+                    <h2><a href="calculator-parser.html">Writing a math expression parser in pure Python</a></h2>
+                    <p>How I taught my command-line calculator BODMAS: turning a line of text into a small tree, and why keeping that tree is what makes solving, plotting and step-by-step working possible.</p>
+                    <ul class="tags"><li class="tech" style="--brand:#3776AB"><svg class="ti" aria-hidden="true"><use href="/assets/tech.svg#t-python"/></svg>Python</li><li>Parsing</li><li>Algorithms</li></ul>
+                </div>
             </article>
+<!-- /blog:list -->
         </div>
 
         <footer class="page-foot">

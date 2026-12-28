@@ -1083,6 +1083,39 @@ const themeMenu = (function () {
     items.forEach((el) => io.observe(el));
 })();
 
+// ---------- Writing: reading progress, the current section in "On this page", copy buttons on code ----------
+(function reading() {
+    const article = $(".prose");
+    if (!article) return;
+    const bar = $(".read-progress i");
+    const links = $$(".post-toc li a");
+    const heads = links.map((a) => document.getElementById(a.getAttribute("href").slice(1))).filter(Boolean);
+    let ticking = false;
+    const update = () => {
+        ticking = false;
+        const r = article.getBoundingClientRect(), total = r.height - innerHeight * .6;
+        if (bar) bar.style.width = Math.max(0, Math.min(100, (-r.top / Math.max(1, total)) * 100)) + "%";
+        let cur = -1;
+        heads.forEach((h, i) => { if (h.getBoundingClientRect().top < innerHeight * .35) cur = i; });
+        links.forEach((a, i) => a.classList.toggle("on", i === cur));
+    };
+    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener("resize", update);
+    update();
+    $$(".prose pre").forEach((pre) => {
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "copy-btn"; btn.textContent = "Copy";
+        btn.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText((pre.querySelector("code") || pre).innerText);
+                btn.textContent = "Copied"; btn.classList.add("done");
+            } catch { btn.textContent = "Press Ctrl+C"; }
+            setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("done"); }, 1800);
+        });
+        pre.appendChild(btn);
+    });
+})();
+
 // ---------- 100 Builds page: mark today on the calendar, count down to the next reveal ----------
 (function buildsCalendar() {
     const cells = $$(".b-cal-grid .d");
