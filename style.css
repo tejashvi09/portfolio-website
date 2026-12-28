@@ -938,6 +938,33 @@ body::after {
 .cp-result { opacity: 0; animation: cp-result 9s infinite; }
 @keyframes cp-result { 0%, 56% { opacity: 0; transform: translateY(6px); } 60%, 84% { opacity: 1; transform: none; } 88%, 100% { opacity: 0; } }
 
+/* Header Doctor lessons: 'unsafe-inline' is dangerous, until a nonce sits beside it */
+.hl text { font-family: var(--mono); }
+.hl-box { fill: var(--bg-2); stroke: color-mix(in srgb, var(--accent) 35%, var(--line)); stroke-width: 1.5; }
+.hl-key { fill: var(--accent); font-size: 17px; font-weight: 700; }
+.hl-src { fill: var(--text); font-size: 16px; }
+.hl-unsafe rect { fill: color-mix(in srgb, #e5484d 16%, transparent); stroke: #e5484d; animation: hl-unsafe 9s infinite; }
+.hl-unsafe text { fill: var(--text); font-size: 15px; text-anchor: middle; }
+@keyframes hl-unsafe { 0%, 8% { opacity: 0; } 12%, 44% { opacity: 1; stroke-width: 2; } 50%, 88% { opacity: .35; stroke-width: 1; } 92%, 100% { opacity: 0; } }
+.hl-strike { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 140; stroke-dashoffset: 140; animation: hl-strike 9s infinite; }
+@keyframes hl-strike { 0%, 48% { stroke-dashoffset: 140; opacity: 1; } 54%, 88% { stroke-dashoffset: 0; opacity: 1; } 92%, 100% { opacity: 0; } }
+.hl-nonce rect { fill: color-mix(in srgb, var(--accent) 18%, transparent); stroke: var(--accent); }
+.hl-nonce text { fill: var(--accent-2); font-size: 15px; font-weight: 600; text-anchor: middle; }
+.hl-nonce { opacity: 0; animation: hl-nonce 9s var(--ease) infinite; }
+@keyframes hl-nonce { 0%, 40% { opacity: 0; transform: translateX(24px); } 46%, 88% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; } }
+.hl-verdict text { fill: var(--text); font-size: 14px; font-weight: 600; }
+.hl-verdict .hl-sub { fill: var(--muted); font-size: 12px; font-weight: 400; }
+.hl-verdict path { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.hl-verdict.bad circle { fill: #e5484d; }
+.hl-verdict.ok circle { fill: var(--accent); } .hl-verdict.ok path { stroke: var(--on-accent); }
+.hl-verdict.bad, .hl-g.bad { opacity: 0; animation: hl-bad 9s infinite; }
+.hl-verdict.ok, .hl-g.ok { opacity: 0; animation: hl-ok 9s infinite; }
+@keyframes hl-bad { 0%, 14% { opacity: 0; } 18%, 42% { opacity: 1; } 46%, 100% { opacity: 0; } }
+@keyframes hl-ok { 0%, 52% { opacity: 0; } 56%, 88% { opacity: 1; } 92%, 100% { opacity: 0; } }
+.hl-grade rect { fill: var(--bg-2); stroke: var(--line); }
+.hl-g { font-size: 36px; font-weight: 800; text-anchor: middle; }
+.hl-g.bad { fill: #ff8a8d; } .hl-g.ok { fill: var(--accent); filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 60%, transparent)); }
+
 /* ---------- Writing pages: covers on cards, contents box, progress bar, copy buttons, read next ---------- */
 .post-card.has-cover { padding: 0; overflow: hidden; display: grid; }
 .post-card.has-cover .cover { border-bottom: 1px solid var(--line); }
@@ -1015,6 +1042,7 @@ body::after {
     .hd-mark.ok, .hd-mark.fix, .hd-a { opacity: 1; } .hd-arc { stroke-dashoffset: 4; }   /* Header Doctor: show the finished, fixed state */
     .jx-panel, .jx-chip { opacity: 1; }   /* JWT X-ray: decoded panels and findings */
     .sr-mark.m0, .sr-mark.m1, .sr-mark.m3, .sr-mark.fix, .sr-chip.fix-chip, .sr-trail, .sm-verdict, .sm-verdict-t, .sm-bubble, .sm-delivered, .cp-tok, .cp-node, .cp-result { opacity: 1; }   /* Writing covers: finished state */
+    .hl-nonce, .hl-verdict.ok, .hl-g.ok { opacity: 1; } .hl-strike { stroke-dashoffset: 0; } .hl-unsafe rect { opacity: .35; }
     .sr-trail, .cp-edge { stroke-dashoffset: 0; } .sr-packet { transform: translateX(460px); } .sm-msg { opacity: 0; }
 }
 /* ---------- Background game ---------- */

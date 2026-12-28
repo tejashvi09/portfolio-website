@@ -19,6 +19,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from tech import chip   # noqa: E402
 
 POSTS = [
+    {"slug": "every-website-starts-in-1999", "title": "Every website still starts in 1999",
+     "desc": "Browsers keep the early web's trusting defaults so old sites don't break, and every security header is a site opting out. Notes from building Header Doctor, Build #001 of my 100 Builds series.",
+     "date": "2026-12-28", "read": 9, "topic": "Security", "tags": ["Security", "JavaScript", "Node.js"]},
     {"slug": "security-review", "title": "What I learned doing my first white-box security review",
      "desc": "Building a feature and reviewing it for security use different parts of your brain. Here's how I approached my first white-box review, explained with everyday examples, and the habits I'd keep.",
      "date": "2026-12-27", "read": 7, "topic": "Security", "tags": ["Security", "Code review", "OWASP"]},
@@ -32,6 +35,20 @@ POSTS = [
 # "Check yourself" quiz at the end of each post: (question, right answer, [two wrong answers], why).
 # Only ask what the post itself explains.
 QUIZ = {
+    "every-website-starts-in-1999": [
+        ("Why do browsers still allow plain HTTP, framing by any site and file-type guessing by default?",
+         "Switching those defaults off would break millions of old sites",
+         ["Those behaviours make pages load faster", "Browser makers don't consider them risky"],
+         "Old pages still depend on the early web's trusting behaviour, so the safer behaviour is something each site has to opt in to."),
+        ("A Content-Security-Policy lists both 'unsafe-inline' and a nonce. What does a modern browser do?",
+         "Ignores 'unsafe-inline' and only runs inline scripts carrying the nonce",
+         ["Runs every inline script, because 'unsafe-inline' wins", "Throws the whole policy away as contradictory"],
+         "Since CSP Level 2, a nonce or hash in the same list makes the browser ignore 'unsafe-inline'. Same keyword, harmless or fatal depending on its neighbours."),
+        ("Why can't a <meta> tag lift a GitHub Pages site out of an F?",
+         "HTTPS enforcement and frame-ancestors must arrive with the response, before the page is read",
+         ["GitHub strips meta tags from every page", "Browsers no longer read meta tags at all"],
+         "It's \"fragile\" taped inside the box: by the time the page is read, it's too late. The fix is a server or proxy that can set real headers."),
+    ],
     "security-review": [
         ("A user changes /orders/1041 to /orders/1042 in the URL and sees someone else's order. What is this?",
          "Broken object-level authorisation",

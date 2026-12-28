@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cosmos">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Every website still starts in 1999 · Tejashvi Tiwari</title>
+    <meta name="description" content="Browsers keep the early web&#x27;s trusting defaults so old sites don&#x27;t break, and every security header is a site opting out. Notes from building Header Doctor, Build #001 of my 100 Builds series.">
+    <meta name="theme-color" content="#06071a">
+    <link rel="canonical" href="https://tejashvitiwari.com/blog/every-website-starts-in-1999.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Every website still starts in 1999 · Tejashvi Tiwari">
+    <meta property="og:description" content="Browsers keep the early web&#x27;s trusting defaults so old sites don&#x27;t break, and every security header is a site opting out. Notes from building Header Doctor, Build #001 of my 100 Builds series.">
+    <meta property="og:url" content="https://tejashvitiwari.com/blog/every-website-starts-in-1999.html">
+    <meta property="og:image" content="https://tejashvitiwari.com/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script>document.documentElement.classList.add("js"); try { var t = localStorage.getItem("theme-choice"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <canvas id="bg" aria-hidden="true"></canvas>
+    <canvas id="life" aria-hidden="true"></canvas>
+    <div class="spotlight" aria-hidden="true"></div>
+
+<!-- blog:progress -->
+    <div class="read-progress" aria-hidden="true"><i></i></div>
+<!-- /blog:progress -->
+    <main class="page">
+        <div class="page-top">
+            <a class="back" href="./">← All writing</a>
+            <div class="theme-picker down">
+                <button class="theme-btn" aria-expanded="false" aria-haspopup="true">Theme · <b class="theme-name">Cosmos</b><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <div class="theme-menu" role="menu" aria-label="Colour theme" hidden>
+                    <button class="theme-opt" role="menuitemradio" data-set-theme="blossom"><span class="prev prev-blossom"></span>Blossom</button>
+                    <button class="theme-opt" role="menuitemradio" data-set-theme="midnight"><span class="prev prev-midnight"></span>Midnight</button>
+                    <button class="theme-opt" role="menuitemradio" data-set-theme="cosmos"><span class="prev prev-cosmos"></span>Cosmos</button>
+                </div>
+            </div>
+        </div>
+
+        <header class="cs-hero post-hero">
+            <p class="kicker"><time datetime="2026-12-28">Dec 2026</time> · 9 min read</p>
+            <h1><span class="name-grad">Every website still starts in 1999</span></h1>
+            <p class="lede">Browsers keep the early web's trusting defaults so old sites don't break, and every security header is a site opting out. Notes from building Header Doctor, Build #001 of my 100 Builds series.</p>
+            <ul class="tags"><li>Security</li><li class="tech" style="--brand:#F7DF1E"><svg class="ti" aria-hidden="true"><use href="/assets/tech.svg#t-javascript"/></svg>JavaScript</li><li class="tech" style="--brand:#5FA04E"><svg class="ti" aria-hidden="true"><use href="/assets/tech.svg#t-nodedotjs"/></svg>Node.js</li></ul>
+        </header>
+
+<!-- blog:cover -->
+        <figure class="card post-cover" aria-hidden="true">
+            <div class="cover">
+                <svg viewBox="0 0 600 250" class="hl" aria-hidden="true">
+                    <!-- Header Doctor lessons: a CSP's 'unsafe-inline' is flagged as dangerous, then a nonce appears beside it and the browser ignores it. -->
+                    <rect class="hl-box" x="24" y="34" width="552" height="70" rx="12"/>
+                    <text class="hl-key" x="44" y="76">script-src</text>
+                    <text class="hl-src" x="160" y="76">'self'</text>
+                    <g class="hl-unsafe"><rect x="222" y="54" width="150" height="32" rx="7"/><text x="297" y="76">'unsafe-inline'</text></g>
+                    <line class="hl-strike" x1="230" y1="70" x2="364" y2="70"/>
+                    <g class="hl-nonce"><rect x="384" y="54" width="170" height="32" rx="7"/><text x="469" y="76">'nonce-r4nd0m'</text></g>
+                    <g class="hl-verdict bad"><circle cx="60" cy="160" r="18"/><path d="M53 153 l14 14 M67 153 l-14 14"/><text x="92" y="157">injected inline scripts can run</text><text class="hl-sub" x="92" y="177">CSP grade drops · fix suggested</text></g>
+                    <g class="hl-verdict ok"><circle cx="60" cy="160" r="18"/><path d="M51 160 l6 6 l12 -13"/><text x="92" y="157">nonce present, so 'unsafe-inline' is ignored</text><text class="hl-sub" x="92" y="177">only scripts carrying tonight's stamp run</text></g>
+                    <g class="hl-grade"><rect x="470" y="140" width="106" height="70" rx="12"/><text class="hl-g bad" x="523" y="187">C</text><text class="hl-g ok" x="523" y="187">A+</text></g>
+                </svg>
+            </div>
+        </figure>
+<!-- /blog:cover -->
+<!-- blog:toc -->
+        <nav class="card post-toc" aria-label="On this page">
+            <p class="post-toc-title">On this page · 9 min read</p>
+            <ol><li><a href="#headers-are-the-instructions-printed-on-the-box">Headers are the instructions printed on the box</a></li><li><a href="#every-website-still-starts-in-1999">Every website still starts in 1999</a></li><li><a href="#turning-advice-into-a-grade">Turning advice into a grade</a></li><li><a href="#the-hard-part-reading-a-csp-the-way-a-browser-do">The hard part: reading a CSP the way a browser does</a></li><li><a href="#set-cookie-breaks-the-rules">Set-Cookie breaks the rules</a></li><li><a href="#one-engine-three-places-to-run-it">One engine, three places to run it</a></li><li><a href="#the-site-that-grades-itself-f">The site that grades itself F</a></li><li><a href="#a-small-windows-surprise">A small Windows surprise</a></li><li><a href="#what-i-d-take-away">What I'd take away</a></li></ol>
+            <a class="post-toc-skip" href="#what-i-d-take-away">Short on time? Jump to the takeaways ↓</a>
+        </nav>
+<!-- /blog:toc -->
+        <article class="prose">
+<p>
+    I've started a series called <a href="../builds/">100 Builds</a>: one small, working project every
+    weekday. The first one is <strong>Header Doctor</strong>. You paste in a website's response headers
+    (or point the command-line version at a URL), and it gives the site a grade from A+ to F, explains
+    every problem in plain English, and writes the exact lines that fix it for nginx, Express or Netlify.
+</p>
+<p>
+    You can <a href="https://tejashvi09.github.io/header-doctor/">try it in your browser</a> or
+    <a href="https://github.com/tejashvi09/header-doctor">read the code</a>. This post is about what the
+    headers actually do, the things that surprised me while building it, and the one idea that changed how
+    I think about all of it: almost every website on the internet is still running on the rules of the
+    early web, and the browser is perfectly happy with that.
+</p>
+
+<h2 id="headers-are-the-instructions-printed-on-the-box">Headers are the instructions printed on the box</h2>
+<p>
+    When a parcel arrives, the box often carries instructions: "fragile", "this way up", "keep dry". You
+    never asked for them, but the delivery person follows them. Every web page arrives the same way, with
+    a few invisible lines called <strong>response headers</strong> that tell your browser how to treat it.
+    A handful of them exist purely to protect the person visiting the site:
+</p>
+<ul>
+    <li><strong>Strict-Transport-Security</strong> says "only ever talk to me over HTTPS". Without it,
+        someone on café Wi-Fi can quietly downgrade your first visit to plain, readable HTTP.</li>
+    <li><strong>Content-Security-Policy</strong> says "only run scripts from these places". It's the guest
+        list at the door. If an attacker slips a script into your page, the browser refuses to run it
+        because it isn't on the list.</li>
+    <li><strong>frame-ancestors</strong> (or the older <code>X-Frame-Options</code>) says "don't show me
+        inside other sites". Without it, someone can place your page inside an invisible frame on their own
+        site and trick people into clicking your buttons. That's called clickjacking.</li>
+    <li><strong>X-Content-Type-Options: nosniff</strong> says "trust the label I gave you". Like a jar
+        marked "sugar", the browser shouldn't taste it and decide it's something else, such as a script.</li>
+    <li><strong>Secure, HttpOnly and SameSite</strong> on cookies keep the login cookie, which is really your
+        house key, from being read by scripts or sent along by other sites.</li>
+</ul>
+<p>
+    None of these change how the page looks, which is exactly why they're easy to forget.
+</p>
+
+<h2 id="every-website-still-starts-in-1999">Every website still starts in 1999</h2>
+<p>
+    Look at that list again and notice what they have in common: every one of those headers turns a
+    protection <em>on</em>. Without them, the browser does the trusting thing. It will load your page over
+    plain HTTP, show it inside anyone's frame, guess what a file is, and run any script it finds.
+</p>
+<p>
+    That isn't because browser makers think trust is a good idea. It's because the early web worked that
+    way, and millions of old pages still depend on it. If browsers suddenly refused all framing or all
+    inline scripts, a huge number of sites that nobody maintains anymore would break overnight. So the old
+    behaviour stays the default, and each site is allowed to <strong>opt in</strong> to the safer one.
+    Every security header marks a lesson the web learned later (clickjacking got its name in 2008, HTTPS
+    enforcement was standardised in 2012), turned into a switch instead of a new rule.
+</p>
+<p>
+    Picture an old apartment block where smoke alarms and fire doors were added over the years, but each
+    tenant has to switch them on for their own flat, because forcing them on everyone would break the flats
+    still running on the original wiring. A brand-new tenant moves in with every switch off.
+</p>
+<p>
+    That changes what a missing header means. It isn't a mistake someone made. It's a decision that was
+    made for you, long ago, by the web's need to keep old sites working. It also explains why so many good
+    sites score badly: nobody chose to be vulnerable, they just never opted out of the past.
+</p>
+<p>
+    The rare time browsers do flip a default proves the point. Chrome started treating cookies as
+    <code>SameSite=Lax</code> by default in 2020, so other sites can't quietly send them along. It took
+    years of warnings, and Chrome even paused the rollout for a while. Changing a default for the whole web
+    is slow and painful, which is why almost everything else stays opt-in.
+</p>
+<p>
+    So I read Header Doctor's grade differently now. It doesn't measure how good your code is. It measures
+    how far your site has moved out of 1999.
+</p>
+
+<h2 id="turning-advice-into-a-grade">Turning advice into a grade</h2>
+<p>
+    A list of warnings is easy to ignore. A letter grade isn't. So every check has a weight, based on how
+    much harm its absence allows: 25 points for the Content-Security-Policy, 20 for HTTPS enforcement, 15
+    for clickjacking protection, and smaller amounts for the rest. The total becomes a grade:
+    <strong>A+</strong> at 95 and above, down to <strong>F</strong> below 40.
+</p>
+<p>
+    Two checks work differently. Cookies and CORS can only <em>take points away</em>. A brochure site
+    with no login has no cookies to protect, and it shouldn't lose marks for something that doesn't apply
+    to it. It's like a driving test: you aren't marked down for not reversing a trailer if you didn't
+    bring one.
+</p>
+<p>
+    Each check is a small object with a maximum score and a function that looks at the headers and
+    returns the points earned, a status and a suggested fix. Adding a new check means adding one object.
+</p>
+
+<h2 id="the-hard-part-reading-a-csp-the-way-a-browser-do">The hard part: reading a CSP the way a browser does</h2>
+<p>
+    The obvious version of the CSP check is simple: if the policy contains <code>'unsafe-inline'</code>,
+    flag it. That keyword lets inline scripts run, which is exactly what an attacker's injected script
+    looks like, so it usually defeats the point of having a policy at all.
+</p>
+<p>
+    But browsers have a twist. Since CSP Level 2, if the same list also contains a
+    <strong>nonce</strong> (a random value that changes on every page load) or a <strong>hash</strong> of a
+    specific script, the browser ignores <code>'unsafe-inline'</code> completely. Think of a party where
+    the sign says "anyone with a wristband gets in", but tonight's wristbands carry a secret stamp. Once
+    the stamp rule exists, an old plain wristband gets you nowhere. The same keyword can be harmless or
+    fatal depending on what sits next to it.
+</p>
+<p>So the rule has to read the whole directive before it judges any single word in it:</p>
+<pre><code>const strict = scripts.some((s) =&gt;
+  s.startsWith("'nonce-") || s.startsWith("'sha") || s === "'strict-dynamic'");
+if (scripts.includes("'unsafe-inline'") &amp;&amp; !strict) {
+  problems.push("'unsafe-inline' allows injected inline scripts");
+}</code></pre>
+<p>
+    It's a small piece of code, but it's the difference between searching for bad words and
+    understanding what the browser will actually do.
+</p>
+
+<h2 id="set-cookie-breaks-the-rules">Set-Cookie breaks the rules</h2>
+<p>
+    When a response repeats a header, the usual convention is to join the values with commas. Every header
+    follows that rule except one: <code>Set-Cookie</code>. A cookie can contain commas itself, most often
+    inside an expiry date such as <code>Expires=Wed, 21 Oct 2026</code>. Join two cookies with commas and
+    you can no longer tell where one ends and the next begins. It's like writing a guest list as
+    "Smith, John, Doe, Jane": is that two people or four?
+</p>
+<p>
+    So the parser keeps every repeated header as a list instead of one joined string. Node's built-in
+    <code>fetch</code> even has a dedicated <code>headers.getSetCookie()</code> method for exactly this
+    reason, and the command-line version uses it.
+</p>
+
+<h2 id="one-engine-three-places-to-run-it">One engine, three places to run it</h2>
+<p>
+    The whole grading engine lives in one file with no page code and no network code in it: text goes in,
+    a report comes out. Because of that, the very same file runs in three places. The web page uses it
+    to grade what you paste. The command-line tool uses it to grade a live URL. The tests use it directly,
+    with no browser and nothing faked. It's one recipe cooked in three kitchens, so it tastes the same
+    everywhere.
+</p>
+<p>
+    The command line also has a <code>--min</code> option, which makes the tool exit with an error when a
+    site grades below a chosen level. Put it in a deployment pipeline and a release fails if someone
+    accidentally removes a security header:
+</p>
+<pre><code>- run: node header-doctor/cli.mjs https://staging.example.com --min B</code></pre>
+
+<h2 id="the-site-that-grades-itself-f">The site that grades itself F</h2>
+<p>
+    The most humbling test was pointing the tool at my own portfolio. It scored an <strong>F</strong>.
+    Not because of anything in the code, but because of where it's hosted: GitHub Pages doesn't let you set
+    response headers at all.
+</p>
+<p>
+    Some protection can be smuggled in through <code>&lt;meta&gt;</code> tags inside the page, which is how
+    the Header Doctor page sets its own policy. But a meta tag can't deliver HTTPS enforcement or
+    <code>frame-ancestors</code>. Those instructions have to arrive with the response itself, before the
+    page is read. It's like taping "fragile" to the inside of the box: by the time anyone sees it, the box
+    has already been handled. The real fix is to control the server, or to put a proxy such as a CDN in
+    front of the site, which is next on my list.
+</p>
+
+<h2 id="a-small-windows-surprise">A small Windows surprise</h2>
+<p>
+    One bug had nothing to do with security. On Windows, the command-line tool crashed with a low-level
+    Node error right at the end. The cause: the code called <code>process.exit()</code> immediately after
+    a network request, while the connection was still closing in the background. That's like slamming the
+    front door while a guest is still in the doorway.
+</p>
+<p>
+    The fix was to set <code>process.exitCode</code> instead, and let Node finish its work and close by
+    itself. Same exit code, no slammed door.
+</p>
+
+<h2 id="what-i-d-take-away">What I'd take away</h2>
+<ul>
+    <li><strong>A missing header is a default, not a decision.</strong> Browsers keep the early web's trusting
+        behaviour so old sites keep working. Every protection is something a site has to switch on.</li>
+    <li><strong>Read rules the way the browser does.</strong> Security keywords change meaning depending on
+        their neighbours, so a checker has to understand the whole directive, not search for one word.</li>
+    <li><strong>Where you host decides what you can protect.</strong> Check which headers your platform lets
+        you set before you promise anyone an A.</li>
+    <li><strong>Keep the core pure.</strong> An engine with no page or network code can be shared by every
+        interface and tested without any setup. The project's 11 tests use only Node's built-in test runner.</li>
+    <li><strong>Grades are a start, not a certificate.</strong> Headers are one layer of a site's security.
+        A site can score A+ and still have broken access control.</li>
+</ul>
+<p>
+    The code is on <a href="https://github.com/tejashvi09/header-doctor">GitHub</a>, and the next build is
+    up next on the <a href="../builds/">100 Builds</a> page.
+</p>
+        </article>
+
+<!-- blog:quiz -->
+        <section class="card post-quiz" aria-labelledby="quiz-title">
+            <p class="post-toc-title">Check yourself · 3 questions</p>
+            <h2 id="quiz-title" class="quiz-title">Did it stick?</h2>
+            <ol class="quiz-list">
+                <li class="quiz-q">
+                    <p class="quiz-ask">Why do browsers still allow plain HTTP, framing by any site and file-type guessing by default?</p>
+                    <div class="quiz-opts"><button type="button" class="quiz-opt">Those behaviours make pages load faster</button><button type="button" class="quiz-opt" data-ok>Switching those defaults off would break millions of old sites</button><button type="button" class="quiz-opt">Browser makers don&#x27;t consider them risky</button></div>
+                    <p class="quiz-why" hidden>Old pages still depend on the early web&#x27;s trusting behaviour, so the safer behaviour is something each site has to opt in to.</p>
+                </li>
+                <li class="quiz-q">
+                    <p class="quiz-ask">A Content-Security-Policy lists both &#x27;unsafe-inline&#x27; and a nonce. What does a modern browser do?</p>
+                    <div class="quiz-opts"><button type="button" class="quiz-opt" data-ok>Ignores &#x27;unsafe-inline&#x27; and only runs inline scripts carrying the nonce</button><button type="button" class="quiz-opt">Runs every inline script, because &#x27;unsafe-inline&#x27; wins</button><button type="button" class="quiz-opt">Throws the whole policy away as contradictory</button></div>
+                    <p class="quiz-why" hidden>Since CSP Level 2, a nonce or hash in the same list makes the browser ignore &#x27;unsafe-inline&#x27;. Same keyword, harmless or fatal depending on its neighbours.</p>
+                </li>
+                <li class="quiz-q">
+                    <p class="quiz-ask">Why can&#x27;t a &lt;meta&gt; tag lift a GitHub Pages site out of an F?</p>
+                    <div class="quiz-opts"><button type="button" class="quiz-opt">GitHub strips meta tags from every page</button><button type="button" class="quiz-opt">Browsers no longer read meta tags at all</button><button type="button" class="quiz-opt" data-ok>HTTPS enforcement and frame-ancestors must arrive with the response, before the page is read</button></div>
+                    <p class="quiz-why" hidden>It&#x27;s &quot;fragile&quot; taped inside the box: by the time the page is read, it&#x27;s too late. The fix is a server or proxy that can set real headers.</p>
+                </li>
+            </ol>
+            <div class="quiz-end"><p class="quiz-score" aria-live="polite"></p><button type="button" class="quiz-retry" hidden>Try again</button></div>
+        </section>
+<!-- /blog:quiz -->
+<!-- blog:next -->
+        <section class="read-next" aria-label="Read next">
+            <h2 class="b-section-title">Read next</h2>
+            <div class="read-next-grid">
+                <article class="card post-card has-cover">
+                    <div class="cover">
+                        <svg viewBox="0 0 600 250" class="sr" aria-hidden="true">
+                            <!-- White-box review: one request is followed from the door to the database. The "is it theirs?" check fails, then is fixed. -->
+                            <rect class="sr-req" x="190" y="22" width="220" height="34" rx="17"/>
+                            <text class="sr-req-t" x="300" y="44">GET /orders/1042</text>
+                            <line class="sr-track" x1="70" y1="128" x2="530" y2="128"/>
+                            <line class="sr-trail" x1="70" y1="128" x2="530" y2="128" pathLength="100"/>
+                            <g class="sr-node" style="--i:0"><circle cx="70" cy="128" r="22"/><text x="70" y="176">route</text></g>
+                            <g class="sr-node" style="--i:1"><circle cx="223" cy="128" r="22"/><text x="223" y="176">logged in?</text></g>
+                            <g class="sr-node" style="--i:2"><circle cx="377" cy="128" r="22"/><text x="377" y="176">is it theirs?</text></g>
+                            <g class="sr-node" style="--i:3"><circle cx="530" cy="128" r="22"/><text x="530" y="176">database</text></g>
+                            <g class="sr-mark m0"><path d="M62 128 l6 6 l11 -12"/></g>
+                            <g class="sr-mark m1"><path d="M215 128 l6 6 l11 -12"/></g>
+                            <g class="sr-mark bad"><path d="M369 120 l16 16 M385 120 l-16 16"/></g>
+                            <g class="sr-mark fix"><path d="M369 128 l6 6 l11 -12"/></g>
+                            <g class="sr-mark m3"><path d="M522 128 l6 6 l11 -12"/></g>
+                            <circle class="sr-packet" cx="70" cy="128" r="7"/>
+                            <g class="sr-chip bad-chip"><rect x="292" y="196" width="170" height="30" rx="15"/><text x="377" y="216">someone else's order!</text></g>
+                            <g class="sr-chip fix-chip"><rect x="292" y="196" width="170" height="30" rx="15"/><text x="377" y="216">fixed · 403 for others</text></g>
+                        </svg>
+                    </div>
+                    <div class="post-body">
+                        <p class="kicker"><time datetime="2026-12-27">Dec 2026</time> · 7 min read</p>
+                        <h3><a href="security-review.html">What I learned doing my first white-box security review</a></h3>
+                    </div>
+                </article>
+                <article class="card post-card has-cover">
+                    <div class="cover">
+                        <svg viewBox="0 0 600 250" class="sm" aria-hidden="true">
+                            <!-- SMS compliance: a message leaves send(), is matched against its pre-approved template at the operator's gate, then lands on the phone. -->
+                            <rect class="sm-box" x="22" y="92" width="128" height="64" rx="10"/>
+                            <text class="sm-code" x="86" y="120">sms.send(</text>
+                            <text class="sm-code" x="86" y="138">otp, user)</text>
+                            <rect class="sm-gate" x="214" y="34" width="190" height="182" rx="12"/>
+                            <text class="sm-gate-t" x="309" y="58">template check</text>
+                            <rect class="sm-tpl" x="230" y="72" width="158" height="62" rx="8"/>
+                            <text class="sm-tpl-t" x="240" y="94">Your OTP is</text>
+                            <rect class="sm-slot" x="322" y="81" width="58" height="18" rx="4"/>
+                            <text class="sm-slot-t" x="351" y="94">{#var#}</text>
+                            <text class="sm-tpl-t" x="240" y="122">Valid 10 min. -BRAND</text>
+                            <g class="sm-verdict"><circle cx="309" cy="176" r="17"/><path d="M301 176 l6 6 l11 -12"/></g>
+                            <text class="sm-verdict-t" x="309" y="208">matches · approved</text>
+                            <g class="sm-msg"><rect x="156" y="110" width="52" height="28" rx="8"/><text x="182" y="129">OTP</text></g>
+                            <rect class="sm-phone" x="462" y="26" width="112" height="198" rx="18"/>
+                            <rect class="sm-notch" x="500" y="36" width="36" height="6" rx="3"/>
+                            <g class="sm-bubble"><rect x="474" y="96" width="90" height="56" rx="10"/><text x="484" y="116">Your OTP is</text><text class="sm-bubble-n" x="484" y="136">482913</text></g>
+                            <text class="sm-delivered" x="518" y="176">✓ delivered</text>
+                        </svg>
+                    </div>
+                    <div class="post-body">
+                        <p class="kicker"><time datetime="2026-12-27">Dec 2026</time> · 7 min read</p>
+                        <h3><a href="sms-compliance-india.html">How transactional SMS compliance works in India, from a developer&#x27;s view</a></h3>
+                    </div>
+                </article>
+            </div>
+        </section>
+<!-- /blog:next -->
+        <footer class="page-foot">
+            <a class="back" href="./">← More writing</a>
+            <a class="cta" href="mailto:tejashviwork@gmail.com" style="margin-top:0">Reply by email<svg class="ic" aria-hidden="true"><use href="#i-right-cs"/></svg></a>
+        </footer>
+    </main>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-right-cs" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+    </svg>
+    <script src="../script.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<svg viewBox="0 0 600 250" class="hl" aria-hidden="true">
+    <!-- Header Doctor lessons: a CSP's 'unsafe-inline' is flagged as dangerous, then a nonce appears beside it and the browser ignores it. -->
+    <rect class="hl-box" x="24" y="34" width="552" height="70" rx="12"/>
+    <text class="hl-key" x="44" y="76">script-src</text>
+    <text class="hl-src" x="160" y="76">'self'</text>
+    <g class="hl-unsafe"><rect x="222" y="54" width="150" height="32" rx="7"/><text x="297" y="76">'unsafe-inline'</text></g>
+    <line class="hl-strike" x1="230" y1="70" x2="364" y2="70"/>
+    <g class="hl-nonce"><rect x="384" y="54" width="170" height="32" rx="7"/><text x="469" y="76">'nonce-r4nd0m'</text></g>
+    <g class="hl-verdict bad"><circle cx="60" cy="160" r="18"/><path d="M53 153 l14 14 M67 153 l-14 14"/><text x="92" y="157">injected inline scripts can run</text><text class="hl-sub" x="92" y="177">CSP grade drops · fix suggested</text></g>
+    <g class="hl-verdict ok"><circle cx="60" cy="160" r="18"/><path d="M51 160 l6 6 l12 -13"/><text x="92" y="157">nonce present, so 'unsafe-inline' is ignored</text><text class="hl-sub" x="92" y="177">only scripts carrying tonight's stamp run</text></g>
+    <g class="hl-grade"><rect x="470" y="140" width="106" height="70" rx="12"/><text class="hl-g bad" x="523" y="187">C</text><text class="hl-g ok" x="523" y="187">A+</text></g>
+</svg>
