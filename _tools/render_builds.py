@@ -19,7 +19,7 @@ It also draws builds/og.jpg (the link preview) and, if ../github-profile/README.
 refreshes the 100 Builds block in the GitHub profile README (between the builds:start/end markers).
 Folders starting with "_" are not published by GitHub Pages.
 """
-import html, json, pathlib, re
+import html, json, pathlib, re, sys
 from datetime import date, timedelta
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -29,6 +29,9 @@ USER = "tejashvi09"
 SITE = "https://tejashvitiwari.com"
 OG = ROOT / "builds" / "og.jpg"
 PROFILE = ROOT.parent / "github-profile" / "README.md"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from tech import TECH, SPRITE_URL, brand   # noqa: E402  logos for stack names
+
 ALL_REPOS = f"https://github.com/search?q=user%3A{USER}+topic%3A100-builds&type=repositories"
 
 
@@ -54,6 +57,21 @@ def ci(b):
         return ""
     run = f"{b['repo']}/actions/workflows/{b['ci']}"
     return f'<a class="b-ci" href="{e(run)}" target="_blank" rel="noopener"><img src="{e(run)}/badge.svg" alt="Test status" height="20" loading="lazy"></a>'
+
+
+def tech_name(name, tag="span", cls="b-tech"):
+    """A stack name with its logo, if Simple Icons has one."""
+    label = e(name)
+    if name not in TECH:
+        return f'<{tag} class="{cls}">{label}</{tag}>'
+    slug, hexcode = TECH[name]
+    colour = brand(hexcode)
+    style = f' style="--brand:{colour}"' if colour else ""
+    return f'<{tag} class="{cls} has-logo"{style}><svg class="ti" aria-hidden="true"><use href="{SPRITE_URL}#t-{slug}"/></svg>{label}</{tag}>'
+
+
+def stack_chips(b):
+    return "".join(tech_name(x.strip()) for x in b.get("stack", "").split(",") if x.strip())
 
 
 def chips(b):
@@ -164,7 +182,7 @@ def tracks(shipped):
             s = s.strip()
             if s and s not in stack:
                 stack.append(s)
-    stack_html = (f'<p class="b-stack-so-far"><span>Stack so far</span>{"".join(f"<b>{e(s)}</b>" for s in stack)}</p>'
+    stack_html = (f'<p class="b-stack-so-far"><span>Stack so far</span>{"".join(tech_name(x, "b", "b-tech") for x in stack)}</p>'
                   if stack else "")
     return f"""<div class="card b-tracks" role="group" aria-label="Skill tracks">
                 <p class="b-panel-title">Skill tracks</p>
@@ -223,7 +241,7 @@ def feature(b, label, cls, wide):
                     <p class="b-feature-num">#{b['n']:03d}</p>
                     <h2>{e(b['name'])}</h2>
                     <p>{code(e(b.get('desc', '')))}</p>
-                    <div class="b-meta"><ul class="b-areas">{chips(b)}</ul><span class="b-stack">{e(b.get('stack', ''))}</span>{links(b)}</div>
+                    <div class="b-meta"><ul class="b-areas">{chips(b)}</ul><span class="b-stack">{stack_chips(b)}</span>{links(b)}</div>
                 </div>
             </article>"""
 
@@ -250,7 +268,7 @@ def card(b):
                         <h3>{title}</h3>
                         <p>{code(e(b.get('desc', '')))}</p>
 {notes(b)}
-                        <div class="b-meta"><ul class="b-areas">{chips(b)}</ul><span class="b-stack">{e(b.get('stack', ''))}</span>{links(b)}{ci(b)}</div>
+                        <div class="b-meta"><ul class="b-areas">{chips(b)}</ul><span class="b-stack">{stack_chips(b)}</span>{links(b)}{ci(b)}</div>
                     </div>
                 </article>"""
 
