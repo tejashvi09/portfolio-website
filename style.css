@@ -715,10 +715,20 @@ kbd { font-family: var(--mono); font-size: .75rem; padding: .05rem .4rem; border
 .writing-posts { padding: .5rem 1.4rem 1.3rem; }
 .writing-posts ol { list-style: none; margin: 0; padding: 0; display: grid; }
 .writing-posts li + li { border-top: 1px solid var(--line); }
-.writing-posts .post-link { display: flex; justify-content: space-between; align-items: baseline; gap: .4rem 1.2rem; flex-wrap: wrap; padding: .9rem 0; }
-.writing-posts .post-link strong { color: var(--text); font-weight: 600; font-size: .98rem; line-height: 1.4; transition: color .2s; }
-.writing-posts .post-link span { font: .7rem var(--mono); color: var(--muted); white-space: nowrap; }
-.writing-posts .post-link:hover strong { color: var(--accent); }
+/* every row the same on every screen: title, then date · topic · time, with an arrow you can aim a thumb at */
+.writing-posts .post-link { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .35rem 1rem; padding: 1rem 0; min-height: 3rem;
+    -webkit-tap-highlight-color: transparent; }
+.writing-posts .post-link strong { grid-column: 1; color: var(--text); font-weight: 600; font-size: .98rem; line-height: 1.4; transition: color .2s; }
+.writing-posts .post-link span { grid-column: 1; font: .7rem var(--mono); color: var(--muted); }
+.writing-posts .post-link::after { content: "→"; grid-column: 2; grid-row: 1 / span 2; color: var(--muted); font-size: 1.05rem; transition: transform .25s var(--ease), color .2s; }
+.writing-posts .post-link:hover strong, .writing-posts .post-link:active strong { color: var(--accent); }
+.writing-posts .post-link:hover::after, .writing-posts .post-link:active::after { color: var(--accent); transform: translateX(4px); }
+.writing-posts .post-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+@media (max-width: 600px) {
+    .writing-posts { padding: .3rem 1.1rem 1.1rem; }
+    .writing-posts .post-link { padding: 1.05rem 0; }
+    .writing-posts .post-link strong { font-size: 1rem; }
+}
 
 /* =====================================================================
    Easter eggs: terminal + magic mode
