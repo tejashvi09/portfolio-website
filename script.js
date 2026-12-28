@@ -160,11 +160,17 @@ const pond = (function () {
     let wispKind = "midnight", lastSolar = null;
     // A 30-second catching game in every theme: click the theme's creature to start
     const GAMES = {
-        koi:      { name: "Koi catch",    noun: "koi",            hint: "Click a koi to play a game · click the water to feed them" },
+        koi:      { name: "Koi fishing",  noun: "points",         hint: "Click a koi to go fishing · click the water to feed them", secs: 45 },
         solar:    { name: "Command stars", noun: "correct", hint: "Click a planet or a shooting star to play Command stars, a guess-the-command game", secs: 120, quiz: true },
         midnight: { name: "Firefly hunt", noun: "fireflies", hint: "Click a glowing firefly to play a game" },
     };
     const game = { on: false, score: 0, end: 0, left: 0, key: "koi", nextSpawn: 0 };
+    // Koi fishing (Blossom): a bobber follows the pointer (or drops where you tap). A koi swims up and nibbles,
+    // the bobber twitches; then it bites and the bobber plunges. Strike in that short window to reel it in.
+    // Strike too early and it bolts; too late and it steals the bait; drag the line fast and the koi scatter.
+    const fishing = { x: 0, y: 0, tx: 0, ty: 0, speed: 0, state: "idle", f: null, until: 0, t0: 0, sx: 0, sy: 0, rest: 0, caught: 0, touch: false, streak: 0, perfect: false, biteAt: 0 };
+    const BITE_MS = 1100, PERFECT_MS = 350;
+    const fishingOn = () => game.on && scene === "koi";
     // Command stars: a task appears, four shooting stars fly past with a command each; click the right one
     const QUESTIONS = [
         ["Undo the last commit but keep its changes staged", "git reset --soft HEAD~1", "git revert HEAD", "git reset --hard HEAD~1", "git checkout HEAD~1"],
@@ -230,9 +236,15 @@ const pond = (function () {
             if (!f.target || now > f.retarget || Math.hypot(f.target.x - head.x, f.target.y - head.y) < 40) pickTarget(f);
             tx = f.target.x; ty = f.target.y;
         }
+        if (fishingOn() && !(fishing.state === "reel" && f === fishing.f)) {
+            const hd = Math.hypot(fishing.x - head.x, fishing.y - head.y);
+            if (f.spook > now) { tx = head.x + (head.x - fishing.x) * 3; ty = head.y + (head.y - fishing.y) * 3; boost = 2.6; }
+            else if ((fishing.state === "nibble" || fishing.state === "bite") && f === fishing.f) { tx = fishing.x; ty = fishing.y; boost = .3; }
+            else if (fishing.state === "idle" && now > fishing.rest && hd < 360 && !best) { tx = fishing.x; ty = fishing.y; boost = 1.6; }
+        }
         // Scatter from a cursor that moves fast and close
         const pd = Math.hypot(pointer.x - head.x, pointer.y - head.y);
-        if (pd < 120 && pointer.speed > 6 && now - pointer.t < 200) {
+        if (!fishingOn() && pd < 120 && pointer.speed > 6 && now - pointer.t < 200) {
             tx = head.x + (head.x - pointer.x) * 3; ty = head.y + (head.y - pointer.y) * 3; boost = 3;
         }
         // Keep a little distance from the other fish
@@ -244,7 +256,7 @@ const pond = (function () {
         let want = Math.atan2(ty - head.y, tx - head.x) - f.a;
         want = Math.atan2(Math.sin(want), Math.cos(want));       // shortest turn
         f.a += Math.max(-.06, Math.min(.06, want * .08)) * (boost > 1 ? 1.6 : 1);
-        f.speed += ((boost * (game.on ? 1.8 : 1) * (.75 + .25 * Math.sin(now / 900 + f.phase))) - f.speed) * .05;
+        f.speed += ((boost * (game.on && scene !== "koi" ? 1.8 : 1) * (.75 + .25 * Math.sin(now / 900 + f.phase))) - f.speed) * .05;
     }
 
     function move(f, dt) {
@@ -259,6 +271,9 @@ const pond = (function () {
         const m = 80;
         if (head.x < -m) shift(f, w + 2 * m, 0); else if (head.x > w + m) shift(f, -w - 2 * m, 0);
         if (head.y < -m) shift(f, 0, h + 2 * m); else if (head.y > h + m) shift(f, 0, -h - 2 * m);
+        follow(f);
+    }
+    function follow(f) {
         const seg = SEG * f.size;
         for (let i = 1; i < f.spine.length; i++) {
             const p = f.spine[i], q = f.spine[i - 1];
@@ -291,14 +306,14 @@ const pond = (function () {
         }
         ctx.fill();
         // Body: one union of circles, so the alpha stays even
-        ctx.globalAlpha = bodyAlpha;
-        ctx.fillStyle = colors.accent;
+        ctx.globalAlpha = f.golden ? .85 : bodyAlpha;
+        ctx.fillStyle = f.golden ? "#f2b233" : colors.accent;
         ctx.beginPath();
         s.forEach((p, i) => { ctx.moveTo(p.x + PROFILE[i] * k, p.y); ctx.arc(p.x, p.y, PROFILE[i] * k, 0, Math.PI * 2); });
         ctx.fill();
         // Koi markings
         ctx.globalAlpha = .55;
-        ctx.fillStyle = colors.accent2;
+        ctx.fillStyle = f.golden ? "#fff1c2" : colors.accent2;
         ctx.beginPath();
         for (const i of [1, 4, 5]) { const p = s[i]; ctx.moveTo(p.x + PROFILE[i] * .5 * k, p.y); ctx.arc(p.x, p.y, PROFILE[i] * .5 * k, 0, Math.PI * 2); }
         ctx.fill();
@@ -610,6 +625,114 @@ const pond = (function () {
         ctx.textAlign = "start"; ctx.globalAlpha = 1;
     }
 
+    // ----- Koi fishing -----
+    const fishValue = (f) => f.golden ? [5, "golden koi"] : f.size >= 1.08 ? [2, "big koi"] : [1, "koi"];
+    function fishStart(now) {
+        const x = pointer.x > -1e3 ? pointer.x : w / 2, y = pointer.y > -1e3 ? pointer.y : h / 2;
+        Object.assign(fishing, { x, y: -30, tx: x, ty: y, speed: 0, state: "idle", f: null, rest: now + 700, caught: 0, touch: lastTouch, streak: 0 });
+        school.forEach((f) => { f.golden = false; f.spook = 0; });
+        school[Math.floor(Math.random() * school.length)].golden = true;
+        document.body.classList.add("fishing");
+        setQuestion(coarse ? "Tap to drop the bobber near a koi. When it plunges, tap! Golden koi add time." : "Hold the bobber near a koi. When it plunges, click! Golden koi add time.", "miss");
+        setTimeout(() => { if (fishingOn()) qline.hidden = true; }, 4500);
+    }
+    function fishStop() {
+        document.body.classList.remove("fishing");
+        fishing.state = "idle"; fishing.f = null;
+        school.forEach((f) => { f.golden = false; f.spook = 0; });
+    }
+    function fishMiss(text, now, gentle) {
+        if (fishing.f) fishing.f.spook = now + (gentle ? 700 : 1600);
+        pops.push({ x: fishing.x, y: fishing.y - 6, age: 0, txt: text });
+        if (fishing.streak >= 3) pops.push({ x: fishing.x, y: fishing.y + 18, age: 0, txt: "streak lost" });
+        Object.assign(fishing, { state: "idle", f: null, rest: now + (gentle ? 250 : 500), streak: gentle ? fishing.streak : 0 });
+    }
+    function fishUpdate(dt, now) {
+        const F = fishing;
+        if (F.state === "reel") {
+            const t = Math.min(1, (now - F.t0) / 800), e = t * t;
+            F.x = F.sx + (F.sx < w / 2 ? 40 : -40) * e; F.y = F.sy + (-80 - F.sy) * e;
+            const f = F.f, head = f.spine[0];
+            head.x = F.x + Math.sin(now / 45) * 4; head.y = F.y + 8; f.phase += .6 * dt; follow(f);
+            if (t >= 1) {
+                let [pts, label] = fishValue(f);
+                F.caught++; F.streak++;
+                const extras = [];
+                if (F.perfect) { pts += 1; extras.push("perfect"); }
+                if (F.streak >= 3) { pts += 1; extras.push(`🔥 ${F.streak} streak`); }
+                if (f.golden) { game.end += 5000; extras.push("+5s"); }
+                game.score += pts;
+                pops.push({ x: F.sx, y: Math.max(40, F.sy * .35), age: 0, txt: `+${pts} ${label}` });
+                if (extras.length) pops.push({ x: F.sx, y: Math.max(40, F.sy * .35) + 22, age: 0, txt: extras.join(" · ") });
+                respawnEdge(f); f.golden = Math.random() < .14; f.spook = 0;
+                Object.assign(F, { state: "idle", f: null, rest: now + 500, y: -30 });
+                hudRender();
+            }
+            return;
+        }
+        if (!F.touch) { F.tx = Math.max(10, Math.min(w - 10, pointer.x)); F.ty = Math.max(30, Math.min(h - 10, pointer.y)); }
+        const ox = F.x, oy = F.y, k = Math.min(1, .16 * dt);
+        F.x += (F.tx - F.x) * k; F.y += (F.ty - F.y) * k;
+        F.speed = Math.hypot(F.x - ox, F.y - oy) / dt;
+        // Dragging the line fast spooks every koi close by
+        if (F.speed > 32 && now > F.rest) {
+            for (const f of school) if (Math.hypot(f.spine[0].x - F.x, f.spine[0].y - F.y) < 90) f.spook = now + 900;
+            if (F.state !== "idle") fishMiss("easy, too fast", now, true);
+        }
+        if (F.state === "idle" && now > F.rest) {
+            const f = school.find((f) => !(f.spook > now) && Math.hypot(f.spine[0].x - F.x, f.spine[0].y - F.y) < 26 * f.size);
+            if (f) Object.assign(F, { state: "nibble", f, until: now + rand(350, 1000) });
+        } else if (F.state === "nibble") {
+            if (Math.hypot(F.f.spine[0].x - F.x, F.f.spine[0].y - F.y) > 70) Object.assign(F, { state: "idle", f: null });
+            else if (now > F.until) {
+                Object.assign(F, { state: "bite", until: now + BITE_MS, biteAt: now });
+                ripples.push({ x: F.x, y: F.y, r: 3, a: .9 }, { x: F.x, y: F.y, r: 10, a: .6 });
+                pops.push({ x: F.x, y: F.y - 22, age: 0, txt: coarse ? "TAP!" : "CLICK!" });
+            }
+        } else if (F.state === "bite" && now > F.until) fishMiss("stole the bait!", now);
+    }
+    function fishStrike(e, now) {
+        const F = fishing;
+        F.touch = e.pointerType !== "mouse";
+        if (F.state === "bite") {
+            Object.assign(F, { state: "reel", t0: now, sx: F.x, sy: F.y, perfect: now - F.biteAt < PERFECT_MS });
+            burst(F.x, F.y, colors.accent); ripples.push({ x: F.x, y: F.y, r: 4, a: .9 });
+            qline.hidden = true;
+        } else if (F.state === "nibble") fishMiss("too early, wait for the plunge", now, true);
+        else if (F.state === "idle") {
+            if (F.touch) { F.tx = e.clientX; F.ty = Math.max(30, e.clientY); }
+            ripples.push({ x: F.touch ? e.clientX : F.x, y: F.touch ? e.clientY : F.y, r: 2, a: .4 });
+        }
+    }
+    function drawTackle(now) {
+        const F = fishing;
+        if (!fishingOn()) return;
+        let bob = 0, sink = 0;
+        if (F.state === "nibble") bob = Math.sin(now / 55) * 1.6 + (Math.sin(now / 230) > .7 ? 2.5 : 0);
+        if (F.state === "bite") { bob = 5 + Math.sin(now / 40) * 1.5; sink = .45; }
+        const bx = F.x, by = F.y + bob, tipX = bx + (bx < w / 2 ? 70 : -70), tipY = -8;
+        ctx.globalAlpha = .75; ctx.strokeStyle = colors.accent; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(tipX, tipY);
+        ctx.quadraticCurveTo((tipX + bx) / 2, by * .6 + 24, bx, by - 6); ctx.stroke();
+        // The bobber: a two-tone float, half under when a koi bites
+        ctx.globalAlpha = 1 - sink * .6;
+        ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(bx, by, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = colors.accent; ctx.beginPath(); ctx.arc(bx, by, 6, Math.PI, 0); ctx.fill();
+        ctx.strokeStyle = colors.accent; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(bx, by, 6, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx, by - 6); ctx.lineTo(bx, by - 10); ctx.stroke();
+        if (F.state === "bite") {
+            const left = Math.max(0, (F.until - now) / BITE_MS);
+            ctx.globalAlpha = .85; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.arc(bx, by, 16 + Math.sin(now / 70) * 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left); ctx.stroke();
+            ctx.lineWidth = 1.2;
+        }
+        if (F.state === "bite" || F.state === "nibble") {
+            ctx.globalAlpha = F.state === "bite" ? .6 : .25;
+            ctx.beginPath(); ctx.ellipse(bx, by + 4, 12 + Math.sin(now / 90) * 2, 4, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+    }
+
     const hud = document.createElement("div");
     hud.className = "game-hud"; hud.hidden = true; hud.setAttribute("role", "status");
     hud.innerHTML = `<b class="g-name"></b><span class="g-score"></span><span class="g-time"></span><span class="g-best"></span>` +
@@ -640,6 +763,7 @@ const pond = (function () {
         qline.hidden = true;
         if (GAMES[game.key].quiz) { quiz.qs = shuffle(QUESTIONS.slice()).slice(0, QUIZ_LEN); quiz.i = 0; comets.length = 0; quizRound(); }
         food.length = 0;
+        if (game.key === "koi") fishStart(performance.now());
         hud.hidden = false; hud.classList.remove("over"); hud.querySelector(".g-again").hidden = true;
         document.body.classList.add("playing");
         chip.hidden = true;
@@ -654,6 +778,7 @@ const pond = (function () {
         hudRender(true);
         if (game.score > best) hud.querySelector(".g-best").textContent = "new best!";
         hud.classList.add("over"); hud.querySelector(".g-again").hidden = false;
+        if (game.key === "koi") { setQuestion(fishing.caught ? `${fishing.caught} koi landed for ${game.score} points.` : "No bites this time. The koi are patient. Try again?", "miss"); fishStop(); }
         if (GAMES[game.key].quiz) setQuestion(game.score === quiz.qs.length ? "Perfect run. Every command right." : game.score >= quiz.qs.length / 2 ? "Nice. You know your way around a terminal." : "Keep shipping. Try another round?");
         quiz.stars = [];
         setTimeout(() => { if (!game.on) qline.hidden = true; }, 5000);
@@ -663,6 +788,7 @@ const pond = (function () {
         game.on = false; clearTimeout(hideTimer); clearInterval(tickTimer);
         document.body.classList.remove("playing");
         hud.hidden = true; qline.hidden = true; quiz.stars = [];
+        fishStop();
     }
     function gameTick(now) {
         const left = Math.max(0, Math.ceil((game.end - now) / 1000));
@@ -677,8 +803,13 @@ const pond = (function () {
 
     function koiScene(dt, now) {
         if (glow) { ctx.shadowColor = colors.accent; ctx.shadowBlur = 12; } else ctx.shadowBlur = 0;
-        for (const f of school) { steer(f, now); move(f, dt); drawFish(f); }
+        if (fishingOn()) fishUpdate(dt, now);
+        for (const f of school) {
+            if (!(fishingOn() && fishing.state === "reel" && f === fishing.f)) { steer(f, now); move(f, dt); }
+            drawFish(f);
+        }
         ctx.shadowBlur = 0;
+        drawTackle(now);
         // Food pellets bob and slowly fade
         for (let i = food.length - 1; i >= 0; i--) {
             const p = food[i];
@@ -727,6 +858,7 @@ const pond = (function () {
     addEventListener("pointerdown", (e) => {
         if (e.button !== 0 || e.target.closest("a, button, input, .terminal, .quest, .theme-menu, .game-hud, .quest-toast, .game-q")) return;
         const hit = hitTest(e.clientX, e.clientY);
+        if (fishingOn()) return fishStrike(e, performance.now());
         if (game.on) { if (hit) catchIt(hit, e.clientX, e.clientY); else if (scene === "koi") ripples.push({ x: e.clientX, y: e.clientY, r: 2, a: .35 }); return; }
         if (e.pointerType !== "mouse") { if (!hit && !e.target.closest(TEXTY)) feedOrLaunch(e); return; }
         if (e.target.closest(TEXTY)) return;
