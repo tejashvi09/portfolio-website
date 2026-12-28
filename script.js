@@ -160,42 +160,56 @@ const pond = (function () {
     let wispKind = "midnight", lastSolar = null;
     // A 30-second catching game in every theme: click the theme's creature to start
     const GAMES = {
-        koi:      { name: "Koi catch",    noun: "koi",            hint: "Click a koi to play a game · click the water to feed them" },
-        solar:    { name: "Command stars", noun: "correct", hint: "Click a planet or a shooting star to play Command stars, a guess-the-command game", secs: 120, quiz: true },
+        koi:      { name: "Koi fishing",  noun: "points",         hint: "Click a koi to go fishing · click the water to feed them", secs: 45 },
+        solar:    { name: "Command stars", noun: "correct", hint: "Click a planet or a shooting star to play Command stars, a quick developer quiz", secs: 120, quiz: true },
         midnight: { name: "Firefly hunt", noun: "fireflies", hint: "Click a glowing firefly to play a game" },
     };
     const game = { on: false, score: 0, end: 0, left: 0, key: "koi", nextSpawn: 0 };
-    // Command stars: a task appears, four shooting stars fly past with a command each; click the right one
+    // Koi fishing (Blossom): a bobber follows the pointer (or drops where you tap). A koi swims up and nibbles,
+    // the bobber twitches; then it bites and the bobber plunges. Strike in that short window to reel it in.
+    // Strike too early and it bolts; too late and it steals the bait; drag the line fast and the koi scatter.
+    const fishing = { x: 0, y: 0, tx: 0, ty: 0, speed: 0, state: "idle", f: null, until: 0, t0: 0, sx: 0, sy: 0, rest: 0, caught: 0, touch: false, streak: 0, perfect: false, biteAt: 0 };
+    const BITE_MS = 1100, PERFECT_MS = 350;
+    const fishingOn = () => game.on && scene === "koi";
+    // Command stars: a task appears, four shooting stars fly past with an answer each; click the right one.
+    // Short, familiar tasks with near-miss wrong answers, plus a one-line why after each answer.
     const QUESTIONS = [
-        ["Undo the last commit but keep its changes staged", "git reset --soft HEAD~1", "git revert HEAD", "git reset --hard HEAD~1", "git checkout HEAD~1"],
-        ["Show unstaged changes line by line", "git diff", "git diff --staged", "git show", "git log --oneline"],
-        ["Create a new branch and switch to it", "git switch -c feature", "git branch -d feature", "git merge feature", "git checkout feature"],
-        ["Put uncommitted work aside for later", "git stash", "git commit --amend", "git clean -fd", "git reset"],
-        ["Show the commit history, one line each", "git log --oneline", "git show", "git blame", "git status"],
-        ["See who last changed each line of a file", "git blame app.js", "git log app.js", "git diff app.js", "git show app.js"],
-        ["Throw away local edits to one file", "git restore app.js", "git rm app.js", "git add app.js", "git stash pop"],
-        ["Copy one commit from another branch onto this one", "git cherry-pick a1b2c3", "git merge a1b2c3", "git rebase a1b2c3", "git revert a1b2c3"],
-        ["Fix the message of the last commit", "git commit --amend", "git rebase --continue", "git reset HEAD", "git tag -a"],
-        ["Find what is listening on port 3000", "lsof -i :3000", "ps aux", "kill -9 3000", "netstat -r"],
-        ["Watch a log file as new lines arrive", "tail -f app.log", "cat app.log", "head -n 20 app.log", "wc -l app.log"],
-        ["Search every file below here for \"TODO\"", "grep -r \"TODO\" .", "find . -name TODO", "locate TODO", "cat * TODO"],
-        ["Make a script executable", "chmod +x deploy.sh", "chown deploy.sh", "export deploy.sh", "sudo deploy.sh"],
-        ["How much disk space a folder uses", "du -sh logs/", "df -h", "ls -l logs/", "free -h"],
-        ["Copy a file to a server over SSH", "scp build.zip me@host:/srv", "cp build.zip me@host:/srv", "ssh me@host build.zip", "ping host"],
-        ["Stop the process with PID 4821", "kill 4821", "ps 4821", "bg 4821", "top 4821"],
-        ["Fetch only the response headers of a URL", "curl -I https://api.dev", "curl -O https://api.dev", "ping api.dev", "wget -q api.dev"],
-        ["Count the lines in a file", "wc -l data.csv", "head data.csv", "sort data.csv", "uniq data.csv"],
-        ["Print the PATH variable", "echo $PATH", "export PATH", "cat PATH", "set PATH="],
-        ["List only the running containers", "docker ps", "docker ps -a", "docker images", "docker run"],
-        ["Open a shell inside a running container", "docker exec -it api sh", "docker run -it api sh", "docker logs api", "docker start api"],
-        ["Rebuild and start every service in the background", "docker compose up -d --build", "docker compose down", "docker compose ps", "docker compose logs -f"],
-        ["Install exact versions from the lockfile in CI", "npm ci", "npm install", "npm update", "npm audit fix"],
-        ["Create a Python virtual environment", "python -m venv .venv", "pip install venv", "pip freeze", "python -m http.server"],
-        ["Open a Postgres shell on the loans database", "psql -U admin -d loans", "pg_dump loans", "createdb loans", "docker ps loans"],
+        ["Undo the last commit, keep its changes", "git reset --soft HEAD~1", "git revert HEAD", "git reset --hard HEAD~1", "git commit --amend", "--soft moves the branch back; your changes stay staged"],
+        ["Create a branch and switch to it", "git switch -c feat", "git branch -d feat", "git merge feat", "git fetch feat", "-c creates the branch, switch moves you onto it"],
+        ["Put unfinished work aside for later", "git stash", "git reset", "git clean -fd", "git commit -n", "stash shelves your changes; git stash pop brings them back"],
+        ["Who last changed each line of a file?", "git blame", "git log", "git diff", "git show", "blame annotates every line with its commit and author"],
+        ["Fix the last commit's message", "git commit --amend", "git rebase", "git reset HEAD", "git tag -a", "--amend rewrites the latest commit"],
+        ["Copy one commit onto this branch", "git cherry-pick", "git merge", "git rebase", "git revert", "cherry-pick replays a single commit here"],
+        ["See staged changes before committing", "git diff --staged", "git diff", "git status -s", "git log -p", "plain git diff only shows unstaged changes"],
+        ["Follow a log file as it grows", "tail -f app.log", "cat app.log", "head app.log", "less app.log", "-f keeps the file open and prints new lines"],
+        ["Search every file here for TODO", "grep -r TODO .", "find . TODO", "locate TODO", "ls -R TODO", "grep -r searches file contents recursively"],
+        ["Make a script executable", "chmod +x run.sh", "chown run.sh", "sudo run.sh", "export run.sh", "+x adds the execute permission"],
+        ["What's listening on port 3000?", "lsof -i :3000", "ps aux", "kill 3000", "ping :3000", "lsof lists open files, and sockets count as files"],
+        ["Jump back to the previous folder", "cd -", "cd ..", "cd ~", "pwd -", "cd - toggles between your last two folders"],
+        ["Count the lines in a file", "wc -l data.csv", "head data.csv", "sort data.csv", "du data.csv", "wc counts words; -l counts lines"],
+        ["Status code: logged in, but not allowed", "403", "401", "404", "400", "401 means who are you?, 403 means I know you, and no"],
+        ["Status code: the resource was created", "201", "200", "204", "202", "201 Created, ideally with a Location header"],
+        ["Status code: slow down, too many requests", "429", "503", "418", "409", "429 Too Many Requests, the rate limiter's answer"],
+        ["HTTP method to partly update a resource", "PATCH", "PUT", "POST", "GET", "PUT replaces the whole thing; PATCH changes part of it"],
+        ["Stop other sites framing your page", "frame-ancestors", "X-XSS-Protection", "Referrer-Policy", "nosniff", "the CSP frame-ancestors directive blocks clickjacking"],
+        ["typeof null in JavaScript", "\"object\"", "\"null\"", "\"undefined\"", "\"number\"", "a bug from JavaScript's first version, kept forever"],
+        ["\"5\" + 3 in JavaScript", "\"53\"", "8", "NaN", "\"8\"", "+ with a string joins text; \"5\" - 3 would be 2"],
+        ["0.1 + 0.2 === 0.3 in JavaScript", "false", "true", "NaN", "TypeError", "binary floating point gives 0.30000000000000004"],
+        ["[1, 2, 3].map(x => x * 2)", "[2, 4, 6]", "[1, 2, 3]", "12", "undefined", "map returns a new array and leaves the old one alone"],
+        ["SQL: filter groups after GROUP BY", "HAVING", "WHERE", "ORDER BY", "LIMIT", "WHERE filters rows before grouping; HAVING filters groups"],
+        ["SQL: drop duplicate rows from a result", "SELECT DISTINCT", "SELECT UNIQUE", "GROUP ALL", "DROP DUPES", "DISTINCT keeps one copy of each row"],
+        ["List only the running containers", "docker ps", "docker ps -a", "docker images", "docker run", "-a would include the stopped ones too"],
+        ["Open a shell in a running container", "docker exec -it api sh", "docker run -it api sh", "docker logs api", "docker start api", "run starts a new container; exec joins a running one"],
+        ["Install exact versions in CI", "npm ci", "npm install", "npm update", "npm audit fix", "npm ci installs straight from the lockfile, nothing newer"],
+        ["Binary search on a sorted list", "O(log n)", "O(n)", "O(1)", "O(n log n)", "each step halves what is left"],
+        ["Hash map lookup, on average", "O(1)", "O(log n)", "O(n)", "O(n²)", "the hash points straight at the bucket"],
+        ["Best structure for undo history", "Stack", "Queue", "Heap", "Graph", "last in, first out: undo the newest change first"],
+        ["Best structure for a print queue", "Queue", "Stack", "Tree", "Set", "first in, first out: whoever printed first goes first"],
+        ["Sorting algorithm with O(n log n) guaranteed", "Merge sort", "Quick sort", "Bubble sort", "Insertion sort", "quicksort can hit O(n²) on bad pivots"],
     ];
     const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const QUIZ_LEN = 8;
-    const quiz = { qs: [], i: 0, stars: [], state: "ask", until: 0 };
+    const quiz = { qs: [], i: 0, stars: [], state: "ask", until: 0, streak: 0 };
     const coarse = matchMedia("(pointer: coarse)").matches;
     const hintFor = (k) => coarse ? GAMES[k].hint.replace(/Click/g, "Tap").replace(/click/g, "tap") : GAMES[k].hint;
     const gameKey = () => scene === "wisps" ? wispKind : scene;
@@ -230,9 +244,15 @@ const pond = (function () {
             if (!f.target || now > f.retarget || Math.hypot(f.target.x - head.x, f.target.y - head.y) < 40) pickTarget(f);
             tx = f.target.x; ty = f.target.y;
         }
+        if (fishingOn() && !(fishing.state === "reel" && f === fishing.f)) {
+            const hd = Math.hypot(fishing.x - head.x, fishing.y - head.y);
+            if (f.spook > now) { tx = head.x + (head.x - fishing.x) * 3; ty = head.y + (head.y - fishing.y) * 3; boost = 2.6; }
+            else if ((fishing.state === "nibble" || fishing.state === "bite") && f === fishing.f) { tx = fishing.x; ty = fishing.y; boost = .3; }
+            else if (fishing.state === "idle" && now > fishing.rest && hd < 360 && !best) { tx = fishing.x; ty = fishing.y; boost = 1.6; }
+        }
         // Scatter from a cursor that moves fast and close
         const pd = Math.hypot(pointer.x - head.x, pointer.y - head.y);
-        if (pd < 120 && pointer.speed > 6 && now - pointer.t < 200) {
+        if (!fishingOn() && pd < 120 && pointer.speed > 6 && now - pointer.t < 200) {
             tx = head.x + (head.x - pointer.x) * 3; ty = head.y + (head.y - pointer.y) * 3; boost = 3;
         }
         // Keep a little distance from the other fish
@@ -244,7 +264,7 @@ const pond = (function () {
         let want = Math.atan2(ty - head.y, tx - head.x) - f.a;
         want = Math.atan2(Math.sin(want), Math.cos(want));       // shortest turn
         f.a += Math.max(-.06, Math.min(.06, want * .08)) * (boost > 1 ? 1.6 : 1);
-        f.speed += ((boost * (game.on ? 1.8 : 1) * (.75 + .25 * Math.sin(now / 900 + f.phase))) - f.speed) * .05;
+        f.speed += ((boost * (game.on && scene !== "koi" ? 1.8 : 1) * (.75 + .25 * Math.sin(now / 900 + f.phase))) - f.speed) * .05;
     }
 
     function move(f, dt) {
@@ -259,6 +279,9 @@ const pond = (function () {
         const m = 80;
         if (head.x < -m) shift(f, w + 2 * m, 0); else if (head.x > w + m) shift(f, -w - 2 * m, 0);
         if (head.y < -m) shift(f, 0, h + 2 * m); else if (head.y > h + m) shift(f, 0, -h - 2 * m);
+        follow(f);
+    }
+    function follow(f) {
         const seg = SEG * f.size;
         for (let i = 1; i < f.spine.length; i++) {
             const p = f.spine[i], q = f.spine[i - 1];
@@ -291,14 +314,14 @@ const pond = (function () {
         }
         ctx.fill();
         // Body: one union of circles, so the alpha stays even
-        ctx.globalAlpha = bodyAlpha;
-        ctx.fillStyle = colors.accent;
+        ctx.globalAlpha = f.golden ? .85 : bodyAlpha;
+        ctx.fillStyle = f.golden ? "#f2b233" : colors.accent;
         ctx.beginPath();
         s.forEach((p, i) => { ctx.moveTo(p.x + PROFILE[i] * k, p.y); ctx.arc(p.x, p.y, PROFILE[i] * k, 0, Math.PI * 2); });
         ctx.fill();
         // Koi markings
         ctx.globalAlpha = .55;
-        ctx.fillStyle = colors.accent2;
+        ctx.fillStyle = f.golden ? "#fff1c2" : colors.accent2;
         ctx.beginPath();
         for (const i of [1, 4, 5]) { const p = s[i]; ctx.moveTo(p.x + PROFILE[i] * .5 * k, p.y); ctx.arc(p.x, p.y, PROFILE[i] * .5 * k, 0, Math.PI * 2); }
         ctx.fill();
@@ -512,19 +535,21 @@ const pond = (function () {
         ctx.globalAlpha = 1;
         if (quiz.state === "ask" && !onScreen) {
             const q = quiz.qs[quiz.i];
-            quizNext(now, 2200, `⌛ Too slow · it was  ${q[1]}`, "miss");
+            quiz.streak = 0;
+            quizNext(now, 3000, `⌛ Too slow · it was  ${q[1]}  · ${q[5]}`, "miss");
         }
     }
     function quizAnswer(s, now) {
         if (quiz.state !== "ask") return;
         const q = quiz.qs[quiz.i];
         if (s.ok) {
-            game.score++; s.state = "hit"; burst(s.x, s.y, "#4ade80");
-            quizNext(now, 1100, `✓ Correct · ${q[1]}`, "ok");
+            game.score++; quiz.streak++; s.state = "hit"; burst(s.x, s.y, "#4ade80");
+            quizNext(now, 2000, `✓ ${q[1]}${quiz.streak >= 2 ? `  · 🔥 ${quiz.streak} in a row` : ""}  · ${q[5]}`, "ok");
         } else {
             s.state = "wrong"; burst(s.x, s.y, "#f87171"); pops.pop();
             quiz.stars.forEach((o) => { if (o.ok) o.state = "show"; });
-            quizNext(now, 2400, `✗ It was  ${q[1]}`, "bad");
+            quiz.streak = 0;
+            quizNext(now, 3000, `✗ It was  ${q[1]}  · ${q[5]}`, "bad");
         }
         hudRender();
     }
@@ -610,6 +635,114 @@ const pond = (function () {
         ctx.textAlign = "start"; ctx.globalAlpha = 1;
     }
 
+    // ----- Koi fishing -----
+    const fishValue = (f) => f.golden ? [5, "golden koi"] : f.size >= 1.08 ? [2, "big koi"] : [1, "koi"];
+    function fishStart(now) {
+        const x = pointer.x > -1e3 ? pointer.x : w / 2, y = pointer.y > -1e3 ? pointer.y : h / 2;
+        Object.assign(fishing, { x, y: -30, tx: x, ty: y, speed: 0, state: "idle", f: null, rest: now + 700, caught: 0, touch: lastTouch, streak: 0 });
+        school.forEach((f) => { f.golden = false; f.spook = 0; });
+        school[Math.floor(Math.random() * school.length)].golden = true;
+        document.body.classList.add("fishing");
+        setQuestion(coarse ? "Tap to drop the bobber near a koi. When it plunges, tap! Golden koi add time." : "Hold the bobber near a koi. When it plunges, click! Golden koi add time.", "miss");
+        setTimeout(() => { if (fishingOn()) qline.hidden = true; }, 4500);
+    }
+    function fishStop() {
+        document.body.classList.remove("fishing");
+        fishing.state = "idle"; fishing.f = null;
+        school.forEach((f) => { f.golden = false; f.spook = 0; });
+    }
+    function fishMiss(text, now, gentle) {
+        if (fishing.f) fishing.f.spook = now + (gentle ? 700 : 1600);
+        pops.push({ x: fishing.x, y: fishing.y - 6, age: 0, txt: text });
+        if (fishing.streak >= 3) pops.push({ x: fishing.x, y: fishing.y + 18, age: 0, txt: "streak lost" });
+        Object.assign(fishing, { state: "idle", f: null, rest: now + (gentle ? 250 : 500), streak: gentle ? fishing.streak : 0 });
+    }
+    function fishUpdate(dt, now) {
+        const F = fishing;
+        if (F.state === "reel") {
+            const t = Math.min(1, (now - F.t0) / 800), e = t * t;
+            F.x = F.sx + (F.sx < w / 2 ? 40 : -40) * e; F.y = F.sy + (-80 - F.sy) * e;
+            const f = F.f, head = f.spine[0];
+            head.x = F.x + Math.sin(now / 45) * 4; head.y = F.y + 8; f.phase += .6 * dt; follow(f);
+            if (t >= 1) {
+                let [pts, label] = fishValue(f);
+                F.caught++; F.streak++;
+                const extras = [];
+                if (F.perfect) { pts += 1; extras.push("perfect"); }
+                if (F.streak >= 3) { pts += 1; extras.push(`🔥 ${F.streak} streak`); }
+                if (f.golden) { game.end += 5000; extras.push("+5s"); }
+                game.score += pts;
+                pops.push({ x: F.sx, y: Math.max(40, F.sy * .35), age: 0, txt: `+${pts} ${label}` });
+                if (extras.length) pops.push({ x: F.sx, y: Math.max(40, F.sy * .35) + 22, age: 0, txt: extras.join(" · ") });
+                respawnEdge(f); f.golden = Math.random() < .14; f.spook = 0;
+                Object.assign(F, { state: "idle", f: null, rest: now + 500, y: -30 });
+                hudRender();
+            }
+            return;
+        }
+        if (!F.touch) { F.tx = Math.max(10, Math.min(w - 10, pointer.x)); F.ty = Math.max(30, Math.min(h - 10, pointer.y)); }
+        const ox = F.x, oy = F.y, k = Math.min(1, .16 * dt);
+        F.x += (F.tx - F.x) * k; F.y += (F.ty - F.y) * k;
+        F.speed = Math.hypot(F.x - ox, F.y - oy) / dt;
+        // Dragging the line fast spooks every koi close by
+        if (F.speed > 32 && now > F.rest) {
+            for (const f of school) if (Math.hypot(f.spine[0].x - F.x, f.spine[0].y - F.y) < 90) f.spook = now + 900;
+            if (F.state !== "idle") fishMiss("easy, too fast", now, true);
+        }
+        if (F.state === "idle" && now > F.rest) {
+            const f = school.find((f) => !(f.spook > now) && Math.hypot(f.spine[0].x - F.x, f.spine[0].y - F.y) < 26 * f.size);
+            if (f) Object.assign(F, { state: "nibble", f, until: now + rand(350, 1000) });
+        } else if (F.state === "nibble") {
+            if (Math.hypot(F.f.spine[0].x - F.x, F.f.spine[0].y - F.y) > 70) Object.assign(F, { state: "idle", f: null });
+            else if (now > F.until) {
+                Object.assign(F, { state: "bite", until: now + BITE_MS, biteAt: now });
+                ripples.push({ x: F.x, y: F.y, r: 3, a: .9 }, { x: F.x, y: F.y, r: 10, a: .6 });
+                pops.push({ x: F.x, y: F.y - 22, age: 0, txt: coarse ? "TAP!" : "CLICK!" });
+            }
+        } else if (F.state === "bite" && now > F.until) fishMiss("stole the bait!", now);
+    }
+    function fishStrike(e, now) {
+        const F = fishing;
+        F.touch = e.pointerType !== "mouse";
+        if (F.state === "bite") {
+            Object.assign(F, { state: "reel", t0: now, sx: F.x, sy: F.y, perfect: now - F.biteAt < PERFECT_MS });
+            burst(F.x, F.y, colors.accent); ripples.push({ x: F.x, y: F.y, r: 4, a: .9 });
+            qline.hidden = true;
+        } else if (F.state === "nibble") fishMiss("too early, wait for the plunge", now, true);
+        else if (F.state === "idle") {
+            if (F.touch) { F.tx = e.clientX; F.ty = Math.max(30, e.clientY); }
+            ripples.push({ x: F.touch ? e.clientX : F.x, y: F.touch ? e.clientY : F.y, r: 2, a: .4 });
+        }
+    }
+    function drawTackle(now) {
+        const F = fishing;
+        if (!fishingOn()) return;
+        let bob = 0, sink = 0;
+        if (F.state === "nibble") bob = Math.sin(now / 55) * 1.6 + (Math.sin(now / 230) > .7 ? 2.5 : 0);
+        if (F.state === "bite") { bob = 5 + Math.sin(now / 40) * 1.5; sink = .45; }
+        const bx = F.x, by = F.y + bob, tipX = bx + (bx < w / 2 ? 70 : -70), tipY = -8;
+        ctx.globalAlpha = .75; ctx.strokeStyle = colors.accent; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(tipX, tipY);
+        ctx.quadraticCurveTo((tipX + bx) / 2, by * .6 + 24, bx, by - 6); ctx.stroke();
+        // The bobber: a two-tone float, half under when a koi bites
+        ctx.globalAlpha = 1 - sink * .6;
+        ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(bx, by, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = colors.accent; ctx.beginPath(); ctx.arc(bx, by, 6, Math.PI, 0); ctx.fill();
+        ctx.strokeStyle = colors.accent; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(bx, by, 6, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx, by - 6); ctx.lineTo(bx, by - 10); ctx.stroke();
+        if (F.state === "bite") {
+            const left = Math.max(0, (F.until - now) / BITE_MS);
+            ctx.globalAlpha = .85; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.arc(bx, by, 16 + Math.sin(now / 70) * 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left); ctx.stroke();
+            ctx.lineWidth = 1.2;
+        }
+        if (F.state === "bite" || F.state === "nibble") {
+            ctx.globalAlpha = F.state === "bite" ? .6 : .25;
+            ctx.beginPath(); ctx.ellipse(bx, by + 4, 12 + Math.sin(now / 90) * 2, 4, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+    }
+
     const hud = document.createElement("div");
     hud.className = "game-hud"; hud.hidden = true; hud.setAttribute("role", "status");
     hud.innerHTML = `<b class="g-name"></b><span class="g-score"></span><span class="g-time"></span><span class="g-best"></span>` +
@@ -638,8 +771,9 @@ const pond = (function () {
         const secs = GAMES[game.key].secs || 30;
         Object.assign(game, { on: true, score: 0, end: performance.now() + secs * 1000, left: secs, nextSpawn: 0 });
         qline.hidden = true;
-        if (GAMES[game.key].quiz) { quiz.qs = shuffle(QUESTIONS.slice()).slice(0, QUIZ_LEN); quiz.i = 0; comets.length = 0; quizRound(); }
+        if (GAMES[game.key].quiz) { quiz.qs = shuffle(QUESTIONS.slice()).slice(0, QUIZ_LEN); quiz.i = 0; quiz.streak = 0; comets.length = 0; quizRound(); }
         food.length = 0;
+        if (game.key === "koi") fishStart(performance.now());
         hud.hidden = false; hud.classList.remove("over"); hud.querySelector(".g-again").hidden = true;
         document.body.classList.add("playing");
         chip.hidden = true;
@@ -654,7 +788,8 @@ const pond = (function () {
         hudRender(true);
         if (game.score > best) hud.querySelector(".g-best").textContent = "new best!";
         hud.classList.add("over"); hud.querySelector(".g-again").hidden = false;
-        if (GAMES[game.key].quiz) setQuestion(game.score === quiz.qs.length ? "Perfect run. Every command right." : game.score >= quiz.qs.length / 2 ? "Nice. You know your way around a terminal." : "Keep shipping. Try another round?");
+        if (game.key === "koi") { setQuestion(fishing.caught ? `${fishing.caught} koi landed for ${game.score} points.` : "No bites this time. The koi are patient. Try again?", "miss"); fishStop(); }
+        if (GAMES[game.key].quiz) setQuestion(game.score === quiz.qs.length ? "Perfect run. Every command right." : game.score >= quiz.qs.length / 2 ? "Nice. You know your stuff." : "Every round mixes new questions. Try another?");
         quiz.stars = [];
         setTimeout(() => { if (!game.on) qline.hidden = true; }, 5000);
         hideTimer = setTimeout(() => { hud.hidden = true; }, 12000);
@@ -663,6 +798,7 @@ const pond = (function () {
         game.on = false; clearTimeout(hideTimer); clearInterval(tickTimer);
         document.body.classList.remove("playing");
         hud.hidden = true; qline.hidden = true; quiz.stars = [];
+        fishStop();
     }
     function gameTick(now) {
         const left = Math.max(0, Math.ceil((game.end - now) / 1000));
@@ -677,8 +813,13 @@ const pond = (function () {
 
     function koiScene(dt, now) {
         if (glow) { ctx.shadowColor = colors.accent; ctx.shadowBlur = 12; } else ctx.shadowBlur = 0;
-        for (const f of school) { steer(f, now); move(f, dt); drawFish(f); }
+        if (fishingOn()) fishUpdate(dt, now);
+        for (const f of school) {
+            if (!(fishingOn() && fishing.state === "reel" && f === fishing.f)) { steer(f, now); move(f, dt); }
+            drawFish(f);
+        }
         ctx.shadowBlur = 0;
+        drawTackle(now);
         // Food pellets bob and slowly fade
         for (let i = food.length - 1; i >= 0; i--) {
             const p = food[i];
@@ -727,6 +868,7 @@ const pond = (function () {
     addEventListener("pointerdown", (e) => {
         if (e.button !== 0 || e.target.closest("a, button, input, .terminal, .quest, .theme-menu, .game-hud, .quest-toast, .game-q")) return;
         const hit = hitTest(e.clientX, e.clientY);
+        if (fishingOn()) return fishStrike(e, performance.now());
         if (game.on) { if (hit) catchIt(hit, e.clientX, e.clientY); else if (scene === "koi") ripples.push({ x: e.clientX, y: e.clientY, r: 2, a: .35 }); return; }
         if (e.pointerType !== "mouse") { if (!hit && !e.target.closest(TEXTY)) feedOrLaunch(e); return; }
         if (e.target.closest(TEXTY)) return;

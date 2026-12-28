@@ -872,6 +872,8 @@ body::after {
 /* ---------- Background game ---------- */
 body.can-play { cursor: pointer; }
 body.playing { cursor: crosshair; user-select: none; -webkit-user-select: none; touch-action: none; }
+body.fishing { cursor: none; }   /* the bobber is the cursor */
+body.fishing .game-hud, body.fishing .game-hud * { cursor: pointer; }
 html:has(body.playing) { touch-action: none; overscroll-behavior: none; }
 .egg-play { padding: .1rem .55rem; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--line)); background: none; color: var(--accent); font: inherit; cursor: pointer; }
 .egg-play:hover { background: color-mix(in srgb, var(--accent) 15%, transparent); }
