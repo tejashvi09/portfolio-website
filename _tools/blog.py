@@ -231,7 +231,7 @@ def home():
     path = ROOT / "index.html"
     s = path.read_text(encoding="utf-8")
     rows = "\n".join(f'                            <li><a class="post-link" href="blog/{p["slug"]}.html"><strong>{e(p["title"])}</strong>'
-                     f'<span>{e(p["topic"])} · {p["read"]} min read</span></a></li>' for p in POSTS[:3])
+                     f'<span>{month(p["date"])} · {e(p["topic"])} · {p["read"]} min read</span></a></li>' for p in POSTS[:3])
     if "<!-- blog:home -->" not in s:
         a = s.index('<div class="card writing-posts reveal">\n                    <ol>') + len('<div class="card writing-posts reveal">\n                    <ol>')
         b = s.index("                    </ol>", a)
