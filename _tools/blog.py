@@ -5,7 +5,7 @@
 POSTS below is the list of published posts, newest first. For each post it:
   - inlines blog/covers/<slug>.svg as an animated cover (styles: "Writing covers" in style.css),
   - gives every <h2> an id and adds an "On this page" box, with a jump link to the last section (the takeaways),
-  - adds the reading-progress bar and two "Read next" cards,
+  - adds the reading-progress bar, a short "Check yourself" quiz from QUIZ, and two "Read next" cards,
 and rebuilds the post list on blog/index.html and the Writing list on the home page.
 Generated blocks sit between <!-- blog:NAME --> / <!-- /blog:NAME --> markers, so running it again is safe.
 
@@ -29,6 +29,52 @@ POSTS = [
      "desc": "How I taught my command-line calculator BODMAS: turning a line of text into a small tree, and why keeping that tree is what makes solving, plotting and step-by-step working possible.",
      "date": "2026-12-27", "read": 8, "topic": "Python", "tags": ["Python", "Parsing", "Algorithms"]},
 ]
+# "Check yourself" quiz at the end of each post: (question, right answer, [two wrong answers], why).
+# Only ask what the post itself explains.
+QUIZ = {
+    "security-review": [
+        ("A user changes /orders/1041 to /orders/1042 in the URL and sees someone else's order. What is this?",
+         "Broken object-level authorisation",
+         ["SQL injection", "Clickjacking"],
+         "The app checked that they were logged in, but not that the record was theirs. It's number one on the OWASP API Security Top 10."),
+        ("What's the best first step in a white-box review?",
+         "Map the system: its parts, roles, inputs and what's worth protecting",
+         ["Run a scanner and forward everything it reports", "Read every file in alphabetical order"],
+         "The map turns \"review the code\" into concrete questions and tells you where to spend your hours."),
+        ("Which problem will a scanner like OWASP ZAP never notice on its own?",
+         "A user being able to approve their own request",
+         ["A missing security header", "A cookie without the Secure flag"],
+         "Scanners are great at mechanical checks, but they know nothing about your business rules. That's what reading the code is for."),
+    ],
+    "sms-compliance-india": [
+        ("An OTP template has a digits-only blank, and your code fills it with \"15,000\". What happens?",
+         "The message is rejected, because the comma counts as a separator",
+         ["It's delivered exactly as typed", "The operator quietly removes the comma"],
+         "Typed blanks are stricter than they look: each box takes one token. Clean values in your own code, before calling the provider."),
+        ("You switch to a new SMS provider and every message starts getting rejected. What's the likely cause?",
+         "The PE–TM delivery chain wasn't updated to include the new provider",
+         ["OTPs suddenly need explicit consent", "The sender name has to be registered again for every message"],
+         "Messages arriving by an undeclared route are refused at the door, like a parcel from a courier you never authorised."),
+        ("Where should DLT template IDs live in your code?",
+         "In configuration, set per environment",
+         ["Hard-coded next to each message string", "Inside the message text itself"],
+         "Template IDs differ between environments and change whenever a template is re-approved, so they belong in config."),
+    ],
+    "calculator-parser": [
+        ("What should -2^2 evaluate to?",
+         "-4",
+         ["4", "An error"],
+         "The power happens first, then the minus: it means minus (two squared). Unary minus sits below power in the parser's chain."),
+        ("What should 2^3^2 evaluate to?",
+         "512",
+         ["64", "12"],
+         "Powers group from the right, so it's 2^9. Reading the right-hand side of ^ with unary() is what makes that happen."),
+        ("Why does the parser build a tree instead of calculating while it reads?",
+         "So the same expression can be evaluated again and again for plotting, solving and step-by-step working",
+         ["A tree uses less memory than a number", "Python can't evaluate maths without one"],
+         "Writing the recipe down first means you can cook it many times. Every feature beyond plain arithmetic is built on that."),
+    ],
+}
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
 
@@ -97,6 +143,27 @@ def next_card(p):
                 </article>"""
 
 
+def quiz(p):
+    qs = QUIZ.get(p["slug"])
+    if not qs:
+        return None
+    items = []
+    for n, (ask, right, wrong, why) in enumerate(qs):
+        opts = list(wrong)
+        opts.insert((n * 2 + len(p["slug"])) % 3, right)   # the right answer moves around, the same way on every build
+        buttons = "".join(f'<button type="button" class="quiz-opt"{" data-ok" if o == right else ""}>{e(o)}</button>' for o in opts)
+        items.append(f'                <li class="quiz-q">\n                    <p class="quiz-ask">{e(ask)}</p>\n'
+                     f'                    <div class="quiz-opts">{buttons}</div>\n'
+                     f'                    <p class="quiz-why" hidden>{e(why)}</p>\n                </li>')
+    return (f'        <section class="card post-quiz" aria-labelledby="quiz-title">\n'
+            f'            <p class="post-toc-title">Check yourself · {len(qs)} questions</p>\n'
+            f'            <h2 id="quiz-title" class="quiz-title">Did it stick?</h2>\n'
+            f'            <ol class="quiz-list">\n' + "\n".join(items) + "\n            </ol>\n"
+            f'            <div class="quiz-end"><p class="quiz-score" aria-live="polite"></p>'
+            f'<button type="button" class="quiz-retry" hidden>Try again</button></div>\n'
+            f'        </section>')
+
+
 def post_page(p):
     path = BLOG / f"{p['slug']}.html"
     s = path.read_text(encoding="utf-8")
@@ -124,6 +191,9 @@ def post_page(p):
     rn = ('        <section class="read-next" aria-label="Read next">\n            <h2 class="b-section-title">Read next</h2>\n'
           '            <div class="read-next-grid">\n' + "\n".join(next_card(o) for o in others) + "\n            </div>\n        </section>")
     s = put(s, "next", rn, '<footer class="page-foot">')
+    q = quiz(p)
+    if q:
+        s = put(s, "quiz", q, "<!-- blog:next -->")
     # keep the hero in step with POSTS
     s = re.sub(r'(<header class="cs-hero post-hero">\s*)<p class="kicker">.*?</p>', lambda m: m.group(1) + kicker(p), s, count=1, flags=re.S)
     path.write_text(s, encoding="utf-8")

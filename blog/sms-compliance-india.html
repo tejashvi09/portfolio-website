@@ -260,6 +260,30 @@
 </p>
         </article>
 
+<!-- blog:quiz -->
+        <section class="card post-quiz" aria-labelledby="quiz-title">
+            <p class="post-toc-title">Check yourself · 3 questions</p>
+            <h2 id="quiz-title" class="quiz-title">Did it stick?</h2>
+            <ol class="quiz-list">
+                <li class="quiz-q">
+                    <p class="quiz-ask">An OTP template has a digits-only blank, and your code fills it with &quot;15,000&quot;. What happens?</p>
+                    <div class="quiz-opts"><button type="button" class="quiz-opt">It&#x27;s delivered exactly as typed</button><button type="button" class="quiz-opt">The operator quietly removes the comma</button><button type="button" class="quiz-opt" data-ok>The message is rejected, because the comma counts as a separator</button></div>
+                    <p class="quiz-why" hidden>Typed blanks are stricter than they look: each box takes one token. Clean values in your own code, before calling the provider.</p>
+                </li>
+                <li class="quiz-q">
+                    <p class="quiz-ask">You switch to a new SMS provider and every message starts getting rejected. What&#x27;s the likely cause?</p>
+                    <div class="quiz-opts"><button type="button" class="quiz-opt">OTPs suddenly need explicit consent</button><button type="button" class="quiz-opt" data-ok>The PE–TM delivery chain wasn&#x27;t updated to include the new provider</button><button type="button" class="quiz-opt">The sender name has to be registered again for every message</button></div>
+                    <p class="quiz-why" hidden>Messages arriving by an undeclared route are refused at the door, like a parcel from a courier you never authorised.</p>
+                </li>
+                <li class="quiz-q">
+                    <p class="quiz-ask">Where should DLT template IDs live in your code?</p>
+                    <div class="quiz-opts"><button type="button" class="quiz-opt" data-ok>In configuration, set per environment</button><button type="button" class="quiz-opt">Hard-coded next to each message string</button><button type="button" class="quiz-opt">Inside the message text itself</button></div>
+                    <p class="quiz-why" hidden>Template IDs differ between environments and change whenever a template is re-approved, so they belong in config.</p>
+                </li>
+            </ol>
+            <div class="quiz-end"><p class="quiz-score" aria-live="polite"></p><button type="button" class="quiz-retry" hidden>Try again</button></div>
+        </section>
+<!-- /blog:quiz -->
 <!-- blog:next -->
         <section class="read-next" aria-label="Read next">
             <h2 class="b-section-title">Read next</h2>

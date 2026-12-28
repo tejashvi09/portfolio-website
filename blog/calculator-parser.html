@@ -319,6 +319,30 @@ Error: unknown function 'sni' (did you mean 'sin'?)</code></pre>
 </p>
         </article>
 
+<!-- blog:quiz -->
+        <section class="card post-quiz" aria-labelledby="quiz-title">
+            <p class="post-toc-title">Check yourself · 3 questions</p>
+            <h2 id="quiz-title" class="quiz-title">Did it stick?</h2>
+            <ol class="quiz-list">
+                <li class="quiz-q">
+                    <p class="quiz-ask">What should -2^2 evaluate to?</p>
+                    <div class="quiz-opts"><button type="button" class="quiz-opt">4</button><button type="button" class="quiz-opt">An error</button><button type="button" class="quiz-opt" data-ok>-4</button></div>
+                    <p class="quiz-why" hidden>The power happens first, then the minus: it means minus (two squared). Unary minus sits below power in the parser&#x27;s chain.</p>
+                </li>
+                <li class="quiz-q">
+                    <p class="quiz-ask">What should 2^3^2 evaluate to?</p>
+                    <div class="quiz-opts"><button type="button" class="quiz-opt">64</button><button type="button" class="quiz-opt" data-ok>512</button><button type="button" class="quiz-opt">12</button></div>
+                    <p class="quiz-why" hidden>Powers group from the right, so it&#x27;s 2^9. Reading the right-hand side of ^ with unary() is what makes that happen.</p>
+                </li>
+                <li class="quiz-q">
+                    <p class="quiz-ask">Why does the parser build a tree instead of calculating while it reads?</p>
+                    <div class="quiz-opts"><button type="button" class="quiz-opt" data-ok>So the same expression can be evaluated again and again for plotting, solving and step-by-step working</button><button type="button" class="quiz-opt">A tree uses less memory than a number</button><button type="button" class="quiz-opt">Python can&#x27;t evaluate maths without one</button></div>
+                    <p class="quiz-why" hidden>Writing the recipe down first means you can cook it many times. Every feature beyond plain arithmetic is built on that.</p>
+                </li>
+            </ol>
+            <div class="quiz-end"><p class="quiz-score" aria-live="polite"></p><button type="button" class="quiz-retry" hidden>Try again</button></div>
+        </section>
+<!-- /blog:quiz -->
 <!-- blog:next -->
         <section class="read-next" aria-label="Read next">
             <h2 class="b-section-title">Read next</h2>
