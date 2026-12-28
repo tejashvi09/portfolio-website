@@ -161,7 +161,7 @@ const pond = (function () {
     // A 30-second catching game in every theme: click the theme's creature to start
     const GAMES = {
         koi:      { name: "Koi fishing",  noun: "points",         hint: "Click a koi to go fishing · click the water to feed them", secs: 45 },
-        solar:    { name: "Command stars", noun: "correct", hint: "Click a planet or a shooting star to play Command stars, a guess-the-command game", secs: 120, quiz: true },
+        solar:    { name: "Command stars", noun: "correct", hint: "Click a planet or a shooting star to play Command stars, a quick developer quiz", secs: 120, quiz: true },
         midnight: { name: "Firefly hunt", noun: "fireflies", hint: "Click a glowing firefly to play a game" },
     };
     const game = { on: false, score: 0, end: 0, left: 0, key: "koi", nextSpawn: 0 };
@@ -171,37 +171,45 @@ const pond = (function () {
     const fishing = { x: 0, y: 0, tx: 0, ty: 0, speed: 0, state: "idle", f: null, until: 0, t0: 0, sx: 0, sy: 0, rest: 0, caught: 0, touch: false, streak: 0, perfect: false, biteAt: 0 };
     const BITE_MS = 1100, PERFECT_MS = 350;
     const fishingOn = () => game.on && scene === "koi";
-    // Command stars: a task appears, four shooting stars fly past with a command each; click the right one
+    // Command stars: a task appears, four shooting stars fly past with an answer each; click the right one.
+    // Short, familiar tasks with near-miss wrong answers, plus a one-line why after each answer.
     const QUESTIONS = [
-        ["Undo the last commit but keep its changes staged", "git reset --soft HEAD~1", "git revert HEAD", "git reset --hard HEAD~1", "git checkout HEAD~1"],
-        ["Show unstaged changes line by line", "git diff", "git diff --staged", "git show", "git log --oneline"],
-        ["Create a new branch and switch to it", "git switch -c feature", "git branch -d feature", "git merge feature", "git checkout feature"],
-        ["Put uncommitted work aside for later", "git stash", "git commit --amend", "git clean -fd", "git reset"],
-        ["Show the commit history, one line each", "git log --oneline", "git show", "git blame", "git status"],
-        ["See who last changed each line of a file", "git blame app.js", "git log app.js", "git diff app.js", "git show app.js"],
-        ["Throw away local edits to one file", "git restore app.js", "git rm app.js", "git add app.js", "git stash pop"],
-        ["Copy one commit from another branch onto this one", "git cherry-pick a1b2c3", "git merge a1b2c3", "git rebase a1b2c3", "git revert a1b2c3"],
-        ["Fix the message of the last commit", "git commit --amend", "git rebase --continue", "git reset HEAD", "git tag -a"],
-        ["Find what is listening on port 3000", "lsof -i :3000", "ps aux", "kill -9 3000", "netstat -r"],
-        ["Watch a log file as new lines arrive", "tail -f app.log", "cat app.log", "head -n 20 app.log", "wc -l app.log"],
-        ["Search every file below here for \"TODO\"", "grep -r \"TODO\" .", "find . -name TODO", "locate TODO", "cat * TODO"],
-        ["Make a script executable", "chmod +x deploy.sh", "chown deploy.sh", "export deploy.sh", "sudo deploy.sh"],
-        ["How much disk space a folder uses", "du -sh logs/", "df -h", "ls -l logs/", "free -h"],
-        ["Copy a file to a server over SSH", "scp build.zip me@host:/srv", "cp build.zip me@host:/srv", "ssh me@host build.zip", "ping host"],
-        ["Stop the process with PID 4821", "kill 4821", "ps 4821", "bg 4821", "top 4821"],
-        ["Fetch only the response headers of a URL", "curl -I https://api.dev", "curl -O https://api.dev", "ping api.dev", "wget -q api.dev"],
-        ["Count the lines in a file", "wc -l data.csv", "head data.csv", "sort data.csv", "uniq data.csv"],
-        ["Print the PATH variable", "echo $PATH", "export PATH", "cat PATH", "set PATH="],
-        ["List only the running containers", "docker ps", "docker ps -a", "docker images", "docker run"],
-        ["Open a shell inside a running container", "docker exec -it api sh", "docker run -it api sh", "docker logs api", "docker start api"],
-        ["Rebuild and start every service in the background", "docker compose up -d --build", "docker compose down", "docker compose ps", "docker compose logs -f"],
-        ["Install exact versions from the lockfile in CI", "npm ci", "npm install", "npm update", "npm audit fix"],
-        ["Create a Python virtual environment", "python -m venv .venv", "pip install venv", "pip freeze", "python -m http.server"],
-        ["Open a Postgres shell on the loans database", "psql -U admin -d loans", "pg_dump loans", "createdb loans", "docker ps loans"],
+        ["Undo the last commit, keep its changes", "git reset --soft HEAD~1", "git revert HEAD", "git reset --hard HEAD~1", "git commit --amend", "--soft moves the branch back; your changes stay staged"],
+        ["Create a branch and switch to it", "git switch -c feat", "git branch -d feat", "git merge feat", "git fetch feat", "-c creates the branch, switch moves you onto it"],
+        ["Put unfinished work aside for later", "git stash", "git reset", "git clean -fd", "git commit -n", "stash shelves your changes; git stash pop brings them back"],
+        ["Who last changed each line of a file?", "git blame", "git log", "git diff", "git show", "blame annotates every line with its commit and author"],
+        ["Fix the last commit's message", "git commit --amend", "git rebase", "git reset HEAD", "git tag -a", "--amend rewrites the latest commit"],
+        ["Copy one commit onto this branch", "git cherry-pick", "git merge", "git rebase", "git revert", "cherry-pick replays a single commit here"],
+        ["See staged changes before committing", "git diff --staged", "git diff", "git status -s", "git log -p", "plain git diff only shows unstaged changes"],
+        ["Follow a log file as it grows", "tail -f app.log", "cat app.log", "head app.log", "less app.log", "-f keeps the file open and prints new lines"],
+        ["Search every file here for TODO", "grep -r TODO .", "find . TODO", "locate TODO", "ls -R TODO", "grep -r searches file contents recursively"],
+        ["Make a script executable", "chmod +x run.sh", "chown run.sh", "sudo run.sh", "export run.sh", "+x adds the execute permission"],
+        ["What's listening on port 3000?", "lsof -i :3000", "ps aux", "kill 3000", "ping :3000", "lsof lists open files, and sockets count as files"],
+        ["Jump back to the previous folder", "cd -", "cd ..", "cd ~", "pwd -", "cd - toggles between your last two folders"],
+        ["Count the lines in a file", "wc -l data.csv", "head data.csv", "sort data.csv", "du data.csv", "wc counts words; -l counts lines"],
+        ["Status code: logged in, but not allowed", "403", "401", "404", "400", "401 means who are you?, 403 means I know you, and no"],
+        ["Status code: the resource was created", "201", "200", "204", "202", "201 Created, ideally with a Location header"],
+        ["Status code: slow down, too many requests", "429", "503", "418", "409", "429 Too Many Requests, the rate limiter's answer"],
+        ["HTTP method to partly update a resource", "PATCH", "PUT", "POST", "GET", "PUT replaces the whole thing; PATCH changes part of it"],
+        ["Stop other sites framing your page", "frame-ancestors", "X-XSS-Protection", "Referrer-Policy", "nosniff", "the CSP frame-ancestors directive blocks clickjacking"],
+        ["typeof null in JavaScript", "\"object\"", "\"null\"", "\"undefined\"", "\"number\"", "a bug from JavaScript's first version, kept forever"],
+        ["\"5\" + 3 in JavaScript", "\"53\"", "8", "NaN", "\"8\"", "+ with a string joins text; \"5\" - 3 would be 2"],
+        ["0.1 + 0.2 === 0.3 in JavaScript", "false", "true", "NaN", "TypeError", "binary floating point gives 0.30000000000000004"],
+        ["[1, 2, 3].map(x => x * 2)", "[2, 4, 6]", "[1, 2, 3]", "12", "undefined", "map returns a new array and leaves the old one alone"],
+        ["SQL: filter groups after GROUP BY", "HAVING", "WHERE", "ORDER BY", "LIMIT", "WHERE filters rows before grouping; HAVING filters groups"],
+        ["SQL: drop duplicate rows from a result", "SELECT DISTINCT", "SELECT UNIQUE", "GROUP ALL", "DROP DUPES", "DISTINCT keeps one copy of each row"],
+        ["List only the running containers", "docker ps", "docker ps -a", "docker images", "docker run", "-a would include the stopped ones too"],
+        ["Open a shell in a running container", "docker exec -it api sh", "docker run -it api sh", "docker logs api", "docker start api", "run starts a new container; exec joins a running one"],
+        ["Install exact versions in CI", "npm ci", "npm install", "npm update", "npm audit fix", "npm ci installs straight from the lockfile, nothing newer"],
+        ["Binary search on a sorted list", "O(log n)", "O(n)", "O(1)", "O(n log n)", "each step halves what is left"],
+        ["Hash map lookup, on average", "O(1)", "O(log n)", "O(n)", "O(n²)", "the hash points straight at the bucket"],
+        ["Best structure for undo history", "Stack", "Queue", "Heap", "Graph", "last in, first out: undo the newest change first"],
+        ["Best structure for a print queue", "Queue", "Stack", "Tree", "Set", "first in, first out: whoever printed first goes first"],
+        ["Sorting algorithm with O(n log n) guaranteed", "Merge sort", "Quick sort", "Bubble sort", "Insertion sort", "quicksort can hit O(n²) on bad pivots"],
     ];
     const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const QUIZ_LEN = 8;
-    const quiz = { qs: [], i: 0, stars: [], state: "ask", until: 0 };
+    const quiz = { qs: [], i: 0, stars: [], state: "ask", until: 0, streak: 0 };
     const coarse = matchMedia("(pointer: coarse)").matches;
     const hintFor = (k) => coarse ? GAMES[k].hint.replace(/Click/g, "Tap").replace(/click/g, "tap") : GAMES[k].hint;
     const gameKey = () => scene === "wisps" ? wispKind : scene;
@@ -527,19 +535,21 @@ const pond = (function () {
         ctx.globalAlpha = 1;
         if (quiz.state === "ask" && !onScreen) {
             const q = quiz.qs[quiz.i];
-            quizNext(now, 2200, `⌛ Too slow · it was  ${q[1]}`, "miss");
+            quiz.streak = 0;
+            quizNext(now, 3000, `⌛ Too slow · it was  ${q[1]}  · ${q[5]}`, "miss");
         }
     }
     function quizAnswer(s, now) {
         if (quiz.state !== "ask") return;
         const q = quiz.qs[quiz.i];
         if (s.ok) {
-            game.score++; s.state = "hit"; burst(s.x, s.y, "#4ade80");
-            quizNext(now, 1100, `✓ Correct · ${q[1]}`, "ok");
+            game.score++; quiz.streak++; s.state = "hit"; burst(s.x, s.y, "#4ade80");
+            quizNext(now, 2000, `✓ ${q[1]}${quiz.streak >= 2 ? `  · 🔥 ${quiz.streak} in a row` : ""}  · ${q[5]}`, "ok");
         } else {
             s.state = "wrong"; burst(s.x, s.y, "#f87171"); pops.pop();
             quiz.stars.forEach((o) => { if (o.ok) o.state = "show"; });
-            quizNext(now, 2400, `✗ It was  ${q[1]}`, "bad");
+            quiz.streak = 0;
+            quizNext(now, 3000, `✗ It was  ${q[1]}  · ${q[5]}`, "bad");
         }
         hudRender();
     }
@@ -761,7 +771,7 @@ const pond = (function () {
         const secs = GAMES[game.key].secs || 30;
         Object.assign(game, { on: true, score: 0, end: performance.now() + secs * 1000, left: secs, nextSpawn: 0 });
         qline.hidden = true;
-        if (GAMES[game.key].quiz) { quiz.qs = shuffle(QUESTIONS.slice()).slice(0, QUIZ_LEN); quiz.i = 0; comets.length = 0; quizRound(); }
+        if (GAMES[game.key].quiz) { quiz.qs = shuffle(QUESTIONS.slice()).slice(0, QUIZ_LEN); quiz.i = 0; quiz.streak = 0; comets.length = 0; quizRound(); }
         food.length = 0;
         if (game.key === "koi") fishStart(performance.now());
         hud.hidden = false; hud.classList.remove("over"); hud.querySelector(".g-again").hidden = true;
@@ -779,7 +789,7 @@ const pond = (function () {
         if (game.score > best) hud.querySelector(".g-best").textContent = "new best!";
         hud.classList.add("over"); hud.querySelector(".g-again").hidden = false;
         if (game.key === "koi") { setQuestion(fishing.caught ? `${fishing.caught} koi landed for ${game.score} points.` : "No bites this time. The koi are patient. Try again?", "miss"); fishStop(); }
-        if (GAMES[game.key].quiz) setQuestion(game.score === quiz.qs.length ? "Perfect run. Every command right." : game.score >= quiz.qs.length / 2 ? "Nice. You know your way around a terminal." : "Keep shipping. Try another round?");
+        if (GAMES[game.key].quiz) setQuestion(game.score === quiz.qs.length ? "Perfect run. Every command right." : game.score >= quiz.qs.length / 2 ? "Nice. You know your stuff." : "Every round mixes new questions. Try another?");
         quiz.stars = [];
         setTimeout(() => { if (!game.on) qline.hidden = true; }, 5000);
         hideTimer = setTimeout(() => { hud.hidden = true; }, 12000);
