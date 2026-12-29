@@ -22,13 +22,30 @@
     {
       "n": 2,
       "name": "JWT X-ray",
-      "desc": "Decodes and verifies JSON Web Tokens, detects `alg: none`, algorithm confusion and expiry problems, and tests HS256 secrets against a wordlist of weak ones.",
+      "desc": "Decodes and verifies JSON Web Tokens in the browser or from the CLI, flags `alg: none`, algorithm confusion and expiry problems, and tests HS256 secrets against a wordlist of weak ones.",
       "stack": "TypeScript",
       "areas": [
         "Security"
       ],
+      "status": "shipped",
+      "cover": "jwt-x-ray",
+      "date": "2026-12-29",
+      "hard": "Making one engine serve the browser, the CLI and the tests. Keeping it free of DOM and Node specifics — and using the Web Crypto API — meant the signature code didn't need a second implementation.",
+      "learned": "A JWT is signed, not encrypted. `alg: none` and a guessable HMAC secret each let anyone forge a token, so the dangerous defaults are the findings worth surfacing first.",
+      "repo": "https://github.com/tejashvi09/JWT-X-Ray",
+      "demo": "https://tejashvi09.github.io/JWT-X-Ray/",
+      "ci": "test.yml"
+    },
+    {
+      "n": 3,
+      "name": "Secret Sniffer",
+      "desc": "A Git pre-commit hook that scans staged diffs for leaked secrets — API keys, tokens and passwords — using regex rules plus Shannon-entropy detection, with a baseline file to silence false positives.",
+      "stack": "Node",
+      "areas": [
+        "Security"
+      ],
       "status": "next",
-      "cover": "jwt-x-ray"
+      "cover": "secret-sniffer"
     }
   ]
 }
