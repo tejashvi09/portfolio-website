@@ -49,6 +49,59 @@
 <!-- blog:list -->
             <article class="card post-card has-cover reveal">
                 <div class="cover">
+                    <svg viewBox="0 0 600 250" class="jg" aria-hidden="true">
+                        <!-- JWT X-ray lesson: a tampered token sets alg:none, the server skips the signature check and lets it in as admin. -->
+                        <rect class="jg-tok" x="24" y="34" width="300" height="86" rx="12"/>
+                        <text class="jg-lbl" x="44" y="60">tampered token</text>
+                        <text class="jg-code" x="44" y="86">"alg": <tspan class="jg-red">"none"</tspan></text>
+                        <text class="jg-code" x="44" y="108">"role": <tspan class="jg-red">"admin"</tspan></text>
+                        <path class="jg-arrow" d="M330 77 h44" />
+                        <rect class="jg-gate" x="384" y="30" width="192" height="94" rx="12"/>
+                        <text class="jg-gate-t" x="480" y="58">check signature</text>
+                        <text class="jg-checking" x="480" y="92">verifying…</text>
+                        <g class="jg-skip"><text x="480" y="86">skipped</text><text class="jg-skip-sub" x="480" y="106">alg: none</text></g>
+                        <g class="jg-stamp"><rect x="24" y="150" width="190" height="48" rx="10"/><path d="M44 174 l10 10 l18 -20"/><text x="86" y="180">ACCEPTED</text></g>
+                        <text class="jg-sub" x="236" y="180">session → role = admin</text>
+                        <text class="jg-caption" x="24" y="226">the token told the server how to check it</text>
+                    </svg>
+                </div>
+                <div class="post-body">
+                    <p class="kicker"><time datetime="2026-12-29">Dec 2026</time> · 8 min read</p>
+                    <h2><a href="jwt-grades-its-own-exam.html">The token that grades its own exam</a></h2>
+                    <p>A JSON Web Token carries the instructions for how to check it — and a careless server takes its word for it. How &#x27;none&#x27; and a borrowed key let someone forge a login. From building JWT X-ray, Build #002 of my 100 Builds series.</p>
+                    <ul class="tags"><li>Security</li><li class="tech" style="--brand:#3178C6"><svg class="ti" aria-hidden="true"><use href="/assets/tech.svg#t-typescript"/></svg>TypeScript</li><li>Authentication</li></ul>
+                </div>
+            </article>
+            <article class="card post-card has-cover reveal">
+                <div class="cover">
+                    <svg viewBox="0 0 600 250" class="lo" aria-hidden="true">
+                        <!-- JWT X-ray lesson: logging out only deletes your own copy; a leaked token stays valid until it expires. -->
+                        <rect class="lo-win" x="24" y="40" width="250" height="168" rx="12"/>
+                        <circle class="lo-dot" cx="46" cy="62" r="4"/><circle class="lo-dot" cx="60" cy="62" r="4"/><circle class="lo-dot" cx="74" cy="62" r="4"/>
+                        <text class="lo-wt" x="44" y="98">your browser</text>
+                        <g class="lo-you"><rect x="44" y="112" width="150" height="34" rx="8"/><text x="60" y="134">your token</text></g>
+                        <g class="lo-btn"><rect x="44" y="158" width="110" height="34" rx="8"/><text x="99" y="180">Log out</text></g>
+                        <text class="lo-gone" x="44" y="180">✓ logged out here</text>
+                    
+                        <text class="lo-ct" x="300" y="70">copied token (leaked)</text>
+                        <rect class="lo-copy" x="300" y="80" width="276" height="40" rx="9"/>
+                        <text class="lo-copy-t" x="318" y="105">eyJhbGciOiJIUzI1NiJ9…  still sealed</text>
+                        <text class="lo-ok" x="300" y="150">→ 200 OK · still valid</text>
+                        <text class="lo-exp" x="300" y="150">→ 401 · finally expired</text>
+                        <rect class="lo-track" x="300" y="166" width="276" height="12" rx="6"/>
+                        <rect class="lo-fill" x="300" y="166" width="276" height="12" rx="6"/>
+                        <text class="lo-cap" x="300" y="202">valid until exp — logout can't take it back</text>
+                    </svg>
+                </div>
+                <div class="post-body">
+                    <p class="kicker"><time datetime="2026-12-29">Dec 2026</time> · 7 min read</p>
+                    <h2><a href="why-logout-doesnt-log-you-out.html">Why logging out doesn&#x27;t log you out</a></h2>
+                    <p>Most login tokens are stateless: the server forgets you the instant it signs one. So &#x27;log out&#x27; can&#x27;t do what you think, a leaked token keeps working, and &#x27;never expires&#x27; is a quiet disaster. From building JWT X-ray, Build #002 of my 100 Builds series.</p>
+                    <ul class="tags"><li>Security</li><li class="tech" style="--brand:#3178C6"><svg class="ti" aria-hidden="true"><use href="/assets/tech.svg#t-typescript"/></svg>TypeScript</li><li>Authentication</li></ul>
+                </div>
+            </article>
+            <article class="card post-card has-cover reveal">
+                <div class="cover">
                     <svg viewBox="0 0 600 250" class="hl" aria-hidden="true">
                         <!-- Header Doctor lessons: a CSP's 'unsafe-inline' is flagged as dangerous, then a nonce appears beside it and the browser ignores it. -->
                         <rect class="hl-box" x="24" y="34" width="552" height="70" rx="12"/>

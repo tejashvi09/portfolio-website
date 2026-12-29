@@ -1001,6 +1001,60 @@ body::after {
 .hl-g { font-size: 36px; font-weight: 800; text-anchor: middle; }
 .hl-g.bad { fill: #ff8a8d; } .hl-g.ok { fill: var(--accent); filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 60%, transparent)); }
 
+/* JWT X-ray — "grades its own exam": a token sets alg:none, the signature check is skipped, it is accepted as admin */
+.jg text { font-family: var(--mono); }
+.jg-tok, .jg-lbl, .jg-code { opacity: 0; animation: jg-in 9s infinite; }
+@keyframes jg-in { 0% { opacity: 0; } 8%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+.jg-tok { fill: var(--bg-2); stroke: color-mix(in srgb, var(--accent) 35%, var(--line)); stroke-width: 1.5; }
+.jg-lbl { fill: var(--muted); font-size: 12px; }
+.jg-code { fill: var(--text); font-size: 16px; }
+.jg-red { fill: #ff8a8d; font-weight: 700; }
+.jg-arrow { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 60; stroke-dashoffset: 60; animation: jg-arrow 9s infinite; }
+@keyframes jg-arrow { 0%, 10% { stroke-dashoffset: 60; } 18%, 90% { stroke-dashoffset: 0; } 94%, 100% { opacity: 0; } }
+.jg-gate { fill: var(--bg-2); stroke: var(--line); stroke-width: 1.5; opacity: 0; animation: jg-in 9s infinite; }
+.jg-gate-t { fill: var(--muted); font-size: 14px; text-anchor: middle; opacity: 0; animation: jg-in 9s infinite; }
+.jg-checking { fill: var(--muted); font-size: 15px; text-anchor: middle; opacity: 0; animation: jg-checking 9s infinite; }
+@keyframes jg-checking { 0%, 16% { opacity: 0; } 20%, 38% { opacity: 1; } 42%, 100% { opacity: 0; } }
+.jg-skip text { fill: #ff8a8d; font-size: 18px; font-weight: 700; text-anchor: middle; }
+.jg-skip .jg-skip-sub { fill: var(--muted); font-size: 12px; font-weight: 400; }
+.jg-skip { opacity: 0; animation: jg-skip 9s infinite; }
+@keyframes jg-skip { 0%, 40% { opacity: 0; } 46%, 90% { opacity: 1; } 94%, 100% { opacity: 0; } }
+.jg-stamp rect { fill: color-mix(in srgb, var(--accent) 18%, transparent); stroke: var(--accent); }
+.jg-stamp path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.jg-stamp text { fill: var(--accent); font-size: 19px; font-weight: 800; }
+.jg-stamp { opacity: 0; transform-box: fill-box; transform-origin: center; animation: jg-accept 9s var(--ease) infinite; }
+@keyframes jg-accept { 0%, 56% { opacity: 0; transform: scale(.9); } 62%, 90% { opacity: 1; transform: scale(1); } 94%, 100% { opacity: 0; } }
+.jg-sub { fill: var(--text); font-size: 15px; opacity: 0; animation: jg-sub 9s infinite; }
+@keyframes jg-sub { 0%, 58% { opacity: 0; } 64%, 90% { opacity: 1; } 94%, 100% { opacity: 0; } }
+.jg-caption { fill: var(--muted); font-size: 13px; opacity: 0; animation: jg-cap 9s infinite; }
+@keyframes jg-cap { 0%, 64% { opacity: 0; } 70%, 90% { opacity: .85; } 94%, 100% { opacity: 0; } }
+
+/* JWT X-ray — "logging out doesn't log you out": logout clears your copy, but a leaked token stays valid until exp */
+.lo text { font-family: var(--mono); }
+.lo-win { fill: var(--bg-2); stroke: var(--line); stroke-width: 1.5; }
+.lo-dot { fill: var(--muted); }
+.lo-wt, .lo-ct { fill: var(--muted); font-size: 13px; }
+.lo-you rect { fill: color-mix(in srgb, var(--accent) 16%, transparent); stroke: var(--accent); }
+.lo-you text { fill: var(--accent-2); font-size: 14px; font-weight: 600; }
+.lo-you { animation: lo-you 9s infinite; }
+@keyframes lo-you { 0%, 34% { opacity: 1; } 44%, 100% { opacity: .08; } }
+.lo-btn rect { fill: var(--bg); stroke: var(--line); }
+.lo-btn text { fill: var(--text); font-size: 14px; font-weight: 600; text-anchor: middle; }
+.lo-btn { transform-box: fill-box; transform-origin: center; animation: lo-btn 9s infinite; }
+@keyframes lo-btn { 0%, 30% { opacity: 1; transform: none; } 35% { opacity: 1; transform: scale(.93); } 40% { opacity: 1; transform: none; } 44%, 100% { opacity: 0; } }
+.lo-gone { fill: var(--accent); font-size: 14px; font-weight: 600; opacity: 0; animation: lo-gone 9s infinite; }
+@keyframes lo-gone { 0%, 40% { opacity: 0; } 46%, 100% { opacity: 1; } }
+.lo-copy { fill: var(--bg-2); stroke: color-mix(in srgb, var(--accent) 30%, var(--line)); stroke-width: 1.5; }
+.lo-copy-t { fill: var(--text); font-size: 13px; }
+.lo-ok { fill: var(--accent); font-size: 15px; font-weight: 700; opacity: 0; animation: lo-ok 9s infinite; }
+@keyframes lo-ok { 0% { opacity: 0; } 8%, 78% { opacity: 1; } 82%, 100% { opacity: 0; } }
+.lo-exp { fill: #ff8a8d; font-size: 15px; font-weight: 700; opacity: 0; animation: lo-exp 9s infinite; }
+@keyframes lo-exp { 0%, 80% { opacity: 0; } 84%, 96% { opacity: 1; } 100% { opacity: 0; } }
+.lo-track { fill: color-mix(in srgb, var(--muted) 25%, transparent); }
+.lo-fill { fill: var(--accent); transform-box: fill-box; transform-origin: left center; animation: lo-fill 9s linear infinite; }
+@keyframes lo-fill { 0%, 6% { transform: scaleX(1); } 80%, 100% { transform: scaleX(.03); } }
+.lo-cap { fill: var(--muted); font-size: 13px; opacity: 0; animation: lo-gone 9s infinite; }
+
 /* ---------- Writing pages: covers on cards, contents box, progress bar, copy buttons, read next ---------- */
 .post-card.has-cover { padding: 0; overflow: hidden; display: grid; }
 .post-card.has-cover .cover { border-bottom: 1px solid var(--line); }
@@ -1080,6 +1134,8 @@ body::after {
     .sr-mark.m0, .sr-mark.m1, .sr-mark.m3, .sr-mark.fix, .sr-chip.fix-chip, .sr-trail, .sm-verdict, .sm-verdict-t, .sm-bubble, .sm-delivered, .cp-tok, .cp-node, .cp-result { opacity: 1; }   /* Writing covers: finished state */
     .hl-nonce, .hl-verdict.ok, .hl-g.ok { opacity: 1; } .hl-strike { stroke-dashoffset: 0; } .hl-unsafe rect { opacity: .35; }
     .sr-trail, .cp-edge { stroke-dashoffset: 0; } .sr-packet { transform: translateX(460px); } .sm-msg { opacity: 0; }
+    .jg-tok, .jg-lbl, .jg-code, .jg-gate, .jg-gate-t, .jg-skip, .jg-stamp, .jg-sub, .jg-caption { opacity: 1; } .jg-checking { opacity: 0; } .jg-arrow { stroke-dashoffset: 0; } .jg-caption { opacity: .85; }   /* JWT X-ray covers: finished state */
+    .lo-gone, .lo-exp, .lo-cap { opacity: 1; } .lo-ok, .lo-btn { opacity: 0; } .lo-you { opacity: .1; } .lo-fill { transform: scaleX(.03); }
 }
 /* ---------- Background game ---------- */
 body.can-play { cursor: pointer; }

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cosmos">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Why logging out doesn't log you out · Tejashvi Tiwari</title>
+    <meta name="description" content="Most login tokens are stateless: the server forgets you the instant it signs one. So &#x27;log out&#x27; can&#x27;t do what you think, a leaked token keeps working, and &#x27;never expires&#x27; is a quiet disaster. From building JWT X-ray, Build #002 of my 100 Builds series.">
+    <meta name="theme-color" content="#06071a">
+    <link rel="canonical" href="https://tejashvitiwari.com/blog/why-logout-doesnt-log-you-out.html">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Why logging out doesn't log you out · Tejashvi Tiwari">
+    <meta property="og:description" content="Most login tokens are stateless: the server forgets you the instant it signs one. So &#x27;log out&#x27; can&#x27;t do what you think, a leaked token keeps working, and &#x27;never expires&#x27; is a quiet disaster. From building JWT X-ray, Build #002 of my 100 Builds series.">
+    <meta property="og:url" content="https://tejashvitiwari.com/blog/why-logout-doesnt-log-you-out.html">
+    <meta property="og:image" content="https://tejashvitiwari.com/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script>document.documentElement.classList.add("js"); try { var t = localStorage.getItem("theme-choice"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <canvas id="bg" aria-hidden="true"></canvas>
+    <canvas id="life" aria-hidden="true"></canvas>
+    <div class="spotlight" aria-hidden="true"></div>
+
+<!-- blog:progress -->
+    <div class="read-progress" aria-hidden="true"><i></i></div>
+<!-- /blog:progress -->
+    <main class="page">
+        <div class="page-top">
+            <a class="back" href="./">← All writing</a>
+            <div class="theme-picker down">
+                <button class="theme-btn" aria-expanded="false" aria-haspopup="true">Theme · <b class="theme-name">Cosmos</b><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <div class="theme-menu" role="menu" aria-label="Colour theme" hidden>
+                    <button class="theme-opt" role="menuitemradio" data-set-theme="blossom"><span class="prev prev-blossom"></span>Blossom</button>
+                    <button class="theme-opt" role="menuitemradio" data-set-theme="midnight"><span class="prev prev-midnight"></span>Midnight</button>
+                    <button class="theme-opt" role="menuitemradio" data-set-theme="cosmos"><span class="prev prev-cosmos"></span>Cosmos</button>
+                </div>
+            </div>
+        </div>
+
+        <header class="cs-hero post-hero">
+            <p class="kicker"><time datetime="2026-12-29">Dec 2026</time> · 7 min read</p>
+            <h1><span class="name-grad">Why logging out doesn't log you out</span></h1>
+            <p class="lede">Most login tokens are stateless: the server forgets you the instant it signs one. So "log out" can't do what you think, a leaked token keeps working, and "never expires" is a quiet disaster. From building JWT X-ray, Build #002 of my 100 Builds series.</p>
+            <ul class="tags"><li>Security</li><li class="tech" style="--brand:#3178C6"><svg class="ti" aria-hidden="true"><use href="/assets/tech.svg#t-typescript"/></svg>TypeScript</li><li>Authentication</li></ul>
+        </header>
+
+<!-- blog:cover -->
+        <figure class="card post-cover" aria-hidden="true">
+            <div class="cover">
+                <svg viewBox="0 0 600 250" class="lo" aria-hidden="true">
+                    <!-- JWT X-ray lesson: logging out only deletes your own copy; a leaked token stays valid until it expires. -->
+                    <rect class="lo-win" x="24" y="40" width="250" height="168" rx="12"/>
+                    <circle class="lo-dot" cx="46" cy="62" r="4"/><circle class="lo-dot" cx="60" cy="62" r="4"/><circle class="lo-dot" cx="74" cy="62" r="4"/>
+                    <text class="lo-wt" x="44" y="98">your browser</text>
+                    <g class="lo-you"><rect x="44" y="112" width="150" height="34" rx="8"/><text x="60" y="134">your token</text></g>
+                    <g class="lo-btn"><rect x="44" y="158" width="110" height="34" rx="8"/><text x="99" y="180">Log out</text></g>
+                    <text class="lo-gone" x="44" y="180">✓ logged out here</text>
+                
+                    <text class="lo-ct" x="300" y="70">copied token (leaked)</text>
+                    <rect class="lo-copy" x="300" y="80" width="276" height="40" rx="9"/>
+                    <text class="lo-copy-t" x="318" y="105">eyJhbGciOiJIUzI1NiJ9…  still sealed</text>
+                    <text class="lo-ok" x="300" y="150">→ 200 OK · still valid</text>
+                    <text class="lo-exp" x="300" y="150">→ 401 · finally expired</text>
+                    <rect class="lo-track" x="300" y="166" width="276" height="12" rx="6"/>
+                    <rect class="lo-fill" x="300" y="166" width="276" height="12" rx="6"/>
+                    <text class="lo-cap" x="300" y="202">valid until exp — logout can't take it back</text>
+                </svg>
+            </div>
+        </figure>
+<!-- /blog:cover -->
+<!-- blog:toc -->
+        <nav class="card post-toc" aria-label="On this page">
+            <p class="post-toc-title">On this page · 7 min read</p>
+            <ol><li><a href="#the-server-forgot-you-on-purpose">The server forgot you on purpose</a></li><li><a href="#so-what-does-log-out-actually-do">So what does "log out" actually do?</a></li><li><a href="#a-ticket-with-the-expiry-printed-on-it">A ticket with the expiry printed on it</a></li><li><a href="#and-you-can-read-everything-on-the-ticket">And you can read everything on the ticket</a></li><li><a href="#when-you-really-do-need-to-kick-someone-out">When you really do need to kick someone out</a></li><li><a href="#what-i-d-take-away">What I'd take away</a></li></ol>
+            <a class="post-toc-skip" href="#what-i-d-take-away">Short on time? Jump to the takeaways ↓</a>
+        </nav>
+<!-- /blog:toc -->
+        <article class="prose">
+<p>
+    Click "log out" on most apps and you'll assume you're safe — nobody on that shared laptop can get back
+    into your account. Usually you are safe. But often not for the reason you'd guess, and sometimes not at
+    all. While building <a href="https://tejashvi09.github.io/JWT-X-Ray/" target="_blank" rel="noopener">JWT
+    X-ray</a>, the second project in my <a href="../builds/">100 Builds</a> series, the thing that stuck with
+    me wasn't a clever attack. It was realising what the little login token actually is — and why "log out"
+    can't do what the button seems to promise.
+</p>
+
+<h2 id="the-server-forgot-you-on-purpose">The server forgot you on purpose</h2>
+<p>
+    There are two ways a website can remember that you're logged in. The old way is a <strong>session</strong>:
+    the server keeps a guest list, and your browser holds a cloakroom ticket with just a number on it. Every
+    request, the server looks up your number on its list to see who you are and whether you're still allowed in.
+</p>
+<p>
+    The new way — the JSON Web Token, or JWT — flips that around. Instead of keeping a list, the server writes
+    everything about you directly onto the ticket ("name: Tejashvi, role: user, good until 3:47pm"), presses a
+    tamper-proof seal over it, and hands it to you. Then it <em>throws away its own copy and keeps no list at
+    all.</em> Every request, it doesn't look anyone up; it just checks that the seal on your ticket is real and
+    reads what's written there.
+</p>
+<p>
+    That's what "stateless" means: the server holds no state, no memory of you between requests. It's wonderful
+    for scale — you can add ten more servers and none of them need to share a guest list, because the proof is
+    on the ticket, not in any one server's head. But that convenience quietly sends you a bill, and it comes
+    due at the worst moment.
+</p>
+
+<h2 id="so-what-does-log-out-actually-do">So what does "log out" actually do?</h2>
+<p>
+    Here's the catch. If the server keeps no list, then there is no entry anywhere to cross off when you leave.
+    So what does the log-out button do? Almost always, one thing: it throws away <strong>your</strong> copy of
+    the ticket — deletes it from your browser. You can't get back in because you're no longer holding a ticket.
+</p>
+<p>
+    But the ticket itself is still perfectly valid. Its seal is still real; its "good until 3:47pm" hasn't
+    passed. Anyone who made a copy — a token that leaked into a log file, got left on a shared machine, or was
+    scooped up by a malicious script on the page — can keep walking straight in until it expires, and your
+    logging out did nothing to stop them. Logging out locks your own front door behind you. It doesn't change
+    the locks.
+</p>
+
+<h2 id="a-ticket-with-the-expiry-printed-on-it">A ticket with the expiry printed on it</h2>
+<p>
+    Since the server has decided not to remember anything, the only built-in off-switch is the expiry time
+    stamped on the ticket itself — the <code>exp</code> field. That single detail explains a lot of real-world
+    design:
+</p>
+<ul>
+    <li><strong>Good tokens are short-lived</strong> — often just a few minutes. If one leaks, the window of
+        damage is small.</li>
+    <li>To avoid making you log in every few minutes, apps pair a short <em>access</em> token with a longer
+        <em>refresh</em> token whose only job is to quietly fetch fresh access tokens.</li>
+    <li><strong>A token with no expiry, or a very long one, is a genuine hazard.</strong> It's a key that
+        works forever, and if it ever leaks, it never stops working. This is exactly why JWT X-ray flags both
+        a missing expiry and an alarmingly distant one.</li>
+</ul>
+
+<h2 id="and-you-can-read-everything-on-the-ticket">And you can read everything on the ticket</h2>
+<p>
+    One more surprise that trips people up: the ticket is readable. A JWT is <strong>signed, not
+    encrypted</strong> — the seal stops anyone from changing it, but it hides nothing. Anyone holding the token
+    can unpack it and read every field inside, no password required.
+</p>
+<p>
+    So the payload is a postcard, not a sealed envelope. Nothing secret belongs on it: no passwords, no full
+    card or account numbers, no more personal data than you'd be comfortable writing where a stranger could
+    read it. "It's a token, it's opaque" is the assumption, and it's simply wrong — which is why "what's
+    actually inside this thing?" is the first question JWT X-ray answers.
+</p>
+
+<h2 id="when-you-really-do-need-to-kick-someone-out">When you really do need to kick someone out</h2>
+<p>
+    Sometimes you can't wait for the expiry. A token was stolen; an employee left; a user got banned and you
+    need them out <em>now</em>. The only way to revoke a stateless token early is to give the server back a
+    little memory — the very thing JWTs were designed to avoid. The common moves:
+</p>
+<ul>
+    <li><strong>A denylist:</strong> keep a small list of revoked tokens and check it on each request. Short
+        expiries keep this list from growing forever.</li>
+    <li><strong>A token version per user:</strong> store one number per account, stamp it into each token, and
+        bump it to instantly void every token that user holds — handy for "log out of all devices."</li>
+    <li><strong>Rotate the signing key:</strong> change the seal itself, and every token sealed with the old
+        one stops being valid at once. Blunt, but total.</li>
+</ul>
+<p>
+    Each of these trades a sliver of statelessness back for the power to say "no, not that one." That trade-off
+    — how much memory you're willing to keep for how much control — is the real design decision hiding behind
+    an innocent-looking login token.
+</p>
+
+<h2 id="what-i-d-take-away">What I'd take away</h2>
+<p>
+    A JWT isn't a session, even though it stands in for one. It's a signed note that says "let this person in
+    until 3:47pm" — and once it's written, you can't quietly take the note back. Stateless auth trades the
+    server's memory for speed, and the bill arrives exactly at logout, at leaks, and at "please sign everyone
+    out right now."
+</p>
+<p>
+    That's why, when I built <a href="https://tejashvi09.github.io/JWT-X-Ray/" target="_blank" rel="noopener">JWT
+    X-ray</a>, the checks that earned their place weren't the exotic cryptographic ones. They were the plain,
+    human ones: <em>does this expire?</em> and <em>is anything secret written on a postcard?</em> The code is
+    <a href="https://github.com/tejashvi09/JWT-X-Ray" target="_blank" rel="noopener">on GitHub</a>, it's Build
+    #002 of my <a href="../builds/">100 Builds</a>, and there's a companion note on the other half of this
+    build — how a token can end up grading its own exam.
+</p>
+        </article>
+<!-- blog:quiz -->
+        <section class="card post-quiz" aria-labelledby="quiz-title">
+            <p class="post-toc-title">Check yourself · 3 questions</p>
+            <h2 id="quiz-title" class="quiz-title">Did it stick?</h2>
+            <ol class="quiz-list">
+                <li class="quiz-q">
+                    <p class="quiz-ask">With a stateless JWT, what does clicking &quot;log out&quot; usually do?</p>
+                    <div class="quiz-opts"><button type="button" class="quiz-opt">Tells the server to delete its record of your session</button><button type="button" class="quiz-opt">Immediately invalidates the token everywhere</button><button type="button" class="quiz-opt" data-ok>Deletes your own copy of the token; the token itself stays valid until it expires</button></div>
+                    <p class="quiz-why" hidden>A stateless server keeps no session list, so there&#x27;s nothing to cross off. Logout removes your ticket, but a copied token keeps working until exp.</p>
+                </li>
+                <li class="quiz-q">
+                    <p class="quiz-ask">Why are good access tokens given a short expiry (and paired with a refresh token)?</p>
+                    <div class="quiz-opts"><button type="button" class="quiz-opt">Short tokens are faster for the server to verify</button><button type="button" class="quiz-opt" data-ok>The expiry is the only built-in off-switch, so a leaked token&#x27;s damage window stays small</button><button type="button" class="quiz-opt">Long tokens can&#x27;t store a user&#x27;s role</button></div>
+                    <p class="quiz-why" hidden>Since the server won&#x27;t remember to revoke a stateless token, the printed expiry is the only automatic way it ever stops working. Short expiry + refresh keeps you logged in without a long-lived key.</p>
+                </li>
+                <li class="quiz-q">
+                    <p class="quiz-ask">You need to force-revoke a stolen token before it expires. What does that require?</p>
+                    <div class="quiz-opts"><button type="button" class="quiz-opt" data-ok>Giving the server back some memory — a denylist, a token version, or a key rotation</button><button type="button" class="quiz-opt">Asking the user to click log out again</button><button type="button" class="quiz-opt">Waiting, because stateless tokens can&#x27;t be revoked at all</button></div>
+                    <p class="quiz-why" hidden>Early revocation means re-introducing a little server-side state — the very thing JWTs avoid. That trade-off between memory and control is the real design decision.</p>
+                </li>
+            </ol>
+            <div class="quiz-end"><p class="quiz-score" aria-live="polite"></p><button type="button" class="quiz-retry" hidden>Try again</button></div>
+        </section>
+<!-- /blog:quiz -->
+<!-- blog:next -->
+        <section class="read-next" aria-label="Read next">
+            <h2 class="b-section-title">Read next</h2>
+            <div class="read-next-grid">
+                <article class="card post-card has-cover">
+                    <div class="cover">
+                        <svg viewBox="0 0 600 250" class="jg" aria-hidden="true">
+                            <!-- JWT X-ray lesson: a tampered token sets alg:none, the server skips the signature check and lets it in as admin. -->
+                            <rect class="jg-tok" x="24" y="34" width="300" height="86" rx="12"/>
+                            <text class="jg-lbl" x="44" y="60">tampered token</text>
+                            <text class="jg-code" x="44" y="86">"alg": <tspan class="jg-red">"none"</tspan></text>
+                            <text class="jg-code" x="44" y="108">"role": <tspan class="jg-red">"admin"</tspan></text>
+                            <path class="jg-arrow" d="M330 77 h44" />
+                            <rect class="jg-gate" x="384" y="30" width="192" height="94" rx="12"/>
+                            <text class="jg-gate-t" x="480" y="58">check signature</text>
+                            <text class="jg-checking" x="480" y="92">verifying…</text>
+                            <g class="jg-skip"><text x="480" y="86">skipped</text><text class="jg-skip-sub" x="480" y="106">alg: none</text></g>
+                            <g class="jg-stamp"><rect x="24" y="150" width="190" height="48" rx="10"/><path d="M44 174 l10 10 l18 -20"/><text x="86" y="180">ACCEPTED</text></g>
+                            <text class="jg-sub" x="236" y="180">session → role = admin</text>
+                            <text class="jg-caption" x="24" y="226">the token told the server how to check it</text>
+                        </svg>
+                    </div>
+                    <div class="post-body">
+                        <p class="kicker"><time datetime="2026-12-29">Dec 2026</time> · 8 min read</p>
+                        <h3><a href="jwt-grades-its-own-exam.html">The token that grades its own exam</a></h3>
+                    </div>
+                </article>
+                <article class="card post-card has-cover">
+                    <div class="cover">
+                        <svg viewBox="0 0 600 250" class="hl" aria-hidden="true">
+                            <!-- Header Doctor lessons: a CSP's 'unsafe-inline' is flagged as dangerous, then a nonce appears beside it and the browser ignores it. -->
+                            <rect class="hl-box" x="24" y="34" width="552" height="70" rx="12"/>
+                            <text class="hl-key" x="44" y="76">script-src</text>
+                            <text class="hl-src" x="160" y="76">'self'</text>
+                            <g class="hl-unsafe"><rect x="222" y="54" width="150" height="32" rx="7"/><text x="297" y="76">'unsafe-inline'</text></g>
+                            <line class="hl-strike" x1="230" y1="70" x2="364" y2="70"/>
+                            <g class="hl-nonce"><rect x="384" y="54" width="170" height="32" rx="7"/><text x="469" y="76">'nonce-r4nd0m'</text></g>
+                            <g class="hl-verdict bad"><circle cx="60" cy="160" r="18"/><path d="M53 153 l14 14 M67 153 l-14 14"/><text x="92" y="157">injected inline scripts can run</text><text class="hl-sub" x="92" y="177">CSP grade drops · fix suggested</text></g>
+                            <g class="hl-verdict ok"><circle cx="60" cy="160" r="18"/><path d="M51 160 l6 6 l12 -13"/><text x="92" y="157">nonce present, so 'unsafe-inline' is ignored</text><text class="hl-sub" x="92" y="177">only scripts carrying tonight's stamp run</text></g>
+                            <g class="hl-grade"><rect x="470" y="140" width="106" height="70" rx="12"/><text class="hl-g bad" x="523" y="187">C</text><text class="hl-g ok" x="523" y="187">A+</text></g>
+                        </svg>
+                    </div>
+                    <div class="post-body">
+                        <p class="kicker"><time datetime="2026-12-28">Dec 2026</time> · 9 min read</p>
+                        <h3><a href="every-website-starts-in-1999.html">Every website still starts in 1999</a></h3>
+                    </div>
+                </article>
+            </div>
+        </section>
+<!-- /blog:next -->
+        <footer class="page-foot">
+            <a class="back" href="./">← More writing</a>
+            <a class="cta" href="mailto:tejashviwork@gmail.com" style="margin-top:0">Reply by email<svg class="ic" aria-hidden="true"><use href="#i-right-cs"/></svg></a>
+        </footer>
+    </main>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-right-cs" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+    </svg>
+    <script src="../script.js"></script>
+</body>
+</html>
