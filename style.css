@@ -395,6 +395,32 @@ main section { padding-bottom: 6rem; scroll-margin-top: 1.5rem; }
 .jx-chip.bad text { fill: #ff8a8f; }
 @keyframes jx-chip { 0%, 30% { opacity: 0; transform: scale(.6); } 35% { opacity: 1; transform: none; } 80% { opacity: 1; transform: none; } 86%, 100% { opacity: 0; transform: none; } }
 
+/* #003 Secret Sniffer: a pre-commit scan sweeps the staged diff, flags a high-entropy secret, blocks the commit (9s loop) */
+.ss text { font-family: var(--mono); }
+.ss-panel { fill: var(--bg-2); stroke: color-mix(in srgb, var(--accent) 30%, var(--line)); stroke-width: 1.5; }
+.ss-dot { fill: var(--line); }
+.ss-head { fill: var(--muted); font-size: 11px; }
+.ss-sep { stroke: var(--line); }
+.ss-rows text { fill: var(--text); font-size: 12.5px; }
+.ss-sign { fill: var(--accent); font-weight: 700; }
+.ss-leak { animation: ss-leak 9s var(--ease) infinite; }
+@keyframes ss-leak { 0%, 24% { fill: var(--text); } 29%, 86% { fill: #ff8a8f; } 90%, 100% { fill: var(--text); } }
+.ss-beam { fill: color-mix(in srgb, var(--accent) 14%, transparent); stroke: color-mix(in srgb, var(--accent) 45%, transparent); stroke-width: 1; opacity: 0; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 55%, transparent)); animation: ss-beam 9s var(--ease) infinite; }
+@keyframes ss-beam { 0% { opacity: 0; transform: translateY(0); } 3% { opacity: 1; } 34% { opacity: 1; transform: translateY(86px); } 40%, 100% { opacity: 0; transform: translateY(86px); } }
+.ss-flag { opacity: 0; animation: ss-flag 9s var(--ease) infinite; }
+@keyframes ss-flag { 0%, 24% { opacity: 0; } 29% { opacity: 1; } 86% { opacity: 1; } 90%, 100% { opacity: 0; } }
+.ss-flag-box { fill: color-mix(in srgb, #e5484d 13%, transparent); stroke: #e5484d; stroke-width: 1; stroke-dasharray: 4 3; }
+.ss-chip rect { fill: color-mix(in srgb, #e5484d 18%, var(--bg-2)); stroke: #e5484d; }
+.ss-chip text { fill: #ff8a8f; font-size: 11px; font-weight: 600; text-anchor: middle; }
+.ss-scanning { fill: var(--muted); font-size: 11.5px; animation: ss-scan-text 9s var(--ease) infinite; }
+@keyframes ss-scan-text { 0% { opacity: 0; } 4% { opacity: 1; } 40% { opacity: 1; } 45%, 100% { opacity: 0; } }
+.ss-blocked { opacity: 0; transform-box: fill-box; transform-origin: left center; animation: ss-blocked 9s var(--ease) infinite; }
+@keyframes ss-blocked { 0%, 44% { opacity: 0; transform: scale(.7); } 48% { opacity: 1; transform: none; } 86% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; } }
+.ss-blocked rect { fill: color-mix(in srgb, #e5484d 18%, var(--bg-2)); stroke: #e5484d; }
+.ss-blocked text { fill: #ff8a8f; font-size: 12px; font-weight: 700; text-anchor: middle; }
+.ss-base { fill: var(--muted); font-size: 10.5px; text-anchor: end; opacity: 0; animation: ss-base 9s var(--ease) infinite; }
+@keyframes ss-base { 0%, 48% { opacity: 0; } 52%, 86% { opacity: 1; } 90%, 100% { opacity: 0; } }
+
 /* CLI Calculator: a terminal replaying real output */
 .cover-term { padding: 1.25rem; }
 .mini-term { position: relative; z-index: 1; width: 100%; max-width: 420px; border-radius: 10px; overflow: hidden; background: #0b0e14; border: 1px solid #262c38; box-shadow: 0 20px 40px -20px rgba(0, 0, 0, .6); }
