@@ -19,6 +19,12 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from tech import chip   # noqa: E402
 
 POSTS = [
+    {"slug": "jwt-grades-its-own-exam", "title": "The token that grades its own exam",
+     "desc": "A JSON Web Token carries the instructions for how to check it — and a careless server takes its word for it. How 'none' and a borrowed key let someone forge a login. From building JWT X-ray, Build #002 of my 100 Builds series.",
+     "date": "2026-12-29", "read": 8, "topic": "Security", "tags": ["Security", "TypeScript", "Authentication"]},
+    {"slug": "why-logout-doesnt-log-you-out", "title": "Why logging out doesn't log you out",
+     "desc": "Most login tokens are stateless: the server forgets you the instant it signs one. So 'log out' can't do what you think, a leaked token keeps working, and 'never expires' is a quiet disaster. From building JWT X-ray, Build #002 of my 100 Builds series.",
+     "date": "2026-12-29", "read": 7, "topic": "Security", "tags": ["Security", "TypeScript", "Authentication"]},
     {"slug": "every-website-starts-in-1999", "title": "Every website still starts in 1999",
      "desc": "Browsers keep the early web's trusting defaults so old sites don't break, and every security header is a site opting out. Notes from building Header Doctor, Build #001 of my 100 Builds series.",
      "date": "2026-12-28", "read": 9, "topic": "Security", "tags": ["Security", "JavaScript", "Node.js"]},
@@ -35,6 +41,34 @@ POSTS = [
 # "Check yourself" quiz at the end of each post: (question, right answer, [two wrong answers], why).
 # Only ask what the post itself explains.
 QUIZ = {
+    "jwt-grades-its-own-exam": [
+        ("A JWT is \"signed, not encrypted.\" What does that actually mean?",
+         "Anyone holding it can read every field; the signature only proves it wasn't changed",
+         ["The contents are scrambled so only the server can read them", "The signature hides the payload until you log in"],
+         "A JWT is like a postcard with a wax seal. The seal stops tampering, but it hides nothing — the payload is readable by anyone who has the token."),
+        ("Why is a token with \"alg\": \"none\" dangerous if the server honours it?",
+         "The server skips the signature check, so an attacker can rewrite the payload freely",
+         ["It makes the token impossible to decode", "It doubles the length of the signature"],
+         "'none' tells the verifier not to check the seal. An attacker can then change 'role' to 'admin', drop the signature, and the server trusts it — a student grading their own exam."),
+        ("What's the single rule that prevents alg:none and algorithm-confusion attacks?",
+         "The server pins the algorithm and never trusts the method named in the token's header",
+         ["Use a longer token so it's harder to copy", "Encrypt the token as well as signing it"],
+         "Every one of these attacks works because the token got to say how it should be checked. The fix is for the server, not the token, to decide the verification method."),
+    ],
+    "why-logout-doesnt-log-you-out": [
+        ("With a stateless JWT, what does clicking \"log out\" usually do?",
+         "Deletes your own copy of the token; the token itself stays valid until it expires",
+         ["Tells the server to delete its record of your session", "Immediately invalidates the token everywhere"],
+         "A stateless server keeps no session list, so there's nothing to cross off. Logout removes your ticket, but a copied token keeps working until exp."),
+        ("Why are good access tokens given a short expiry (and paired with a refresh token)?",
+         "The expiry is the only built-in off-switch, so a leaked token's damage window stays small",
+         ["Short tokens are faster for the server to verify", "Long tokens can't store a user's role"],
+         "Since the server won't remember to revoke a stateless token, the printed expiry is the only automatic way it ever stops working. Short expiry + refresh keeps you logged in without a long-lived key."),
+        ("You need to force-revoke a stolen token before it expires. What does that require?",
+         "Giving the server back some memory — a denylist, a token version, or a key rotation",
+         ["Asking the user to click log out again", "Waiting, because stateless tokens can't be revoked at all"],
+         "Early revocation means re-introducing a little server-side state — the very thing JWTs avoid. That trade-off between memory and control is the real design decision."),
+    ],
     "every-website-starts-in-1999": [
         ("Why do browsers still allow plain HTTP, framing by any site and file-type guessing by default?",
          "Switching those defaults off would break millions of old sites",
