@@ -1,0 +1,15 @@
+<svg viewBox="0 0 600 250" class="jg" aria-hidden="true">
+    <!-- JWT X-ray lesson: a tampered token sets alg:none, the server skips the signature check and lets it in as admin. -->
+    <rect class="jg-tok" x="24" y="34" width="300" height="86" rx="12"/>
+    <text class="jg-lbl" x="44" y="60">tampered token</text>
+    <text class="jg-code" x="44" y="86">"alg": <tspan class="jg-red">"none"</tspan></text>
+    <text class="jg-code" x="44" y="108">"role": <tspan class="jg-red">"admin"</tspan></text>
+    <path class="jg-arrow" d="M330 77 h44" />
+    <rect class="jg-gate" x="384" y="30" width="192" height="94" rx="12"/>
+    <text class="jg-gate-t" x="480" y="58">check signature</text>
+    <text class="jg-checking" x="480" y="92">verifying…</text>
+    <g class="jg-skip"><text x="480" y="86">skipped</text><text class="jg-skip-sub" x="480" y="106">alg: none</text></g>
+    <g class="jg-stamp"><rect x="24" y="150" width="190" height="48" rx="10"/><path d="M44 174 l10 10 l18 -20"/><text x="86" y="180">ACCEPTED</text></g>
+    <text class="jg-sub" x="236" y="180">session → role = admin</text>
+    <text class="jg-caption" x="24" y="226">the token told the server how to check it</text>
+</svg>
