@@ -297,6 +297,34 @@ if (scripts.includes("'unsafe-inline'") &amp;&amp; !strict) {
             <div class="read-next-grid">
                 <article class="card post-card has-cover">
                     <div class="cover">
+                        <svg viewBox="0 0 600 250" class="se" aria-hidden="true">
+                            <!-- Secret Sniffer lesson: a word scores low entropy and is waved through; a random key scores high, gets flagged and redacted. -->
+                            <text class="se-lbl" x="24" y="38">entropy</text>
+                        
+                            <text class="se-code" x="24" y="76">secret = "password"</text>
+                            <rect class="se-track" x="300" y="62" width="256" height="14" rx="7"/>
+                            <rect class="se-fill se-fill-lo" x="300" y="62" width="97" height="14" rx="7"/>
+                            <text class="se-num se-num-lo" x="300" y="108">2.75 bits/char</text>
+                            <g class="se-ok"><rect x="452" y="90" width="104" height="26" rx="7"/><text x="504" y="108">waved through</text></g>
+                        
+                            <text class="se-code" x="24" y="166">secret =</text>
+                            <text class="se-val" x="118" y="166">"A7f9Qz2Lp0Rx8Vn"</text>
+                            <text class="se-val-red" x="118" y="166">"A7f9••••••Vn"</text>
+                            <rect class="se-track" x="300" y="152" width="256" height="14" rx="7"/>
+                            <rect class="se-fill se-fill-hi" x="300" y="152" width="210" height="14" rx="7"/>
+                            <text class="se-num se-num-hi" x="300" y="198">4.64 bits/char</text>
+                            <g class="se-flag"><rect x="452" y="180" width="104" height="26" rx="7"/><text x="504" y="198">FLAGGED</text></g>
+                        
+                            <text class="se-cap" x="24" y="232">the random one is the real key</text>
+                        </svg>
+                    </div>
+                    <div class="post-body">
+                        <p class="kicker"><time datetime="2026-12-30">Dec 2026</time> · 7 min read</p>
+                        <h3><a href="spot-a-secret-without-reading-it.html">How to spot a secret without reading it</a></h3>
+                    </div>
+                </article>
+                <article class="card post-card has-cover">
+                    <div class="cover">
                         <svg viewBox="0 0 600 250" class="jg" aria-hidden="true">
                             <!-- JWT X-ray lesson: a tampered token sets alg:none, the server skips the signature check and lets it in as admin. -->
                             <rect class="jg-tok" x="24" y="34" width="300" height="86" rx="12"/>
@@ -316,32 +344,6 @@ if (scripts.includes("'unsafe-inline'") &amp;&amp; !strict) {
                     <div class="post-body">
                         <p class="kicker"><time datetime="2026-12-29">Dec 2026</time> · 8 min read</p>
                         <h3><a href="jwt-grades-its-own-exam.html">The token that grades its own exam</a></h3>
-                    </div>
-                </article>
-                <article class="card post-card has-cover">
-                    <div class="cover">
-                        <svg viewBox="0 0 600 250" class="lo" aria-hidden="true">
-                            <!-- JWT X-ray lesson: logging out only deletes your own copy; a leaked token stays valid until it expires. -->
-                            <rect class="lo-win" x="24" y="40" width="250" height="168" rx="12"/>
-                            <circle class="lo-dot" cx="46" cy="62" r="4"/><circle class="lo-dot" cx="60" cy="62" r="4"/><circle class="lo-dot" cx="74" cy="62" r="4"/>
-                            <text class="lo-wt" x="44" y="98">your browser</text>
-                            <g class="lo-you"><rect x="44" y="112" width="150" height="34" rx="8"/><text x="60" y="134">your token</text></g>
-                            <g class="lo-btn"><rect x="44" y="158" width="110" height="34" rx="8"/><text x="99" y="180">Log out</text></g>
-                            <text class="lo-gone" x="44" y="180">✓ logged out here</text>
-                        
-                            <text class="lo-ct" x="300" y="70">copied token (leaked)</text>
-                            <rect class="lo-copy" x="300" y="80" width="276" height="40" rx="9"/>
-                            <text class="lo-copy-t" x="318" y="105">eyJhbGciOiJIUzI1NiJ9…  still sealed</text>
-                            <text class="lo-ok" x="300" y="150">→ 200 OK · still valid</text>
-                            <text class="lo-exp" x="300" y="150">→ 401 · finally expired</text>
-                            <rect class="lo-track" x="300" y="166" width="276" height="12" rx="6"/>
-                            <rect class="lo-fill" x="300" y="166" width="276" height="12" rx="6"/>
-                            <text class="lo-cap" x="300" y="202">valid until exp — logout can't take it back</text>
-                        </svg>
-                    </div>
-                    <div class="post-body">
-                        <p class="kicker"><time datetime="2026-12-29">Dec 2026</time> · 7 min read</p>
-                        <h3><a href="why-logout-doesnt-log-you-out.html">Why logging out doesn&#x27;t log you out</a></h3>
                     </div>
                 </article>
             </div>

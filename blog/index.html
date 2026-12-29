@@ -49,6 +49,36 @@
 <!-- blog:list -->
             <article class="card post-card has-cover reveal">
                 <div class="cover">
+                    <svg viewBox="0 0 600 250" class="se" aria-hidden="true">
+                        <!-- Secret Sniffer lesson: a word scores low entropy and is waved through; a random key scores high, gets flagged and redacted. -->
+                        <text class="se-lbl" x="24" y="38">entropy</text>
+                    
+                        <text class="se-code" x="24" y="76">secret = "password"</text>
+                        <rect class="se-track" x="300" y="62" width="256" height="14" rx="7"/>
+                        <rect class="se-fill se-fill-lo" x="300" y="62" width="97" height="14" rx="7"/>
+                        <text class="se-num se-num-lo" x="300" y="108">2.75 bits/char</text>
+                        <g class="se-ok"><rect x="452" y="90" width="104" height="26" rx="7"/><text x="504" y="108">waved through</text></g>
+                    
+                        <text class="se-code" x="24" y="166">secret =</text>
+                        <text class="se-val" x="118" y="166">"A7f9Qz2Lp0Rx8Vn"</text>
+                        <text class="se-val-red" x="118" y="166">"A7f9••••••Vn"</text>
+                        <rect class="se-track" x="300" y="152" width="256" height="14" rx="7"/>
+                        <rect class="se-fill se-fill-hi" x="300" y="152" width="210" height="14" rx="7"/>
+                        <text class="se-num se-num-hi" x="300" y="198">4.64 bits/char</text>
+                        <g class="se-flag"><rect x="452" y="180" width="104" height="26" rx="7"/><text x="504" y="198">FLAGGED</text></g>
+                    
+                        <text class="se-cap" x="24" y="232">the random one is the real key</text>
+                    </svg>
+                </div>
+                <div class="post-body">
+                    <p class="kicker"><time datetime="2026-12-30">Dec 2026</time> · 7 min read</p>
+                    <h2><a href="spot-a-secret-without-reading-it.html">How to spot a secret without reading it</a></h2>
+                    <p>You can tell a real API key from the word &#x27;password&#x27; by measuring how random it is — no idea what the key is required. Entropy, redaction, and why git never forgets. From building Secret Sniffer, Build #003 of my 100 Builds series.</p>
+                    <ul class="tags"><li>Security</li><li class="tech" style="--brand:#3178C6"><svg class="ti" aria-hidden="true"><use href="/assets/tech.svg#t-typescript"/></svg>TypeScript</li><li>Git</li></ul>
+                </div>
+            </article>
+            <article class="card post-card has-cover reveal">
+                <div class="cover">
                     <svg viewBox="0 0 600 250" class="jg" aria-hidden="true">
                         <!-- JWT X-ray lesson: a tampered token sets alg:none, the server skips the signature check and lets it in as admin. -->
                         <rect class="jg-tok" x="24" y="34" width="300" height="86" rx="12"/>

@@ -19,6 +19,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from tech import chip   # noqa: E402
 
 POSTS = [
+    {"slug": "spot-a-secret-without-reading-it", "title": "How to spot a secret without reading it",
+     "desc": "You can tell a real API key from the word 'password' by measuring how random it is — no idea what the key is required. Entropy, redaction, and why git never forgets. From building Secret Sniffer, Build #003 of my 100 Builds series.",
+     "date": "2026-12-30", "read": 7, "topic": "Security", "tags": ["Security", "TypeScript", "Git"]},
     {"slug": "jwt-grades-its-own-exam", "title": "The token that grades its own exam",
      "desc": "A JSON Web Token carries the instructions for how to check it — and a careless server takes its word for it. How 'none' and a borrowed key let someone forge a login. From building JWT X-ray, Build #002 of my 100 Builds series.",
      "date": "2026-12-29", "read": 8, "topic": "Security", "tags": ["Security", "TypeScript", "Authentication"]},
@@ -41,6 +44,20 @@ POSTS = [
 # "Check yourself" quiz at the end of each post: (question, right answer, [two wrong answers], why).
 # Only ask what the post itself explains.
 QUIZ = {
+    "spot-a-secret-without-reading-it": [
+        ("How can a scanner tell a real API key from an ordinary word without knowing what the key is?",
+         "By measuring entropy — how random the characters are; a real key looks close to random, a word doesn't",
+         ["By checking the value against a list of every known password", "By asking the server whether the key is valid"],
+         "A machine-generated key has no pattern, so its entropy is high; a word like 'password' is full of pattern, so its entropy is low. The gap gives it away."),
+        ("Why does Secret Sniffer redact the secret (AKIA••••••MPLE) even in its JSON output?",
+         "Printing the full key would just leak it somewhere new — a terminal, a CI log, a pasted bug report",
+         ["JSON can't store long strings safely", "The redacted form is faster to compare"],
+         "CI logs in particular are seen by far more people than your source. A scanner that reprinted keys would move the leak, not stop it."),
+        ("You committed an API key, then pushed a later commit deleting the line. Is the key safe?",
+         "No — git keeps the old commit forever, so you must rotate (revoke and reissue) the key",
+         ["Yes, deleting the line removes it from the repository", "Yes, as long as you also delete the branch"],
+         "Deleting the line only changes the current version; the secret still sits in history. A leaked key is handled when it stops working, not when it's deleted."),
+    ],
     "jwt-grades-its-own-exam": [
         ("A JWT is \"signed, not encrypted.\" What does that actually mean?",
          "Anyone holding it can read every field; the signature only proves it wasn't changed",
