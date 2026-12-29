@@ -19,6 +19,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from tech import chip   # noqa: E402
 
 POSTS = [
+    {"slug": "your-deleted-password-is-still-in-the-repo", "title": "Your deleted password is still in the repo",
+     "desc": "You committed a key, noticed, and deleted the line. It's still there — git keeps every old commit forever. What deletion really does, what purging history costs, and why rotating the key is the only real fix. From building Secret Sniffer, Build #003 of my 100 Builds series.",
+     "date": "2026-12-30", "read": 7, "topic": "Security", "tags": ["Security", "Git", "TypeScript"]},
     {"slug": "spot-a-secret-without-reading-it", "title": "How to spot a secret without reading it",
      "desc": "You can tell a real API key from the word 'password' by measuring how random it is — no idea what the key is required. Entropy, redaction, and why git never forgets. From building Secret Sniffer, Build #003 of my 100 Builds series.",
      "date": "2026-12-30", "read": 7, "topic": "Security", "tags": ["Security", "TypeScript", "Git"]},
@@ -44,6 +47,20 @@ POSTS = [
 # "Check yourself" quiz at the end of each post: (question, right answer, [two wrong answers], why).
 # Only ask what the post itself explains.
 QUIZ = {
+    "your-deleted-password-is-still-in-the-repo": [
+        ("You committed an API key, then pushed a commit deleting the line. Where is the key now?",
+         "Still in history — git keeps every old snapshot, so the earlier commit still contains it",
+         ["Gone, because the latest commit no longer has it", "Gone, as long as you also deleted the branch"],
+         "A commit is a full snapshot, and git keeps them all. Deleting the line only changes the newest snapshot; `git show` on the old commit still prints the key."),
+        ("What does truly purging a secret from history (git filter-repo / BFG) cost?",
+         "Every later commit gets a new hash, so everyone must re-clone and forks / open PRs can break",
+         ["Nothing — it quietly edits the one old commit in place", "It only works if the repo has never been pushed"],
+         "Rewriting history replaces the whole commit chain. It's the right move sometimes, but it's a disruptive, repo-wide event, not a quiet one-line fix."),
+        ("A secret was briefly exposed, and copies may be in forks, clones and CI caches. What actually fixes it?",
+         "Rotate the credential — revoke the old key and issue a new one, so every copy becomes worthless",
+         ["Rewrite your repository's history and you're safe", "Make the repo private so no one can read it"],
+         "You can't reach every copy by editing your repo. Rotation changes the thing being copied, so the leaked value stops working everywhere at once."),
+    ],
     "spot-a-secret-without-reading-it": [
         ("How can a scanner tell a real API key from an ordinary word without knowing what the key is?",
          "By measuring entropy — how random the characters are; a real key looks close to random, a word doesn't",

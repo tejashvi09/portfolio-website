@@ -49,6 +49,38 @@
 <!-- blog:list -->
             <article class="card post-card has-cover reveal">
                 <div class="cover">
+                    <svg viewBox="0 0 600 250" class="gh" aria-hidden="true">
+                        <!-- Secret Sniffer lesson: a later commit removes the key from HEAD, but git show on the old commit still prints it — history keeps every snapshot. -->
+                        <path class="gh-line" d="M80 158 H480"/>
+                        <circle class="gh-node" cx="80" cy="158" r="9"/>
+                        <circle class="gh-node" cx="180" cy="158" r="9"/>
+                        <circle class="gh-node gh-leak" cx="280" cy="158" r="11"/>
+                        <circle class="gh-node" cx="380" cy="158" r="9"/>
+                        <circle class="gh-node gh-remove" cx="480" cy="158" r="9"/>
+                        <text class="gh-lbl" x="280" y="186">adds key</text>
+                        <text class="gh-lbl" x="480" y="186">"removes" it</text>
+                    
+                        <g class="gh-head"><rect x="372" y="28" width="204" height="28" rx="8"/><text x="474" y="47">HEAD — line gone ✓</text></g>
+                    
+                        <g class="gh-callout">
+                            <path class="gh-point" d="M300 118 L285 148"/>
+                            <rect x="150" y="66" width="322" height="54" rx="10"/>
+                            <text class="gh-cmd" x="166" y="90">git show a1b2c3 →  AKIA••••••MPLE</text>
+                            <text class="gh-still" x="166" y="110">still in history</text>
+                        </g>
+                    
+                        <text class="gh-cap" x="24" y="232">deleting the line doesn't delete the commit</text>
+                    </svg>
+                </div>
+                <div class="post-body">
+                    <p class="kicker"><time datetime="2026-12-30">Dec 2026</time> · 7 min read</p>
+                    <h2><a href="your-deleted-password-is-still-in-the-repo.html">Your deleted password is still in the repo</a></h2>
+                    <p>You committed a key, noticed, and deleted the line. It&#x27;s still there — git keeps every old commit forever. What deletion really does, what purging history costs, and why rotating the key is the only real fix. From building Secret Sniffer, Build #003 of my 100 Builds series.</p>
+                    <ul class="tags"><li>Security</li><li>Git</li><li class="tech" style="--brand:#3178C6"><svg class="ti" aria-hidden="true"><use href="/assets/tech.svg#t-typescript"/></svg>TypeScript</li></ul>
+                </div>
+            </article>
+            <article class="card post-card has-cover reveal">
+                <div class="cover">
                     <svg viewBox="0 0 600 250" class="se" aria-hidden="true">
                         <!-- Secret Sniffer lesson: a word scores low entropy and is waved through; a random key scores high, gets flagged and redacted. -->
                         <text class="se-lbl" x="24" y="38">entropy</text>
