@@ -1108,6 +1108,27 @@ body::after {
 .se-val-red { fill: #ff8a8d; font-size: 16px; letter-spacing: 1px; opacity: 0; animation: se-val-red 9s infinite; }
 @keyframes se-val-red { 0%, 58% { opacity: 0; } 64%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
 
+/* Secret Sniffer — "your deleted password is still in the repo": a later commit removes the key from HEAD, but git show on the old commit still prints it */
+.gh text { font-family: var(--mono); }
+.gh-line { fill: none; stroke: var(--line); stroke-width: 3; stroke-dasharray: 400; stroke-dashoffset: 400; animation: gh-line 9s var(--ease) infinite; }
+@keyframes gh-line { 0% { stroke-dashoffset: 400; } 30%, 90% { stroke-dashoffset: 0; } 96%, 100% { opacity: 0; } }
+.gh-node { fill: var(--bg-2); stroke: var(--muted); stroke-width: 2.5; opacity: 0; animation: gh-in 9s infinite; }
+@keyframes gh-in { 0%, 6% { opacity: 0; } 14%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+.gh-leak { stroke: #ff8a8d; fill: color-mix(in srgb, #ff8a8d 18%, var(--bg-2)); }
+.gh-remove { stroke: var(--accent); }
+.gh-lbl { fill: var(--muted); font-size: 12px; text-anchor: middle; opacity: 0; animation: gh-in 9s infinite; }
+.gh-head text { fill: var(--accent); font-size: 13px; font-weight: 600; text-anchor: middle; }
+.gh-head rect { fill: color-mix(in srgb, var(--accent) 14%, transparent); stroke: var(--accent); }
+.gh-head { opacity: 0; animation: gh-head 9s infinite; }
+@keyframes gh-head { 0%, 38% { opacity: 0; } 46%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+.gh-callout rect { fill: var(--bg-2); stroke: #ff8a8d; stroke-width: 1.5; }
+.gh-point { fill: none; stroke: #ff8a8d; stroke-width: 2; stroke-dasharray: 3 3; }
+.gh-cmd { fill: var(--text); font-size: 14px; }
+.gh-still { fill: #ff8a8d; font-size: 13px; font-weight: 700; }
+.gh-callout { opacity: 0; animation: gh-callout 9s infinite; }
+@keyframes gh-callout { 0%, 56% { opacity: 0; } 64%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+.gh-cap { fill: var(--muted); font-size: 13px; opacity: 0; animation: gh-head 9s infinite; }
+
 /* ---------- Writing pages: covers on cards, contents box, progress bar, copy buttons, read next ---------- */
 .post-card.has-cover { padding: 0; overflow: hidden; display: grid; }
 .post-card.has-cover .cover { border-bottom: 1px solid var(--line); }
@@ -1191,6 +1212,7 @@ body::after {
     .lo-gone, .lo-exp, .lo-cap { opacity: 1; } .lo-ok, .lo-btn { opacity: 0; } .lo-you { opacity: .1; } .lo-fill { transform: scaleX(.03); }
     .rl-req { opacity: 1; } .rl-drip { opacity: 0; }   /* Rate-limit Lab cover: finished state */
     .se-lbl, .se-code, .se-track, .se-num, .se-cap, .se-ok, .se-flag, .se-val-red { opacity: 1; } .se-cap, .se-num { opacity: .9; } .se-fill { transform: scaleX(1); } .se-val { opacity: 0; }   /* Secret Sniffer cover: finished state */
+    .gh-node, .gh-lbl, .gh-head, .gh-callout, .gh-cap { opacity: 1; } .gh-line { stroke-dashoffset: 0; }
 }
 /* ---------- Background game ---------- */
 body.can-play { cursor: pointer; }
