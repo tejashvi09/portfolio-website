@@ -421,6 +421,35 @@ main section { padding-bottom: 6rem; scroll-margin-top: 1.5rem; }
 .ss-base { fill: var(--muted); font-size: 10.5px; text-anchor: end; opacity: 0; animation: ss-base 9s var(--ease) infinite; }
 @keyframes ss-base { 0%, 48% { opacity: 0; } 52%, 86% { opacity: 1; } 90%, 100% { opacity: 0; } }
 
+/* Rate-limit Lab: tokens drip into a bucket, requests spend them, and an empty bucket returns 429 */
+.rl text { font-family: var(--mono); }
+.rl-panel { fill: var(--bg-2); stroke: color-mix(in srgb, var(--accent) 30%, var(--line)); stroke-width: 1.5; }
+.rl-dot { fill: var(--line); }
+.rl-head { fill: var(--muted); font-size: 12px; }
+.rl-sep { stroke: var(--line); }
+.rl-bucket { fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-linejoin: round; }
+.rl-cap { fill: var(--muted); font-size: 11.5px; text-anchor: middle; }
+.rl-foot { fill: var(--muted); font-size: 11.5px; }
+.rl-on { fill: var(--accent); font-weight: 700; }
+.rl-tokens circle { fill: var(--accent); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 55%, transparent)); animation: rl-tok 9s var(--ease) infinite; }
+.rl-tokens circle:nth-child(5) { animation-name: rl-tok-top; }
+@keyframes rl-tok { 0%, 70% { opacity: .95; } 80% { opacity: .45; } 100% { opacity: .95; } }
+@keyframes rl-tok-top { 0%, 55% { opacity: .95; } 66%, 82% { opacity: 0; } 92%, 100% { opacity: .95; } }
+.rl-drip { fill: var(--accent); animation: rl-drip 9s var(--ease) infinite; }
+@keyframes rl-drip { 0% { opacity: 0; transform: translateY(0); } 6% { opacity: 1; } 20% { transform: translateY(56px); opacity: 0; } 40% { transform: translateY(0); opacity: 0; } 46% { opacity: 1; } 60% { transform: translateY(56px); opacity: 0; } 100% { opacity: 0; transform: translateY(0); } }
+.rl-flow { fill: none; stroke: color-mix(in srgb, var(--accent) 50%, var(--line)); stroke-width: 2; stroke-dasharray: 6 5; animation: rl-flow 9s linear infinite; }
+@keyframes rl-flow { to { stroke-dashoffset: -44; } }
+.rl-req { opacity: 0; animation: rl-req 9s var(--ease) infinite; animation-delay: calc(var(--i) * .5s); }
+@keyframes rl-req { 0% { opacity: 0; } 10%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+.rl-req rect { fill: var(--bg-2); stroke: var(--line); }
+.rl-req text { fill: var(--text); font-size: 12.5px; }
+.rl-req .rl-code { font-weight: 700; text-anchor: end; }
+.rl-req.ok rect { stroke: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.rl-req.ok .rl-code { fill: var(--accent); }
+.rl-req.bad rect { fill: color-mix(in srgb, #e5484d 13%, var(--bg-2)); stroke: #e5484d; }
+.rl-req.bad .rl-code { fill: #ff8a8f; }
+.rl-req.bad text { fill: color-mix(in srgb, var(--text) 85%, #e5484d); }
+
 /* CLI Calculator: a terminal replaying real output */
 .cover-term { padding: 1.25rem; }
 .mini-term { position: relative; z-index: 1; width: 100%; max-width: 420px; border-radius: 10px; overflow: hidden; background: #0b0e14; border: 1px solid #262c38; box-shadow: 0 20px 40px -20px rgba(0, 0, 0, .6); }
@@ -1136,6 +1165,7 @@ body::after {
     .sr-trail, .cp-edge { stroke-dashoffset: 0; } .sr-packet { transform: translateX(460px); } .sm-msg { opacity: 0; }
     .jg-tok, .jg-lbl, .jg-code, .jg-gate, .jg-gate-t, .jg-skip, .jg-stamp, .jg-sub, .jg-caption { opacity: 1; } .jg-checking { opacity: 0; } .jg-arrow { stroke-dashoffset: 0; } .jg-caption { opacity: .85; }   /* JWT X-ray covers: finished state */
     .lo-gone, .lo-exp, .lo-cap { opacity: 1; } .lo-ok, .lo-btn { opacity: 0; } .lo-you { opacity: .1; } .lo-fill { transform: scaleX(.03); }
+    .rl-req { opacity: 1; } .rl-drip { opacity: 0; }   /* Rate-limit Lab cover: finished state */
 }
 /* ---------- Background game ---------- */
 body.can-play { cursor: pointer; }

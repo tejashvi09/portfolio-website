@@ -338,43 +338,43 @@ x = 3
                 <!-- builds:teaser:start -->
                 <div class="card project wide builds-teaser reveal">
                     <div class="cover">
-                        <svg viewBox="0 0 600 250" class="ss" aria-hidden="true">
-                            <!-- Build #003 Secret Sniffer: a pre-commit scan sweeps the staged diff, flags a high-entropy secret, blocks the commit (9s loop) -->
-                            <rect class="ss-panel" x="20" y="14" width="560" height="222" rx="12"/>
-                            <circle class="ss-dot" cx="40" cy="36" r="4"/>
-                            <circle class="ss-dot" cx="54" cy="36" r="4"/>
-                            <circle class="ss-dot" cx="68" cy="36" r="4"/>
-                            <text class="ss-head" x="88" y="40">pre-commit · scanning staged diff</text>
-                            <line class="ss-sep" x1="20" y1="52" x2="580" y2="52"/>
+                        <svg viewBox="0 0 600 250" class="rl" aria-hidden="true">
+                            <!-- Build #004 Rate-limit Lab: tokens drip into a bucket; requests spend them (200), and once it's empty requests get 429 (9s loop) -->
+                            <rect class="rl-panel" x="20" y="14" width="560" height="222" rx="12"/>
+                            <circle class="rl-dot" cx="40" cy="36" r="4"/>
+                            <circle class="rl-dot" cx="54" cy="36" r="4"/>
+                            <circle class="rl-dot" cx="68" cy="36" r="4"/>
+                            <text class="rl-head" x="88" y="40">rate-limit lab · token bucket</text>
+                            <line class="rl-sep" x1="20" y1="52" x2="580" y2="52"/>
                         
-                            <rect class="ss-beam" x="26" y="66" width="548" height="22" rx="6"/>
+                            <circle class="rl-drip" cx="112" cy="74" r="5"/>
+                            <path class="rl-bucket" d="M72 98 L152 98 L142 188 L82 188 Z"/>
+                            <g class="rl-tokens">
+                                <circle cx="97" cy="172" r="7"/>
+                                <circle cx="117" cy="172" r="7"/>
+                                <circle cx="102" cy="152" r="7"/>
+                                <circle cx="122" cy="152" r="7"/>
+                                <circle cx="112" cy="132" r="7"/>
+                            </g>
+                            <text class="rl-cap" x="112" y="212">refills 5 / sec</text>
                         
-                            <g class="ss-rows">
-                                <text x="40" y="82"><tspan class="ss-sign">+</tspan>  const api = "/v2/users"</text>
-                                <text x="40" y="108"><tspan class="ss-sign">+</tspan>  const db  = connect(DATABASE_URL)</text>
-                                <text class="ss-leak" x="40" y="134"><tspan class="ss-sign">+</tspan>  AWS_SECRET = "AKIA7QF3ZB9X2K4P8LMW"</text>
-                                <text x="40" y="160"><tspan class="ss-sign">+</tspan>  export default config</text>
+                            <path class="rl-flow" d="M162 120 H232"/>
+                        
+                            <g class="rl-reqs">
+                                <g class="rl-req ok" style="--i:0"><rect x="250" y="66" width="306" height="26" rx="7"/><text x="266" y="84">GET /api/orders</text><text class="rl-code" x="540" y="84">200</text></g>
+                                <g class="rl-req ok" style="--i:1"><rect x="250" y="100" width="306" height="26" rx="7"/><text x="266" y="118">GET /api/orders</text><text class="rl-code" x="540" y="118">200</text></g>
+                                <g class="rl-req ok" style="--i:2"><rect x="250" y="134" width="306" height="26" rx="7"/><text x="266" y="152">POST /api/pay</text><text class="rl-code" x="540" y="152">200</text></g>
+                                <g class="rl-req bad" style="--i:3"><rect x="250" y="168" width="306" height="26" rx="7"/><text x="266" y="186">GET /api/orders</text><text class="rl-code" x="532" y="186">429</text></g>
                             </g>
                         
-                            <g class="ss-flag">
-                                <rect class="ss-flag-box" x="36" y="120" width="412" height="22" rx="6"/>
-                                <g class="ss-chip"><rect x="456" y="121" width="118" height="20" rx="10"/><text x="515" y="135">entropy 4.9</text></g>
-                            </g>
-                        
-                            <line class="ss-sep" x1="20" y1="182" x2="580" y2="182"/>
-                            <text class="ss-scanning" x="40" y="210">scanning 4 hunks · 12 rules…</text>
-                            <g class="ss-blocked">
-                                <rect x="36" y="196" width="196" height="26" rx="8"/>
-                                <text x="134" y="214">&#10007; commit blocked</text>
-                            </g>
-                            <text class="ss-base" x="564" y="210">baseline: 2 ignored</text>
+                            <text class="rl-foot" x="250" y="214">fixed · sliding · leaky · <tspan class="rl-on">token bucket</tspan></text>
                         </svg>
                     </div>
                     <div class="project-body">
-                        <p class="kicker">Series · one project every weekday · 2 of 100 built</p>
-                        <h4><a href="builds/">Up next: #003 Secret Sniffer</a></h4>
-                        <p>A Git pre-commit hook that scans staged diffs for leaked secrets — API keys, tokens and passwords — using regex rules plus Shannon-entropy detection, with a baseline file to silence false positives.</p>
-                        <div class="b-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                        <p class="kicker">Series · one project every weekday · 3 of 100 built</p>
+                        <h4><a href="builds/">Up next: #004 Rate-limit Lab</a></h4>
+                        <p>Token bucket, leaky bucket, fixed-window and sliding-window rate limiters, written from scratch as middleware, with a live chart comparing how each one handles a burst of traffic.</p>
+                        <div class="b-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                         <a class="cta" href="builds/">Follow the builds<svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></a>
                     </div>
                 </div>
