@@ -39,13 +39,30 @@
     {
       "n": 3,
       "name": "Secret Sniffer",
-      "desc": "A Git pre-commit hook that scans staged diffs for leaked secrets — API keys, tokens and passwords — using regex rules plus Shannon-entropy detection, with a baseline file to silence false positives.",
-      "stack": "Node",
+      "desc": "Finds leaked secrets — API keys, tokens and private keys — in code or a git diff, matching known key shapes and using Shannon-entropy detection for the rest. Runs in the browser, on the command line, and as a pre-commit hook that blocks a commit before a secret reaches history. Every match is redacted.",
+      "stack": "TypeScript",
       "areas": [
         "Security"
       ],
+      "status": "shipped",
+      "cover": "secret-sniffer",
+      "date": "2026-12-30",
+      "hard": "Telling a real secret from an ordinary string without a wordlist — scoring Shannon entropy — and collapsing a value matched by both a specific rule and the generic one so the report stays quiet.",
+      "learned": "A committed secret is effectively permanent: git keeps every snapshot, so the real fix is to rotate the key. The cheap fix is a pre-commit hook that stops it entering history at all.",
+      "repo": "https://github.com/tejashvi09/secret-sniffer",
+      "demo": "https://tejashvi09.github.io/secret-sniffer/",
+      "ci": "test.yml"
+    },
+    {
+      "n": 4,
+      "name": "Rate-limit Lab",
+      "desc": "Token bucket, leaky bucket, fixed-window and sliding-window rate limiters, written from scratch as middleware, with a live chart comparing how each one handles a burst of traffic.",
+      "stack": "TypeScript",
+      "areas": [
+        "Backend"
+      ],
       "status": "next",
-      "cover": "secret-sniffer"
+      "cover": "rate-limit-lab"
     }
   ]
 }

@@ -1,0 +1,31 @@
+<svg viewBox="0 0 600 250" class="rl" aria-hidden="true">
+    <!-- Build #004 Rate-limit Lab: tokens drip into a bucket; requests spend them (200), and once it's empty requests get 429 (9s loop) -->
+    <rect class="rl-panel" x="20" y="14" width="560" height="222" rx="12"/>
+    <circle class="rl-dot" cx="40" cy="36" r="4"/>
+    <circle class="rl-dot" cx="54" cy="36" r="4"/>
+    <circle class="rl-dot" cx="68" cy="36" r="4"/>
+    <text class="rl-head" x="88" y="40">rate-limit lab · token bucket</text>
+    <line class="rl-sep" x1="20" y1="52" x2="580" y2="52"/>
+
+    <circle class="rl-drip" cx="112" cy="74" r="5"/>
+    <path class="rl-bucket" d="M72 98 L152 98 L142 188 L82 188 Z"/>
+    <g class="rl-tokens">
+        <circle cx="97" cy="172" r="7"/>
+        <circle cx="117" cy="172" r="7"/>
+        <circle cx="102" cy="152" r="7"/>
+        <circle cx="122" cy="152" r="7"/>
+        <circle cx="112" cy="132" r="7"/>
+    </g>
+    <text class="rl-cap" x="112" y="212">refills 5 / sec</text>
+
+    <path class="rl-flow" d="M162 120 H232"/>
+
+    <g class="rl-reqs">
+        <g class="rl-req ok" style="--i:0"><rect x="250" y="66" width="306" height="26" rx="7"/><text x="266" y="84">GET /api/orders</text><text class="rl-code" x="540" y="84">200</text></g>
+        <g class="rl-req ok" style="--i:1"><rect x="250" y="100" width="306" height="26" rx="7"/><text x="266" y="118">GET /api/orders</text><text class="rl-code" x="540" y="118">200</text></g>
+        <g class="rl-req ok" style="--i:2"><rect x="250" y="134" width="306" height="26" rx="7"/><text x="266" y="152">POST /api/pay</text><text class="rl-code" x="540" y="152">200</text></g>
+        <g class="rl-req bad" style="--i:3"><rect x="250" y="168" width="306" height="26" rx="7"/><text x="266" y="186">GET /api/orders</text><text class="rl-code" x="532" y="186">429</text></g>
+    </g>
+
+    <text class="rl-foot" x="250" y="214">fixed · sliding · leaky · <tspan class="rl-on">token bucket</tspan></text>
+</svg>
