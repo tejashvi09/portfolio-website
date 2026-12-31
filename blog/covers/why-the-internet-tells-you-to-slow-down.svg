@@ -1,0 +1,25 @@
+<svg viewBox="0 0 600 250" class="sd" aria-hidden="true">
+    <!-- Rate-limit Lab lesson: a burst of eight requests hits a "5 per second" limit — the first five get 200, the rest get 429. -->
+    <text class="sd-lbl" x="24" y="34">8 requests · 1 second · limit 5</text>
+
+    <g class="sd-row">
+        <g class="sd-chip ok" transform="translate(24,60)"><rect width="58" height="40" rx="9"/><text x="29" y="25">200</text></g>
+        <g class="sd-chip ok" transform="translate(90,60)"><rect width="58" height="40" rx="9"/><text x="29" y="25">200</text></g>
+        <g class="sd-chip ok" transform="translate(156,60)"><rect width="58" height="40" rx="9"/><text x="29" y="25">200</text></g>
+        <g class="sd-chip ok" transform="translate(222,60)"><rect width="58" height="40" rx="9"/><text x="29" y="25">200</text></g>
+        <g class="sd-chip ok" transform="translate(288,60)"><rect width="58" height="40" rx="9"/><text x="29" y="25">200</text></g>
+        <g class="sd-chip no" transform="translate(354,60)"><rect width="58" height="40" rx="9"/><text x="29" y="25">429</text></g>
+        <g class="sd-chip no" transform="translate(420,60)"><rect width="58" height="40" rx="9"/><text x="29" y="25">429</text></g>
+        <g class="sd-chip no" transform="translate(486,60)"><rect width="58" height="40" rx="9"/><text x="29" y="25">429</text></g>
+    </g>
+
+    <text class="sd-gate" x="24" y="150">bucket</text>
+    <rect class="sd-track" x="110" y="136" width="300" height="16" rx="8"/>
+    <rect class="sd-fill" x="110" y="136" width="300" height="16" rx="8"/>
+    <text class="sd-full" x="430" y="150">full →</text>
+
+    <g class="sd-pass"><rect x="24" y="178" width="150" height="30" rx="8"/><text x="99" y="198">5 let through</text></g>
+    <g class="sd-drop"><rect x="186" y="178" width="140" height="30" rx="8"/><text x="256" y="198">3 told to wait</text></g>
+
+    <text class="sd-cap" x="24" y="236">same burst, four very different answers</text>
+</svg>

@@ -19,6 +19,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from tech import chip   # noqa: E402
 
 POSTS = [
+    {"slug": "why-the-internet-tells-you-to-slow-down", "title": "Why does the internet keep telling you to slow down?",
+     "desc": "Click too fast and a site hits you with '429 Too Many Requests'. Behind that message are four classic ways to count — a forgetful tally, a rolling log, a jar of arcade tokens, and a bucket with a hole — and they disagree the moment traffic comes in a burst. From building Rate-limit Lab, Build #004 of my 100 Builds series.",
+     "date": "2026-12-31", "read": 8, "topic": "Backend", "tags": ["Backend", "TypeScript", "Algorithms"]},
     {"slug": "your-deleted-password-is-still-in-the-repo", "title": "Your deleted password is still in the repo",
      "desc": "You committed a key, noticed, and deleted the line. It's still there — git keeps every old commit forever. What deletion really does, what purging history costs, and why rotating the key is the only real fix. From building Secret Sniffer, Build #003 of my 100 Builds series.",
      "date": "2026-12-30", "read": 7, "topic": "Security", "tags": ["Security", "Git", "TypeScript"]},
@@ -47,6 +50,20 @@ POSTS = [
 # "Check yourself" quiz at the end of each post: (question, right answer, [two wrong answers], why).
 # Only ask what the post itself explains.
 QUIZ = {
+    "why-the-internet-tells-you-to-slow-down": [
+        ("A limiter allows \"five per minute\" with a fixed window. How can a client get ten requests through in about a second?",
+         "Send five at the end of one minute and five at the start of the next — the tally resets in between",
+         ["It can't — a fixed window counts every request in any sixty-second span", "By sending them all inside a single network packet"],
+         "The fixed window resets on the clock, not relative to you. A burst straddling the reset is counted as two separate windows, so twice the limit slips through."),
+        ("What makes the token bucket friendly to a normal user who clicks around in a flurry?",
+         "Unused capacity builds up, so a quiet user can spend a burst of tokens at once, then is throttled to the refill rate",
+         ["It never rejects a request, it only ever slows them down", "It counts clicks per page rather than requests per second"],
+         "Tokens accumulate up to the jar's size while you're idle. That lets a short human burst through, while a script that keeps hammering runs the jar dry and gets throttled."),
+        ("Measured only by how many requests it admits, a leaky bucket matches a token bucket. So what's the real difference?",
+         "The leaky bucket releases admitted requests slowly, one at a time, smoothing a bursty input into a steady output",
+         ["The leaky bucket allows far more requests through overall", "The leaky bucket never adds any delay to a request"],
+         "Both admit the same count; the leaky bucket adds a small delay to each so the output trickles out evenly. That smoothing is the whole reason to pick it over a token bucket."),
+    ],
     "your-deleted-password-is-still-in-the-repo": [
         ("You committed an API key, then pushed a commit deleting the line. Where is the key now?",
          "Still in history — git keeps every old snapshot, so the earlier commit still contains it",
