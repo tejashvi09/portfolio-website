@@ -56,13 +56,30 @@
     {
       "n": 4,
       "name": "Rate-limit Lab",
-      "desc": "Token bucket, leaky bucket, fixed-window and sliding-window rate limiters, written from scratch as middleware, with a live chart comparing how each one handles a burst of traffic.",
+      "desc": "The four classic rate-limiting algorithms — fixed window, sliding window, leaky bucket and token bucket — in one engine, with an interactive lab that fires the same request stream through all four so you can watch each handle a burst differently. Runs in the browser, on the command line and as a library.",
       "stack": "TypeScript",
       "areas": [
         "Backend"
       ],
+      "status": "shipped",
+      "cover": "rate-limit-lab",
+      "date": "2026-12-31",
+      "hard": "Modelling the leaky bucket honestly — as a queue that delays requests to smooth them (the Generic Cell Rate Algorithm), not a plain counter, because a counter leaky bucket is really just a token bucket under another name.",
+      "learned": "All four limiters share one sustained rate; a limiter's whole personality shows up in how it treats a burst — welcome it, spread it out, or reject the overflow.",
+      "repo": "https://github.com/tejashvi09/rate-limit-lab",
+      "demo": "https://tejashvi09.github.io/rate-limit-lab/",
+      "ci": "test.yml"
+    },
+    {
+      "n": 5,
+      "name": "Password Strength Lab",
+      "desc": "Estimates how strong a password really is — spotting dictionary words, keyboard walks, l33t-speak and dates — then turning that into an honest guesses-to-crack time.",
+      "stack": "JavaScript",
+      "areas": [
+        "Security"
+      ],
       "status": "next",
-      "cover": "rate-limit-lab"
+      "cover": "password-strength-lab"
     }
   ]
 }
