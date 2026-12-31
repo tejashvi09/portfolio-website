@@ -338,43 +338,39 @@ x = 3
                 <!-- builds:teaser:start -->
                 <div class="card project wide builds-teaser reveal">
                     <div class="cover">
-                        <svg viewBox="0 0 600 250" class="rl" aria-hidden="true">
-                            <!-- Build #004 Rate-limit Lab: tokens drip into a bucket; requests spend them (200), and once it's empty requests get 429 (9s loop) -->
-                            <rect class="rl-panel" x="20" y="14" width="560" height="222" rx="12"/>
-                            <circle class="rl-dot" cx="40" cy="36" r="4"/>
-                            <circle class="rl-dot" cx="54" cy="36" r="4"/>
-                            <circle class="rl-dot" cx="68" cy="36" r="4"/>
-                            <text class="rl-head" x="88" y="40">rate-limit lab · token bucket</text>
-                            <line class="rl-sep" x1="20" y1="52" x2="580" y2="52"/>
+                        <svg viewBox="0 0 600 250" class="pw" aria-hidden="true">
+                            <!-- Build #005 Password Strength Lab: a predictable password scores weak and cracks instantly; a random one fills the meter and holds for centuries (9s loop) -->
+                            <rect class="pw-panel" x="20" y="14" width="560" height="222" rx="12"/>
+                            <circle class="pw-dot" cx="40" cy="36" r="4"/>
+                            <circle class="pw-dot" cx="54" cy="36" r="4"/>
+                            <circle class="pw-dot" cx="68" cy="36" r="4"/>
+                            <text class="pw-head" x="88" y="40">password strength lab · guesses-to-crack</text>
+                            <line class="pw-sep" x1="20" y1="52" x2="580" y2="52"/>
                         
-                            <circle class="rl-drip" cx="112" cy="74" r="5"/>
-                            <path class="rl-bucket" d="M72 98 L152 98 L142 188 L82 188 Z"/>
-                            <g class="rl-tokens">
-                                <circle cx="97" cy="172" r="7"/>
-                                <circle cx="117" cy="172" r="7"/>
-                                <circle cx="102" cy="152" r="7"/>
-                                <circle cx="122" cy="152" r="7"/>
-                                <circle cx="112" cy="132" r="7"/>
-                            </g>
-                            <text class="rl-cap" x="112" y="212">refills 5 / sec</text>
-                        
-                            <path class="rl-flow" d="M162 120 H232"/>
-                        
-                            <g class="rl-reqs">
-                                <g class="rl-req ok" style="--i:0"><rect x="250" y="66" width="306" height="26" rx="7"/><text x="266" y="84">GET /api/orders</text><text class="rl-code" x="540" y="84">200</text></g>
-                                <g class="rl-req ok" style="--i:1"><rect x="250" y="100" width="306" height="26" rx="7"/><text x="266" y="118">GET /api/orders</text><text class="rl-code" x="540" y="118">200</text></g>
-                                <g class="rl-req ok" style="--i:2"><rect x="250" y="134" width="306" height="26" rx="7"/><text x="266" y="152">POST /api/pay</text><text class="rl-code" x="540" y="152">200</text></g>
-                                <g class="rl-req bad" style="--i:3"><rect x="250" y="168" width="306" height="26" rx="7"/><text x="266" y="186">GET /api/orders</text><text class="rl-code" x="532" y="186">429</text></g>
+                            <g class="pw-row pw-weak" style="--i:0">
+                                <text class="pw-pass" x="40" y="88">Summer2024!</text>
+                                <g class="pw-chip" transform="translate(210,72)"><rect width="104" height="20" rx="6"/><text x="52" y="14">dictionary</text></g>
+                                <g class="pw-chip" transform="translate(322,72)"><rect width="58" height="20" rx="6"/><text x="29" y="14">date</text></g>
+                                <rect class="pw-track" x="40" y="100" width="340" height="12" rx="6"/>
+                                <rect class="pw-fill pw-fill-weak" x="40" y="100" width="340" height="12" rx="6"/>
+                                <text class="pw-time pw-time-weak" x="400" y="110">~10⁴ guesses · instant</text>
                             </g>
                         
-                            <text class="rl-foot" x="250" y="214">fixed · sliding · leaky · <tspan class="rl-on">token bucket</tspan></text>
+                            <g class="pw-row pw-strong" style="--i:1">
+                                <text class="pw-pass" x="40" y="162">q8!vXz#2Lm9kD</text>
+                                <rect class="pw-track" x="40" y="174" width="340" height="12" rx="6"/>
+                                <rect class="pw-fill pw-fill-strong" x="40" y="174" width="340" height="12" rx="6"/>
+                                <text class="pw-time pw-time-strong" x="400" y="184">~10²¹ guesses · centuries</text>
+                            </g>
+                        
+                            <text class="pw-foot" x="40" y="216">catches <tspan class="pw-on">dictionary · keyboard walks · l33t · dates</tspan></text>
                         </svg>
                     </div>
                     <div class="project-body">
-                        <p class="kicker">Series · one project every weekday · 3 of 100 built</p>
-                        <h4><a href="builds/">Up next: #004 Rate-limit Lab</a></h4>
-                        <p>Token bucket, leaky bucket, fixed-window and sliding-window rate limiters, written from scratch as middleware, with a live chart comparing how each one handles a burst of traffic.</p>
-                        <div class="b-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                        <p class="kicker">Series · one project every weekday · 4 of 100 built</p>
+                        <h4><a href="builds/">Up next: #005 Password Strength Lab</a></h4>
+                        <p>Estimates how strong a password really is — spotting dictionary words, keyboard walks, l33t-speak and dates — then turning that into an honest guesses-to-crack time.</p>
+                        <div class="b-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                         <a class="cta" href="builds/">Follow the builds<svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></a>
                     </div>
                 </div>

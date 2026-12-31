@@ -450,6 +450,31 @@ main section { padding-bottom: 6rem; scroll-margin-top: 1.5rem; }
 .rl-req.bad .rl-code { fill: #ff8a8f; }
 .rl-req.bad text { fill: color-mix(in srgb, var(--text) 85%, #e5484d); }
 
+/* Password Strength Lab: a predictable password scores weak and cracks instantly; a random one fills the meter and holds for centuries */
+.pw text { font-family: var(--mono); }
+.pw-panel { fill: var(--bg-2); stroke: color-mix(in srgb, var(--accent) 30%, var(--line)); stroke-width: 1.5; }
+.pw-dot { fill: var(--line); }
+.pw-head { fill: var(--muted); font-size: 12px; }
+.pw-sep { stroke: var(--line); }
+.pw-foot { fill: var(--muted); font-size: 11.5px; }
+.pw-on { fill: var(--accent); font-weight: 700; }
+.pw-pass { fill: var(--text); font-size: 17px; letter-spacing: 1px; opacity: 0; animation: pw-in 9s infinite; animation-delay: calc(var(--i) * 2.6s); }
+.pw-track { fill: color-mix(in srgb, var(--muted) 20%, transparent); opacity: 0; animation: pw-in 9s infinite; animation-delay: calc(var(--i) * 2.6s); }
+@keyframes pw-in { 0% { opacity: 0; } 8%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+.pw-fill { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); }
+.pw-fill-weak { fill: #e5484d; animation: pw-weak 9s var(--ease) infinite; }
+.pw-fill-strong { fill: var(--accent); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 45%, transparent)); animation: pw-strong 9s var(--ease) infinite; }
+@keyframes pw-weak { 0%, 14% { transform: scaleX(0); } 30%, 90% { transform: scaleX(.22); } 96%, 100% { transform: scaleX(0); } }
+@keyframes pw-strong { 0%, 42% { transform: scaleX(0); } 60%, 90% { transform: scaleX(.96); } 96%, 100% { transform: scaleX(0); } }
+.pw-chip rect { fill: color-mix(in srgb, #e5484d 14%, var(--bg-2)); stroke: #e5484d; }
+.pw-chip text { fill: #ff8a8f; font-size: 11px; text-anchor: middle; font-weight: 600; }
+.pw-chip { opacity: 0; animation: pw-chip 9s infinite; }
+@keyframes pw-chip { 0%, 16% { opacity: 0; } 24%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+.pw-time { font-size: 12px; }
+.pw-time-weak { fill: #ff8a8f; opacity: 0; animation: pw-chip 9s infinite; animation-delay: .5s; }
+.pw-time-strong { fill: var(--accent); opacity: 0; animation: pw-late 9s infinite; }
+@keyframes pw-late { 0%, 54% { opacity: 0; } 62%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+
 /* CLI Calculator: a terminal replaying real output */
 .cover-term { padding: 1.25rem; }
 .mini-term { position: relative; z-index: 1; width: 100%; max-width: 420px; border-radius: 10px; overflow: hidden; background: #0b0e14; border: 1px solid #262c38; box-shadow: 0 20px 40px -20px rgba(0, 0, 0, .6); }
@@ -1211,6 +1236,7 @@ body::after {
     .jg-tok, .jg-lbl, .jg-code, .jg-gate, .jg-gate-t, .jg-skip, .jg-stamp, .jg-sub, .jg-caption { opacity: 1; } .jg-checking { opacity: 0; } .jg-arrow { stroke-dashoffset: 0; } .jg-caption { opacity: .85; }   /* JWT X-ray covers: finished state */
     .lo-gone, .lo-exp, .lo-cap { opacity: 1; } .lo-ok, .lo-btn { opacity: 0; } .lo-you { opacity: .1; } .lo-fill { transform: scaleX(.03); }
     .rl-req { opacity: 1; } .rl-drip { opacity: 0; }   /* Rate-limit Lab cover: finished state */
+    .pw-pass, .pw-track, .pw-chip, .pw-time-weak, .pw-time-strong { opacity: 1; } .pw-fill-weak { transform: scaleX(.22); } .pw-fill-strong { transform: scaleX(.96); }   /* Password Strength Lab cover: finished state */
     .se-lbl, .se-code, .se-track, .se-num, .se-cap, .se-ok, .se-flag, .se-val-red { opacity: 1; } .se-cap, .se-num { opacity: .9; } .se-fill { transform: scaleX(1); } .se-val { opacity: 0; }   /* Secret Sniffer cover: finished state */
     .gh-node, .gh-lbl, .gh-head, .gh-callout, .gh-cap { opacity: 1; } .gh-line { stroke-dashoffset: 0; }
 }
