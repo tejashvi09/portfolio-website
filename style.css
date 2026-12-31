@@ -1154,6 +1154,39 @@ body::after {
 @keyframes gh-callout { 0%, 56% { opacity: 0; } 64%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
 .gh-cap { fill: var(--muted); font-size: 13px; opacity: 0; animation: gh-head 9s infinite; }
 
+/* Rate-limit Lab — "why the internet tells you to slow down": a burst of eight meets a 5/sec limit; the first five get 200, the rest get 429 */
+.sd text { font-family: var(--mono); }
+.sd-lbl { fill: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0; animation: sd-in 9s infinite; }
+.sd-gate { fill: var(--muted); font-size: 13px; opacity: 0; animation: sd-in 9s infinite; }
+.sd-full { fill: var(--muted); font-size: 12px; opacity: 0; animation: sd-late 9s infinite; }
+.sd-cap { fill: var(--muted); font-size: 13px; opacity: 0; animation: sd-late 9s infinite; }
+@keyframes sd-in { 0% { opacity: 0; } 8%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes sd-late { 0%, 46% { opacity: 0; } 54%, 90% { opacity: .9; } 96%, 100% { opacity: 0; } }
+.sd-chip text { font-size: 15px; font-weight: 700; text-anchor: middle; }
+.sd-chip rect { stroke-width: 1.5; }
+.sd-chip.ok rect { fill: color-mix(in srgb, var(--accent) 16%, transparent); stroke: var(--accent); }
+.sd-chip.ok text { fill: var(--accent); }
+.sd-chip.no rect { fill: color-mix(in srgb, #ff8a8d 16%, transparent); stroke: #ff8a8d; }
+.sd-chip.no text { fill: #ff8a8d; }
+.sd-row g { opacity: 0; animation: sd-pop 9s infinite; }
+@keyframes sd-pop { 0% { opacity: 0; } 7%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+.sd-row g:nth-child(1) { animation-delay: .1s; }
+.sd-row g:nth-child(2) { animation-delay: .35s; }
+.sd-row g:nth-child(3) { animation-delay: .6s; }
+.sd-row g:nth-child(4) { animation-delay: .85s; }
+.sd-row g:nth-child(5) { animation-delay: 1.1s; }
+.sd-row g:nth-child(6) { animation-delay: 2.4s; }
+.sd-row g:nth-child(7) { animation-delay: 2.7s; }
+.sd-row g:nth-child(8) { animation-delay: 3s; }
+.sd-track { fill: color-mix(in srgb, var(--muted) 22%, transparent); opacity: 0; animation: sd-in 9s infinite; }
+.sd-fill { fill: var(--accent); transform-box: fill-box; transform-origin: left center; transform: scaleX(0); animation: sd-fill 9s var(--ease) infinite; }
+@keyframes sd-fill { 0%, 10% { transform: scaleX(0); } 28%, 90% { transform: scaleX(1); } 96%, 100% { transform: scaleX(0); } }
+.sd-pass rect { fill: color-mix(in srgb, var(--accent) 16%, transparent); stroke: var(--accent); }
+.sd-pass text { fill: var(--accent); font-size: 13px; font-weight: 600; text-anchor: middle; }
+.sd-drop rect { fill: color-mix(in srgb, #ff8a8d 16%, transparent); stroke: #ff8a8d; }
+.sd-drop text { fill: #ff8a8d; font-size: 13px; font-weight: 600; text-anchor: middle; }
+.sd-pass, .sd-drop { opacity: 0; animation: sd-late 9s infinite; }
+
 /* ---------- Writing pages: covers on cards, contents box, progress bar, copy buttons, read next ---------- */
 .post-card.has-cover { padding: 0; overflow: hidden; display: grid; }
 .post-card.has-cover .cover { border-bottom: 1px solid var(--line); }
@@ -1237,6 +1270,7 @@ body::after {
     .lo-gone, .lo-exp, .lo-cap { opacity: 1; } .lo-ok, .lo-btn { opacity: 0; } .lo-you { opacity: .1; } .lo-fill { transform: scaleX(.03); }
     .rl-req { opacity: 1; } .rl-drip { opacity: 0; }   /* Rate-limit Lab cover: finished state */
     .pw-pass, .pw-track, .pw-chip, .pw-time-weak, .pw-time-strong { opacity: 1; } .pw-fill-weak { transform: scaleX(.22); } .pw-fill-strong { transform: scaleX(.96); }   /* Password Strength Lab cover: finished state */
+    .sd-lbl, .sd-row g, .sd-track, .sd-full, .sd-gate, .sd-pass, .sd-drop, .sd-cap { opacity: 1; } .sd-full, .sd-cap { opacity: .9; } .sd-fill { transform: scaleX(1); }   /* Rate-limit Lab writing cover: finished state */
     .se-lbl, .se-code, .se-track, .se-num, .se-cap, .se-ok, .se-flag, .se-val-red { opacity: 1; } .se-cap, .se-num { opacity: .9; } .se-fill { transform: scaleX(1); } .se-val { opacity: 0; }   /* Secret Sniffer cover: finished state */
     .gh-node, .gh-lbl, .gh-head, .gh-callout, .gh-cap { opacity: 1; } .gh-line { stroke-dashoffset: 0; }
 }
