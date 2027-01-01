@@ -349,6 +349,30 @@ Error: unknown function 'sni' (did you mean 'sin'?)</code></pre>
             <div class="read-next-grid">
                 <article class="card post-card has-cover">
                     <div class="cover">
+                        <svg viewBox="0 0 600 250" class="pc" aria-hidden="true">
+                            <!-- Password Strength Lab lesson: "P@ssw0rd" un-disguises to "password", a top common password, so it falls instantly — the leet swaps fool the meter, not the cracker. -->
+                            <text class="pc-lbl" x="24" y="36">what the cracker sees</text>
+                        
+                            <text class="pc-typed" x="24" y="92">P<tspan class="pc-leet">@</tspan>ssw<tspan class="pc-leet">0</tspan>rd</text>
+                            <text class="pc-arrow" x="250" y="88">→</text>
+                            <text class="pc-plain" x="300" y="92">password</text>
+                            <g class="pc-flag"><rect x="470" y="66" width="106" height="30" rx="8"/><text x="523" y="86">#1 common</text></g>
+                        
+                            <text class="pc-gate" x="24" y="162">strength</text>
+                            <rect class="pc-track" x="130" y="148" width="300" height="16" rx="8"/>
+                            <rect class="pc-fill" x="130" y="148" width="300" height="16" rx="8"/>
+                            <text class="pc-time" x="446" y="162">guessed instantly</text>
+                        
+                            <text class="pc-cap" x="24" y="226">the swaps fool the meter, not the cracker</text>
+                        </svg>
+                    </div>
+                    <div class="post-body">
+                        <p class="kicker"><time datetime="2027-01-01">Jan 2027</time> · 8 min read</p>
+                        <h3><a href="what-a-password-cracker-sees.html">What does a password cracker see when it looks at yours?</a></h3>
+                    </div>
+                </article>
+                <article class="card post-card has-cover">
+                    <div class="cover">
                         <svg viewBox="0 0 600 250" class="sd" aria-hidden="true">
                             <!-- Rate-limit Lab lesson: a burst of eight requests hits a "5 per second" limit — the first five get 200, the rest get 429. -->
                             <text class="sd-lbl" x="24" y="34">8 requests · 1 second · limit 5</text>
@@ -378,36 +402,6 @@ Error: unknown function 'sni' (did you mean 'sin'?)</code></pre>
                     <div class="post-body">
                         <p class="kicker"><time datetime="2026-12-31">Dec 2026</time> · 8 min read</p>
                         <h3><a href="why-the-internet-tells-you-to-slow-down.html">Why does the internet keep telling you to slow down?</a></h3>
-                    </div>
-                </article>
-                <article class="card post-card has-cover">
-                    <div class="cover">
-                        <svg viewBox="0 0 600 250" class="gh" aria-hidden="true">
-                            <!-- Secret Sniffer lesson: a later commit removes the key from HEAD, but git show on the old commit still prints it — history keeps every snapshot. -->
-                            <path class="gh-line" d="M80 158 H480"/>
-                            <circle class="gh-node" cx="80" cy="158" r="9"/>
-                            <circle class="gh-node" cx="180" cy="158" r="9"/>
-                            <circle class="gh-node gh-leak" cx="280" cy="158" r="11"/>
-                            <circle class="gh-node" cx="380" cy="158" r="9"/>
-                            <circle class="gh-node gh-remove" cx="480" cy="158" r="9"/>
-                            <text class="gh-lbl" x="280" y="186">adds key</text>
-                            <text class="gh-lbl" x="480" y="186">"removes" it</text>
-                        
-                            <g class="gh-head"><rect x="372" y="28" width="204" height="28" rx="8"/><text x="474" y="47">HEAD — line gone ✓</text></g>
-                        
-                            <g class="gh-callout">
-                                <path class="gh-point" d="M300 118 L285 148"/>
-                                <rect x="150" y="66" width="322" height="54" rx="10"/>
-                                <text class="gh-cmd" x="166" y="90">git show a1b2c3 →  AKIA••••••MPLE</text>
-                                <text class="gh-still" x="166" y="110">still in history</text>
-                            </g>
-                        
-                            <text class="gh-cap" x="24" y="232">deleting the line doesn't delete the commit</text>
-                        </svg>
-                    </div>
-                    <div class="post-body">
-                        <p class="kicker"><time datetime="2026-12-30">Dec 2026</time> · 7 min read</p>
-                        <h3><a href="your-deleted-password-is-still-in-the-repo.html">Your deleted password is still in the repo</a></h3>
                     </div>
                 </article>
             </div>

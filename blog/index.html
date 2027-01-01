@@ -49,6 +49,32 @@
 <!-- blog:list -->
             <article class="card post-card has-cover reveal">
                 <div class="cover">
+                    <svg viewBox="0 0 600 250" class="pc" aria-hidden="true">
+                        <!-- Password Strength Lab lesson: "P@ssw0rd" un-disguises to "password", a top common password, so it falls instantly — the leet swaps fool the meter, not the cracker. -->
+                        <text class="pc-lbl" x="24" y="36">what the cracker sees</text>
+                    
+                        <text class="pc-typed" x="24" y="92">P<tspan class="pc-leet">@</tspan>ssw<tspan class="pc-leet">0</tspan>rd</text>
+                        <text class="pc-arrow" x="250" y="88">→</text>
+                        <text class="pc-plain" x="300" y="92">password</text>
+                        <g class="pc-flag"><rect x="470" y="66" width="106" height="30" rx="8"/><text x="523" y="86">#1 common</text></g>
+                    
+                        <text class="pc-gate" x="24" y="162">strength</text>
+                        <rect class="pc-track" x="130" y="148" width="300" height="16" rx="8"/>
+                        <rect class="pc-fill" x="130" y="148" width="300" height="16" rx="8"/>
+                        <text class="pc-time" x="446" y="162">guessed instantly</text>
+                    
+                        <text class="pc-cap" x="24" y="226">the swaps fool the meter, not the cracker</text>
+                    </svg>
+                </div>
+                <div class="post-body">
+                    <p class="kicker"><time datetime="2027-01-01">Jan 2027</time> · 8 min read</p>
+                    <h2><a href="what-a-password-cracker-sees.html">What does a password cracker see when it looks at yours?</a></h2>
+                    <p>Your password manager says &#x27;strong,&#x27; yet P@ssw0rd falls in under a second. The trick is to stop counting characters and start counting guesses — and to notice the shortcuts a real cracker tries first. From building Password Strength Lab, Build #005 of my 100 Builds series.</p>
+                    <ul class="tags"><li>Security</li><li class="tech" style="--brand:#F7DF1E"><svg class="ti" aria-hidden="true"><use href="/assets/tech.svg#t-javascript"/></svg>JavaScript</li><li>Passwords</li></ul>
+                </div>
+            </article>
+            <article class="card post-card has-cover reveal">
+                <div class="cover">
                     <svg viewBox="0 0 600 250" class="sd" aria-hidden="true">
                         <!-- Rate-limit Lab lesson: a burst of eight requests hits a "5 per second" limit — the first five get 200, the rest get 429. -->
                         <text class="sd-lbl" x="24" y="34">8 requests · 1 second · limit 5</text>

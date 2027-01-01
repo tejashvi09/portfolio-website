@@ -19,6 +19,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from tech import chip   # noqa: E402
 
 POSTS = [
+    {"slug": "what-a-password-cracker-sees", "title": "What does a password cracker see when it looks at yours?",
+     "desc": "Your password manager says 'strong,' yet P@ssw0rd falls in under a second. The trick is to stop counting characters and start counting guesses — and to notice the shortcuts a real cracker tries first. From building Password Strength Lab, Build #005 of my 100 Builds series.",
+     "date": "2027-01-01", "read": 8, "topic": "Security", "tags": ["Security", "JavaScript", "Passwords"]},
     {"slug": "why-the-internet-tells-you-to-slow-down", "title": "Why does the internet keep telling you to slow down?",
      "desc": "Click too fast and a site hits you with '429 Too Many Requests'. Behind that message are four classic ways to count — a forgetful tally, a rolling log, a jar of arcade tokens, and a bucket with a hole — and they disagree the moment traffic comes in a burst. From building Rate-limit Lab, Build #004 of my 100 Builds series.",
      "date": "2026-12-31", "read": 8, "topic": "Backend", "tags": ["Backend", "TypeScript", "Algorithms"]},
@@ -50,6 +53,20 @@ POSTS = [
 # "Check yourself" quiz at the end of each post: (question, right answer, [two wrong answers], why).
 # Only ask what the post itself explains.
 QUIZ = {
+    "what-a-password-cracker-sees": [
+        ("Why is \"8 characters, a number and a symbol\" a poor test of a password?",
+         "It measures the shape of a password, not how surprising it is — and only surprise makes it hard to guess",
+         ["It's a fine test; the real problem is people reusing passwords", "It's too strict, so people pick shorter passwords to compensate"],
+         "The rules check what a password looks like, not how many guesses it would take. P@ssw0rd passes every rule and is still guessed almost instantly."),
+        ("Why does swapping letters for look-alikes — P@ssw0rd instead of password — barely help?",
+         "A cracker expects the common swaps and undoes them before checking its word list, so the disguise is no surprise",
+         ["It helps a lot; the symbols make it much longer to brute-force", "It only helps if you also add a number on the end"],
+         "Everyone does the same @-for-a, 0-for-o substitutions, so crackers try them automatically. De-disguised, P@ssw0rd is just 'password' at the top of the list."),
+        ("Why does \"how long would it take to crack?\" have two wildly different answers for the same password?",
+         "It depends where the attacker is: a rate-limited login allows a few tries, but a stolen password database is cracked offline at billions of guesses a second",
+         ["Because different passwords hash to different lengths", "Because older computers guess far slower than new ones, and that's the whole gap"],
+         "Guessing against a live login is slow and risky; guessing against a leaked database on a rack of GPUs is private and astronomically fast. Same password, completely different stakes."),
+    ],
     "why-the-internet-tells-you-to-slow-down": [
         ("A limiter allows \"five per minute\" with a fixed window. How can a client get ten requests through in about a second?",
          "Send five at the end of one minute and five at the start of the next — the tally resets in between",
