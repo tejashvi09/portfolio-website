@@ -475,6 +475,25 @@ main section { padding-bottom: 6rem; scroll-margin-top: 1.5rem; }
 .pw-time-strong { fill: var(--accent); opacity: 0; animation: pw-late 9s infinite; }
 @keyframes pw-late { 0%, 54% { opacity: 0; } 62%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
 
+/* Pathfinder: a search fans out across a maze, then draws the shortest path */
+.pf-lbl { fill: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0; animation: pf-in 9s infinite; }
+.pf-cap { fill: var(--muted); font-size: 13px; opacity: 0; animation: pf-late 9s infinite; }
+.pf-grid line { stroke: color-mix(in srgb, var(--muted) 20%, transparent); stroke-width: 1; }
+.pf-walls rect { fill: color-mix(in srgb, var(--muted) 30%, transparent); }
+.pf-ex rect { fill: color-mix(in srgb, var(--accent) 22%, transparent); opacity: 0; animation: pf-pop 9s infinite; }
+.pf-ex rect:nth-child(1) { animation-delay: .2s; } .pf-ex rect:nth-child(2) { animation-delay: .4s; }
+.pf-ex rect:nth-child(3) { animation-delay: .6s; } .pf-ex rect:nth-child(4) { animation-delay: .8s; }
+.pf-ex rect:nth-child(5) { animation-delay: 1s; } .pf-ex rect:nth-child(6) { animation-delay: 1.2s; }
+.pf-ex rect:nth-child(7) { animation-delay: 1.4s; } .pf-ex rect:nth-child(8) { animation-delay: 1.6s; }
+.pf-path { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 45%, transparent)); stroke-dasharray: 520; stroke-dashoffset: 520; animation: pf-draw 9s var(--ease) infinite; }
+.pf-s circle { fill: #3fb950; } .pf-g circle { fill: var(--accent); }
+.pf-s text, .pf-g text { fill: #06071a; font-size: 14px; font-weight: 700; text-anchor: middle; }
+.pf-s, .pf-g { opacity: 0; animation: pf-in 9s infinite; }
+@keyframes pf-in { 0% { opacity: 0; } 6%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes pf-pop { 0%, 18% { opacity: 0; } 28%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes pf-draw { 0%, 45% { stroke-dashoffset: 520; } 62%, 90% { stroke-dashoffset: 0; } 96%, 100% { stroke-dashoffset: 520; } }
+@keyframes pf-late { 0%, 58% { opacity: 0; } 66%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+
 /* CLI Calculator: a terminal replaying real output */
 .cover-term { padding: 1.25rem; }
 .mini-term { position: relative; z-index: 1; width: 100%; max-width: 420px; border-radius: 10px; overflow: hidden; background: #0b0e14; border: 1px solid #262c38; box-shadow: 0 20px 40px -20px rgba(0, 0, 0, .6); }
@@ -1270,6 +1289,7 @@ body::after {
     .lo-gone, .lo-exp, .lo-cap { opacity: 1; } .lo-ok, .lo-btn { opacity: 0; } .lo-you { opacity: .1; } .lo-fill { transform: scaleX(.03); }
     .rl-req { opacity: 1; } .rl-drip { opacity: 0; }   /* Rate-limit Lab cover: finished state */
     .pw-pass, .pw-track, .pw-chip, .pw-time-weak, .pw-time-strong { opacity: 1; } .pw-fill-weak { transform: scaleX(.22); } .pw-fill-strong { transform: scaleX(.96); }   /* Password Strength Lab cover: finished state */
+    .pf-lbl, .pf-cap, .pf-ex rect, .pf-s, .pf-g { opacity: 1; } .pf-path { stroke-dashoffset: 0; }   /* Pathfinder cover: finished state */
     .sd-lbl, .sd-row g, .sd-track, .sd-full, .sd-gate, .sd-pass, .sd-drop, .sd-cap { opacity: 1; } .sd-full, .sd-cap { opacity: .9; } .sd-fill { transform: scaleX(1); }   /* Rate-limit Lab writing cover: finished state */
     .se-lbl, .se-code, .se-track, .se-num, .se-cap, .se-ok, .se-flag, .se-val-red { opacity: 1; } .se-cap, .se-num { opacity: .9; } .se-fill { transform: scaleX(1); } .se-val { opacity: 0; }   /* Secret Sniffer cover: finished state */
     .gh-node, .gh-lbl, .gh-head, .gh-callout, .gh-cap { opacity: 1; } .gh-line { stroke-dashoffset: 0; }
