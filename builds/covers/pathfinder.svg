@@ -1,0 +1,42 @@
+<svg viewBox="0 0 600 250" class="pf" aria-hidden="true">
+    <!-- #006 Pathfinder: a search fans out across a maze (explored cells), then the shortest path from S to G is drawn. -->
+    <text class="pf-lbl" x="24" y="34">shortest path</text>
+
+    <g class="pf-grid">
+        <line x1="150" y1="50" x2="150" y2="218"/><line x1="192" y1="50" x2="192" y2="218"/>
+        <line x1="234" y1="50" x2="234" y2="218"/><line x1="276" y1="50" x2="276" y2="218"/>
+        <line x1="318" y1="50" x2="318" y2="218"/><line x1="360" y1="50" x2="360" y2="218"/>
+        <line x1="402" y1="50" x2="402" y2="218"/><line x1="444" y1="50" x2="444" y2="218"/>
+        <line x1="486" y1="50" x2="486" y2="218"/>
+        <line x1="150" y1="50" x2="486" y2="50"/><line x1="150" y1="92" x2="486" y2="92"/>
+        <line x1="150" y1="134" x2="486" y2="134"/><line x1="150" y1="176" x2="486" y2="176"/>
+        <line x1="150" y1="218" x2="486" y2="218"/>
+    </g>
+
+    <g class="pf-walls">
+        <rect x="237" y="53" width="36" height="36" rx="6"/>
+        <rect x="237" y="95" width="36" height="36" rx="6"/>
+        <rect x="321" y="137" width="36" height="36" rx="6"/>
+        <rect x="321" y="179" width="36" height="36" rx="6"/>
+        <rect x="363" y="95" width="36" height="36" rx="6"/>
+        <rect x="279" y="179" width="36" height="36" rx="6"/>
+    </g>
+
+    <g class="pf-ex">
+        <rect x="195" y="53" width="36" height="36" rx="6"/>
+        <rect x="153" y="137" width="36" height="36" rx="6"/>
+        <rect x="321" y="95" width="36" height="36" rx="6"/>
+        <rect x="363" y="137" width="36" height="36" rx="6"/>
+        <rect x="447" y="95" width="36" height="36" rx="6"/>
+        <rect x="237" y="179" width="36" height="36" rx="6"/>
+        <rect x="405" y="179" width="36" height="36" rx="6"/>
+        <rect x="447" y="179" width="36" height="36" rx="6"/>
+    </g>
+
+    <polyline class="pf-path" points="171,113 213,113 213,155 255,155 297,155 297,113 297,71 339,71 381,71 423,71 423,113 423,155 465,155"/>
+
+    <g class="pf-s"><circle cx="171" cy="113" r="15"/><text x="171" y="118">S</text></g>
+    <g class="pf-g"><circle cx="465" cy="155" r="15"/><text x="465" y="160">G</text></g>
+
+    <text class="pf-cap" x="24" y="238">A* · Dijkstra · BFS · bidirectional</text>
+</svg>

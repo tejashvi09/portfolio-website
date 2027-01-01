@@ -73,13 +73,36 @@
     {
       "n": 5,
       "name": "Password Strength Lab",
-      "desc": "Estimates how strong a password really is — spotting dictionary words, keyboard walks, l33t-speak and dates — then turning that into an honest guesses-to-crack time.",
+      "desc": "Estimates how strong a password really is — spotting dictionary words, keyboard walks, l33t-speak and dates — then turning that into an honest guesses-to-crack time. Runs in the browser, on the command line and as a library.",
       "stack": "JavaScript",
       "areas": [
         "Security"
       ],
+      "status": "shipped",
+      "cover": "password-strength-lab",
+      "date": "2027-01-01",
+      "hard": "Scoring honestly instead of counting character classes: finding the cheapest way an attacker could explain the password — a dictionary word here, a date there, a keyboard walk — with a small dynamic program, and pricing whatever's left as brute force.",
+      "learned": "A password's strength is how surprising it is, not how many rules it ticks. 'P@ssw0rd' passes every rule and falls in under a second; four random words sail past it.",
+      "repo": "https://github.com/tejashvi09/password-strength-lab",
+      "demo": "https://tejashvi09.github.io/password-strength-lab/",
+      "ci": "test.yml"
+    },
+    {
+      "n": 6,
+      "name": "Pathfinder",
+      "desc": "Watch the classic pathfinding algorithms — A*, Dijkstra, breadth-first and bidirectional search — explore a maze step by step on a canvas, with mazes built by Prim's algorithm and recursive division.",
+      "stack": "TypeScript",
+      "areas": [
+        "Algorithms"
+      ],
       "status": "next",
-      "cover": "password-strength-lab"
+      "cover": "pathfinder"
+    }
+  ],
+  "weeks": [
+    {
+      "week": 1,
+      "theme": "Security foundations"
     }
   ]
 }
