@@ -1187,6 +1187,24 @@ body::after {
 .sd-drop text { fill: #ff8a8d; font-size: 13px; font-weight: 600; text-anchor: middle; }
 .sd-pass, .sd-drop { opacity: 0; animation: sd-late 9s infinite; }
 
+/* Password Strength Lab writing cover (what-a-password-cracker-sees): P@ssw0rd un-disguises to a top common password and falls instantly. */
+.pc-lbl { fill: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0; animation: pc-in 9s infinite; }
+.pc-gate { fill: var(--muted); font-size: 13px; opacity: 0; animation: pc-in 9s infinite; }
+.pc-typed { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 34px; font-weight: 700; fill: var(--heading, var(--text)); opacity: 0; animation: pc-in 9s infinite; }
+.pc-leet { fill: var(--accent); }
+.pc-arrow { font-size: 30px; fill: var(--muted); opacity: 0; animation: pc-late 9s infinite; }
+.pc-plain { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 34px; font-weight: 700; fill: #ff8a8d; opacity: 0; animation: pc-late 9s infinite; }
+.pc-flag rect { fill: color-mix(in srgb, #ff8a8d 16%, transparent); stroke: #ff8a8d; stroke-width: 1.5; }
+.pc-flag text { fill: #ff8a8d; font-size: 13px; font-weight: 700; text-anchor: middle; }
+.pc-flag { opacity: 0; animation: pc-late 9s infinite; }
+.pc-track { fill: color-mix(in srgb, var(--muted) 22%, transparent); opacity: 0; animation: pc-in 9s infinite; }
+.pc-fill { fill: #ff8a8d; transform-box: fill-box; transform-origin: left center; transform: scaleX(0); animation: pc-fill 9s var(--ease) infinite; }
+.pc-time { fill: #ff8a8d; font-size: 13px; font-weight: 600; opacity: 0; animation: pc-late 9s infinite; }
+.pc-cap { fill: var(--muted); font-size: 13px; opacity: 0; animation: pc-late 9s infinite; }
+@keyframes pc-in { 0% { opacity: 0; } 8%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes pc-late { 0%, 40% { opacity: 0; } 50%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes pc-fill { 0%, 40% { transform: scaleX(0); } 55%, 90% { transform: scaleX(.06); } 96%, 100% { transform: scaleX(0); } }
+
 /* ---------- Writing pages: covers on cards, contents box, progress bar, copy buttons, read next ---------- */
 .post-card.has-cover { padding: 0; overflow: hidden; display: grid; }
 .post-card.has-cover .cover { border-bottom: 1px solid var(--line); }
@@ -1271,6 +1289,7 @@ body::after {
     .rl-req { opacity: 1; } .rl-drip { opacity: 0; }   /* Rate-limit Lab cover: finished state */
     .pw-pass, .pw-track, .pw-chip, .pw-time-weak, .pw-time-strong { opacity: 1; } .pw-fill-weak { transform: scaleX(.22); } .pw-fill-strong { transform: scaleX(.96); }   /* Password Strength Lab cover: finished state */
     .sd-lbl, .sd-row g, .sd-track, .sd-full, .sd-gate, .sd-pass, .sd-drop, .sd-cap { opacity: 1; } .sd-full, .sd-cap { opacity: .9; } .sd-fill { transform: scaleX(1); }   /* Rate-limit Lab writing cover: finished state */
+    .pc-lbl, .pc-typed, .pc-arrow, .pc-plain, .pc-flag, .pc-gate, .pc-track, .pc-time, .pc-cap { opacity: 1; } .pc-cap, .pc-time { opacity: .9; } .pc-fill { transform: scaleX(.06); }   /* Password cracker writing cover: finished state */
     .se-lbl, .se-code, .se-track, .se-num, .se-cap, .se-ok, .se-flag, .se-val-red { opacity: 1; } .se-cap, .se-num { opacity: .9; } .se-fill { transform: scaleX(1); } .se-val { opacity: 0; }   /* Secret Sniffer cover: finished state */
     .gh-node, .gh-lbl, .gh-head, .gh-callout, .gh-cap { opacity: 1; } .gh-line { stroke-dashoffset: 0; }
 }
